@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" font-family="Cantarell, sans-serif" viewBox="0 0 1000 900">
+  <rect width="1000" height="900" fill="#fafafb"/>
+
+  <!-- Title -->
+  <text x="32" y="40" font-size="22" font-weight="bold" fill="#1a1a1a">One row per skill. The command lives on the row it prints.</text>
+  <text x="32" y="62" font-size="13" fill="#5e5c64">Two artifacts per skill &#8212; the file&#8217;s text and the command that prints it &#8212; so two buttons, each next to what it copies. No dialog, no menu item.</text>
+
+  <!-- ===================== PANEL 1 ===================== -->
+  <text x="32" y="100" font-size="15" font-weight="bold" fill="#3d3846">&#9312;  Preferences &#9656; General: one new group above &#8220;Advanced&#8221;, built to hold a list</text>
+
+  <!-- Dialog -->
+  <rect x="32" y="118" width="520" height="392" rx="12" fill="#fafafb" stroke="#d6d4d2"/>
+  <rect x="32" y="118" width="520" height="46" rx="12" fill="#ffffff"/>
+  <rect x="32" y="150" width="520" height="14" fill="#ffffff"/>
+  <line x1="32" y1="164" x2="552" y2="164" stroke="#e0dedc"/>
+  <text x="292" y="146" font-size="13" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Preferences</text>
+  <circle cx="526" cy="141" r="11" fill="#ebebeb"/>
+  <path d="M522 137 L530 145 M530 137 L522 145" stroke="#3d3846" stroke-width="1.5"/>
+
+  <text x="52" y="190" font-size="11" font-style="italic" fill="#9a9996">Session Resumption, System Search &#8212; unchanged, above</text>
+
+  <text x="52" y="220" font-size="12.5" font-weight="bold" fill="#3d3846">Agent Skills</text>
+  <text x="52" y="238" font-size="10.5" fill="#5e5c64">Instructions an AI assistant can follow to read your sessions.</text>
+  <text x="52" y="253" font-size="10.5" fill="#5e5c64">Copy one here, or print it with the command shown on its row.</text>
+
+  <rect x="52" y="264" width="480" height="88" rx="12" fill="#ffffff" stroke="#e0dedc"/>
+  <!-- Row: query-sessions -->
+  <text x="68" y="288" font-size="12.5" fill="#1a1a1a">query-sessions</text>
+  <text x="68" y="306" font-size="10.5" fill="#5e5c64">Search and read past sessions from the local index &#183; schema 23</text>
+  <text x="68" y="324" font-size="10" font-family="monospace" fill="#3d3846">flatpak run dev.maciz.sessionschronicle \</text>
+  <text x="68" y="338" font-size="10" font-family="monospace" fill="#3d3846">  --print-skill query-sessions</text>
+  <!-- terminal-copy icon button -->
+  <rect x="368" y="293" width="30" height="30" rx="6" fill="#f2f2f2"/>
+  <rect x="375" y="300" width="16" height="13" rx="2" fill="none" stroke="#3d3846" stroke-width="1.3"/>
+  <path d="M378 304 L381 306.5 L378 309" fill="none" stroke="#3d3846" stroke-width="1.2"/>
+  <line x1="383" y1="309.5" x2="387" y2="309.5" stroke="#3d3846" stroke-width="1.2"/>
+  <!-- Copy SKILL.md button -->
+  <rect x="406" y="293" width="112" height="30" rx="6" fill="#e6e6e5"/>
+  <text x="462" y="312" font-size="12" font-weight="bold" fill="#1a1a1a" text-anchor="middle">Copy SKILL.md</text>
+
+  <!-- ghost future row -->
+  <rect x="52" y="360" width="480" height="40" rx="12" fill="none" stroke="#c0bfbc" stroke-dasharray="4 4"/>
+  <text x="68" y="385" font-size="10.5" font-style="italic" fill="#9a9996">next skill = next row, same two buttons. Nothing else changes.</text>
+
+  <text x="52" y="428" font-size="12.5" font-weight="bold" fill="#9a9996">Advanced</text>
+  <text x="52" y="446" font-size="10.5" fill="#9a9996">Database Location &#183; Reset session index &#8212; unchanged</text>
+
+  <text x="52" y="476" font-size="10.5" fill="#26a269">One group, one row today. The group description names what a skill is;</text>
+  <text x="52" y="492" font-size="10.5" fill="#26a269">no label says where to paste it.</text>
+
+  <!-- Annotation cards -->
+  <rect x="572" y="118" width="396" height="112" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="588" y="140" font-size="11.5" font-weight="bold" fill="#3d3846">Copy SKILL.md  &#183;  text button</text>
+  <text x="588" y="158" font-size="10.5" fill="#5e5c64">GdkClipboard &#8592; the bundled file, byte for byte, frontmatter</text>
+  <text x="588" y="174" font-size="10.5" fill="#5e5c64">included. Same bytes as --print-skill. Label names the file,</text>
+  <text x="588" y="190" font-size="10.5" fill="#5e5c64">not a destination.</text>
+  <text x="588" y="210" font-size="10.5" fill="#3584e4">Toast: &#8220;query-sessions SKILL.md copied&#8221;</text>
+
+  <rect x="572" y="240" width="396" height="112" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="588" y="262" font-size="11.5" font-weight="bold" fill="#3d3846">Terminal icon  &#183;  tooltip &#8220;Copy command&#8221;</text>
+  <text x="588" y="280" font-size="10.5" fill="#5e5c64">Copies the command shown on this row, which is built</text>
+  <text x="588" y="296" font-size="10.5" fill="#5e5c64">from is_flatpak() + APP_ID. It is per skill because the</text>
+  <text x="588" y="312" font-size="10.5" fill="#5e5c64">skill name is an argument. A group-level command row</text>
+  <text x="588" y="328" font-size="10.5" fill="#5e5c64">would be a placeholder or a duplicate. No &#8220;$ &#8221; in the text.</text>
+  <text x="588" y="344" font-size="10.5" fill="#3584e4">Toast: &#8220;Command copied&#8221;</text>
+
+  <rect x="572" y="362" width="396" height="148" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="588" y="384" font-size="11.5" font-weight="bold" fill="#3d3846">Row text comes from one registry, not the frontmatter</text>
+  <text x="588" y="402" font-size="10.5" fill="#5e5c64">The frontmatter description is written to trigger an</text>
+  <text x="588" y="418" font-size="10.5" fill="#5e5c64">agent (&#8220;Use when the user asks about&#8230;&#8221;). That&#8217;s not UI text.</text>
+  <text x="588" y="438" font-size="10" font-family="monospace" fill="#3d3846">Skill { name, summary, schema, text }</text>
+  <text x="588" y="458" font-size="10.5" fill="#5e5c64">feeds the row title, the subtitle and --list-skills, so</text>
+  <text x="588" y="474" font-size="10.5" fill="#5e5c64">the GUI and the CLI can&#8217;t disagree.</text>
+  <text x="588" y="496" font-size="10.5" fill="#c01c28">&#8220;schema 23&#8221; is asserted by CI, which runs the skill&#8217;s SQL.</text>
+
+  <!-- ===================== PANEL 2 ===================== -->
+  <text x="32" y="546" font-size="15" font-weight="bold" fill="#3d3846">&#9313;  The command on the row is the one that works on this machine &#8212; never a template</text>
+
+  <rect x="32" y="562" width="520" height="150" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="48" y="586" font-size="10.5" font-weight="bold" fill="#5e5c64">RUNNING AS</text>
+  <text x="200" y="586" font-size="10.5" font-weight="bold" fill="#5e5c64">COMMAND SHOWN</text>
+  <line x1="48" y1="594" x2="536" y2="594" stroke="#ededeb"/>
+  <text x="48" y="614" font-size="11" fill="#1a1a1a">Stable Flatpak</text>
+  <text x="200" y="614" font-size="10" font-family="monospace" fill="#3d3846">flatpak run dev.maciz.sessionschronicle --print-skill &#8230;</text>
+  <text x="48" y="640" font-size="11" fill="#1a1a1a">Devel Flatpak</text>
+  <text x="200" y="640" font-size="10" font-family="monospace" fill="#3d3846">flatpak run dev.maciz.sessionschronicle.Devel --print-&#8230;</text>
+  <text x="48" y="666" font-size="11" fill="#1a1a1a">Native, on PATH</text>
+  <text x="200" y="666" font-size="10" font-family="monospace" fill="#3d3846">sessions-chronicle --print-skill query-sessions</text>
+  <text x="48" y="692" font-size="11" fill="#1a1a1a">Native, not on PATH</text>
+  <text x="200" y="692" font-size="10" font-family="monospace" fill="#3d3846">/home/&#8230;/builddir/src/sessions-chronicle --print-skill &#8230;</text>
+
+  <rect x="572" y="562" width="396" height="150" rx="12" fill="#241f31"/>
+  <text x="588" y="586" font-size="10.5" font-family="monospace" fill="#c0bfbc">$ sessions-chronicle --list-skills</text>
+  <text x="588" y="606" font-size="10.5" font-family="monospace" fill="#ffffff">query-sessions  (schema 23)</text>
+  <text x="588" y="622" font-size="10.5" font-family="monospace" fill="#c0bfbc">  Search and read past sessions from</text>
+  <text x="588" y="638" font-size="10.5" font-family="monospace" fill="#c0bfbc">  the local index</text>
+  <text x="588" y="664" font-size="10" fill="#9a9996">Same names and summaries as the rows. Both options exit</text>
+  <text x="588" y="680" font-size="10" fill="#9a9996">before gtk::init(), like --print-db-path. --list-skills is</text>
+  <text x="588" y="696" font-size="10" fill="#9a9996">named in the README and --help, not on the row.</text>
+
+  <!-- ===================== PANEL 3 ===================== -->
+  <text x="32" y="748" font-size="15" font-weight="bold" fill="#3d3846">&#9314;  Drift is reported in the assistant&#8217;s answer &#8212; and what the other proposals add that I delete</text>
+
+  <rect x="32" y="764" width="460" height="124" rx="12" fill="#241f31"/>
+  <text x="48" y="786" font-size="10.5" font-family="monospace" fill="#c0bfbc">&gt; what did I try last week on infra-tools?</text>
+  <text x="48" y="806" font-size="10.5" font-family="monospace" fill="#f6d32d">&#8226; PRAGMA user_version = 25 (skill checked: 23)</text>
+  <text x="48" y="822" font-size="10.5" font-family="monospace" fill="#f6d32d">&#8226; documented query failed: no such column</text>
+  <text x="48" y="842" font-size="10.5" font-family="monospace" fill="#ffffff">My copy of the skill is older than your app.</text>
+  <text x="48" y="858" font-size="10.5" font-family="monospace" fill="#8ff0a4">Read the current one? (--print-skill query-sessions)</text>
+  <text x="48" y="878" font-size="9.5" fill="#9a9996">Asks first. Reads stdout into context; rewrites a file only if you say so.</text>
+
+  <rect x="508" y="764" width="460" height="124" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="524" y="784" font-size="11.5" font-weight="bold" fill="#c01c28">Deleted</text>
+  <text x="524" y="803" font-size="10.5" fill="#3d3846"><tspan text-decoration="line-through">A: &#8220;$ &#8221; prefix, &#8220;Query Sessions&#8221;, bare &#8220;Copy&#8221;</tspan>  &#8212; see &#9312;</text>
+  <text x="524" y="819" font-size="10.5" fill="#3d3846"><tspan text-decoration="line-through">C: Agent Skills dialog + menu item</tspan>  &#8212; a window for one copy</text>
+  <text x="524" y="835" font-size="10.5" fill="#3d3846"><tspan text-decoration="line-through">C: rendered preview</tspan>  &#8212; renders away the bytes you copy</text>
+  <text x="524" y="851" font-size="10.5" fill="#3d3846"><tspan text-decoration="line-through">C: drag card as text</tspan>  &#8212; a third path to the same bytes</text>
+  <text x="524" y="867" font-size="10.5" fill="#3d3846"><tspan text-decoration="line-through">Advanced &#8594; Database rename</tspan>  &#8212; future skills may not be DB</text>
+  <text x="524" y="883" font-size="10.5" fill="#3d3846"><tspan text-decoration="line-through">&#8220;Paste into your assistant&#8221; copy</tspan>  &#8212; presumes the destination</text>
+</svg>
