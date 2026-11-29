@@ -2,6 +2,7 @@
 mod config;
 mod analytics_worker;
 mod app;
+mod cli;
 #[allow(dead_code)]
 mod icon_names {
     pub use shipped::*;
@@ -77,6 +78,10 @@ fn main() {
 
     let invocation = startup::parse_invocation(env::args()).unwrap_or_else(|error| error.exit());
     let args = invocation.local;
+
+    if let Some(code) = cli::run_skill_option(&args) {
+        std::process::exit(code);
+    }
 
     if args.print_db_path {
         let sources = SessionSources::resolve(args.sessions_dir.as_deref());

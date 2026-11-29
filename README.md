@@ -97,6 +97,21 @@ Then run the installed build:
 
 For the faster day-to-day development loop (development profile, incremental rebuilds) see [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md).
 
+## Command-line options
+
+- `--sessions-dir DIR`: Use session data from the specified directory.
+- `--print-db-path`: Print the resolved SQLite database path and exit.
+- `--list-skills`: List bundled agent skills and exit.
+- `--print-skill NAME`: Print a bundled agent skill to stdout and exit.
+
+```bash
+sessions-chronicle --list-skills
+sessions-chronicle --print-skill query-sessions > SKILL.md
+flatpak run dev.maciz.sessionschronicle --print-skill query-sessions
+```
+
+Devel builds use `dev.maciz.sessionschronicle.Devel`, and the printed skill matches the installed app version.
+
 
 ## Screenshot
 

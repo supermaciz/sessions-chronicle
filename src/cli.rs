@@ -1,0 +1,91 @@
+use std::io::{self, ErrorKind, Write};
+
+use crate::startup::LocalArgs;
+use sessions_chronicle_core::skills::{SKILLS, available_names, find, format_listing};
+
+pub(crate) fn write_text(out: &mut impl Write, err: &mut impl Write, text: &str) -> i32 {
+    match out.write_all(text.as_bytes()).and_then(|()| out.flush()) {
+        Ok(()) => 0,
+        Err(error) if error.kind() == ErrorKind::BrokenPipe => 0,
+        Err(error) => {
+            let _ = writeln!(err, "error: failed to write to stdout: {error}");
+            1
+        }
+    }
+}
+
+pub(crate) fn run_skill_option(args: &LocalArgs) -> Option<i32> {
+    if !args.list_skills && args.print_skill.is_none() {
+        return None;
+    }
+    let mut out = io::stdout().lock();
+    let mut err = io::stderr().lock();
+    if args.list_skills {
+        return Some(write_text(&mut out, &mut err, &format_listing(SKILLS)));
+    }
+    let name = args.print_skill.as_deref()?;
+    Some(match find(name) {
+        Some(skill) => write_text(&mut out, &mut err, skill.text),
+        None => {
+            let _ = writeln!(
+                err,
+                "error: unknown skill '{name}'; available skills: {}",
+                available_names()
+            );
+            2
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::ErrorKind;
+
+    struct FailingWriter(ErrorKind);
+
+    impl Write for FailingWriter {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(self.0.into())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn write_text_writes_bytes_unchanged() {
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        assert_eq!(write_text(&mut out, &mut err, "a\nb"), 0);
+        assert_eq!(out, b"a\nb");
+        assert!(err.is_empty());
+    }
+
+    #[test]
+    fn write_text_treats_broken_pipe_as_success() {
+        let mut err = Vec::new();
+        assert_eq!(
+            write_text(&mut FailingWriter(ErrorKind::BrokenPipe), &mut err, "x"),
+            0
+        );
+        assert!(err.is_empty());
+    }
+
+    #[test]
+    fn write_text_reports_other_errors() {
+        let mut err = Vec::new();
+        assert_eq!(
+            write_text(
+                &mut FailingWriter(ErrorKind::PermissionDenied),
+                &mut err,
+                "x"
+            ),
+            1
+        );
+        assert!(
+            String::from_utf8(err)
+                .unwrap()
+                .starts_with("error: failed to write to stdout: ")
+        );
+    }
+}
