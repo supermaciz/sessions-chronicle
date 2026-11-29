@@ -13,10 +13,10 @@ The user chose aligned columns. The v1 output is plain text intended for termina
 
 ## Command behavior
 
-`sessions-chronicle --list-skills` writes one line per skill to stdout. Each line contains the name padded to the width of the longest name, two spaces, and a short description. The listing starts with the first skill and ends with a newline.
+`sessions-chronicle --list-skills` writes one line per skill to stdout. Each line contains the name padded to the width of the longest name, four spaces, and a short description. The listing starts with the first skill and ends with a newline.
 
 ```text
-query-sessions  Search indexed sessions, transcripts, and tool calls
+query-sessions    Search indexed sessions, transcripts, and tool calls
 ```
 
 `sessions-chronicle --print-skill query-sessions` writes the bundled [`SKILL.md`](../../../skills/query-sessions/SKILL.md) to stdout byte for byte, including its frontmatter and existing line endings. An unknown name yields an error on stderr that lists the available names, empty stdout, and exit status 2.
