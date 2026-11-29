@@ -85,6 +85,7 @@ fn conflicting_output_options_exit_2() {
 #[test]
 fn help_describes_skill_options() {
     let output = run_cli(&["--help"]);
+    assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
     for expected in [
         "--list-skills",
@@ -141,6 +142,8 @@ fn skill_options_ignore_missing_sessions_dir() {
 
 #[test]
 fn print_skill_survives_closed_stdout() {
+    // The output may fit in the pipe before it closes, so this only checks graceful
+    // end-to-end behavior. write_text_treats_broken_pipe_as_success tests EPIPE deterministically.
     let mut child = Command::new(env!("CARGO_BIN_EXE_sessions-chronicle"))
         .args(["--print-skill", "query-sessions"])
         .stdout(Stdio::piped())

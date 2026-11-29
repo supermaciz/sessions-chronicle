@@ -15,26 +15,29 @@ pub(crate) fn write_text(out: &mut impl Write, err: &mut impl Write, text: &str)
 }
 
 pub(crate) fn run_skill_option(args: &LocalArgs) -> Option<i32> {
-    if !args.list_skills && args.print_skill.is_none() {
-        return None;
-    }
-    let mut out = io::stdout().lock();
-    let mut err = io::stderr().lock();
-    if args.list_skills {
-        return Some(write_text(&mut out, &mut err, &format_listing(SKILLS)));
-    }
-    let name = args.print_skill.as_deref()?;
-    Some(match find(name) {
-        Some(skill) => write_text(&mut out, &mut err, skill.text),
-        None => {
-            let _ = writeln!(
-                err,
-                "error: unknown skill '{name}'; available skills: {}",
-                available_names()
-            );
-            2
+    match (args.list_skills, args.print_skill.as_deref()) {
+        (true, _) => {
+            let mut out = io::stdout().lock();
+            let mut err = io::stderr().lock();
+            Some(write_text(&mut out, &mut err, &format_listing(SKILLS)))
         }
-    })
+        (false, Some(name)) => {
+            let mut out = io::stdout().lock();
+            let mut err = io::stderr().lock();
+            Some(match find(name) {
+                Some(skill) => write_text(&mut out, &mut err, skill.text),
+                None => {
+                    let _ = writeln!(
+                        err,
+                        "error: unknown skill '{name}'; available skills: {}",
+                        available_names()
+                    );
+                    2
+                }
+            })
+        }
+        (false, None) => None,
+    }
 }
 
 #[cfg(test)]

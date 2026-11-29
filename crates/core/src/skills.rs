@@ -108,6 +108,16 @@ mod tests {
                 "skill name {:?} is registered twice",
                 skill.name
             );
+            assert!(!skill.summary.is_empty(), "skill summary must not be empty");
+            assert!(
+                !skill.summary.contains('\n'),
+                "skill summary must be one line"
+            );
+            assert_eq!(
+                skill.summary,
+                skill.summary.trim(),
+                "skill summary must be trimmed"
+            );
 
             assert!(
                 skill.text.starts_with("---\n"),

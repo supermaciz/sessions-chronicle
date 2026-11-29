@@ -50,16 +50,7 @@ pub(crate) fn parse_invocation(
                 after_delimiter = true;
                 gapplication_args.push(arg);
             }
-            "--sessions-dir" => {
-                local_args.push(arg);
-                if args
-                    .peek()
-                    .is_some_and(|value| value != "--" && !value.starts_with('-'))
-                {
-                    local_args.push(args.next().unwrap());
-                }
-            }
-            "--print-skill" => {
+            "--sessions-dir" | "--print-skill" => {
                 local_args.push(arg);
                 if args
                     .peek()
@@ -69,10 +60,12 @@ pub(crate) fn parse_invocation(
                 }
             }
             "--list-skills" | "--print-db-path" | "-h" | "--help" => local_args.push(arg),
-            _ if arg.starts_with("--sessions-dir=") || arg.starts_with("--print-skill=") => {
+            _ if arg.starts_with("--sessions-dir=")
+                || arg.starts_with("--print-skill=")
+                || arg.starts_with("--list-skills=") =>
+            {
                 local_args.push(arg);
             }
-            _ if arg.starts_with("--list-skills=") => local_args.push(arg),
             _ => gapplication_args.push(arg),
         }
     }
