@@ -109,16 +109,23 @@ mod tests {
                 "skill {:?} text must start with YAML frontmatter",
                 skill.name
             );
-            let frontmatter = skill
-                .text
-                .strip_prefix("---\n")
-                .and_then(|rest| rest.split_once("\n---"))
-                .map(|(block, _)| block)
-                .unwrap_or_else(|| panic!("skill {:?} frontmatter is not terminated", skill.name));
+            let lines: Vec<&str> = skill.text.lines().collect();
+            let closing = lines
+                .iter()
+                .enumerate()
+                .skip(1)
+                .find_map(|(index, line)| (*line == "---").then_some(index))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "skill {:?} frontmatter has no closing `---` delimiter line",
+                        skill.name
+                    )
+                });
+            let frontmatter = &lines[1..closing];
             let expected = format!("name: {}", skill.name);
             assert!(
-                frontmatter.lines().any(|line| line == expected),
-                "skill {:?} frontmatter must contain `{expected}`",
+                frontmatter.contains(&expected.as_str()),
+                "skill {:?} frontmatter must contain the line `{expected}`",
                 skill.name
             );
         }
