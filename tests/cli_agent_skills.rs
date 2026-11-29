@@ -1,7 +1,11 @@
 use std::process::{Command, Output, Stdio};
 
+fn cli_command() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_sessions-chronicle"))
+}
+
 fn run_cli(args: &[&str]) -> Output {
-    run_command(Command::new(env!("CARGO_BIN_EXE_sessions-chronicle")).args(args))
+    run_command(cli_command().args(args))
 }
 
 fn run_command(command: &mut Command) -> Output {
@@ -18,19 +22,27 @@ fn expected_skill() -> Vec<u8> {
     .unwrap()
 }
 
+fn assert_prints_skill(output: &Output) {
+    assert!(output.status.success());
+    assert_eq!(output.stdout, expected_skill());
+}
+
+fn assert_usage_error(output: &Output) {
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+}
+
 #[test]
 fn print_skill_outputs_bundled_file_byte_for_byte() {
     let output = run_cli(&["--print-skill", "query-sessions"]);
-    assert!(output.status.success());
-    assert_eq!(output.stdout, expected_skill());
+    assert_prints_skill(&output);
     assert!(output.stderr.is_empty());
 }
 
 #[test]
 fn print_skill_equals_form_matches() {
     let output = run_cli(&["--print-skill=query-sessions"]);
-    assert!(output.status.success());
-    assert_eq!(output.stdout, expected_skill());
+    assert_prints_skill(&output);
 }
 
 #[test]
@@ -48,15 +60,13 @@ fn list_skills_outputs_registry_listing() {
 #[test]
 fn list_skills_with_value_exits_2() {
     let output = run_cli(&["--list-skills=true"]);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_usage_error(&output);
 }
 
 #[test]
 fn unknown_skill_exits_2_with_available_names() {
     let output = run_cli(&["--print-skill", "nope"]);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_usage_error(&output);
     assert_eq!(
         output.stderr,
         b"error: unknown skill 'nope'; available skills: query-sessions\n"
@@ -66,8 +76,7 @@ fn unknown_skill_exits_2_with_available_names() {
 #[test]
 fn empty_skill_name_is_unknown() {
     let output = run_cli(&["--print-skill="]);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_usage_error(&output);
     assert!(
         String::from_utf8(output.stderr)
             .unwrap()
@@ -78,8 +87,7 @@ fn empty_skill_name_is_unknown() {
 #[test]
 fn conflicting_output_options_exit_2() {
     let output = run_cli(&["--list-skills", "--print-db-path"]);
-    assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_usage_error(&output);
 }
 
 #[test]
@@ -104,7 +112,7 @@ fn skill_options_run_without_display() {
         &["--print-skill", "query-sessions"][..],
     ] {
         let output = run_command(
-            Command::new(env!("CARGO_BIN_EXE_sessions-chronicle"))
+            cli_command()
                 .args(args)
                 .env_remove("DISPLAY")
                 .env_remove("WAYLAND_DISPLAY"),
@@ -118,12 +126,11 @@ fn skill_options_run_without_display() {
 fn print_skill_does_not_depend_on_working_directory() {
     let dir = tempfile::tempdir().unwrap();
     let output = run_command(
-        Command::new(env!("CARGO_BIN_EXE_sessions-chronicle"))
+        cli_command()
             .args(["--print-skill", "query-sessions"])
             .current_dir(dir.path()),
     );
-    assert!(output.status.success());
-    assert_eq!(output.stdout, expected_skill());
+    assert_prints_skill(&output);
 }
 
 #[test]
@@ -131,20 +138,19 @@ fn skill_options_ignore_missing_sessions_dir() {
     let dir = tempfile::tempdir().unwrap();
     let missing = dir.path().join("missing");
     let output = run_command(
-        Command::new(env!("CARGO_BIN_EXE_sessions-chronicle"))
+        cli_command()
             .arg("--sessions-dir")
             .arg(missing)
             .args(["--print-skill", "query-sessions"]),
     );
-    assert!(output.status.success());
-    assert_eq!(output.stdout, expected_skill());
+    assert_prints_skill(&output);
 }
 
 #[test]
 fn print_skill_survives_closed_stdout() {
     // The output may fit in the pipe before it closes, so this only checks graceful
     // end-to-end behavior. write_text_treats_broken_pipe_as_success tests EPIPE deterministically.
-    let mut child = Command::new(env!("CARGO_BIN_EXE_sessions-chronicle"))
+    let mut child = cli_command()
         .args(["--print-skill", "query-sessions"])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
