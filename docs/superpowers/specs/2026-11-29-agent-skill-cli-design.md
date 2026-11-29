@@ -80,7 +80,7 @@ pub fn format_listing(skills: &[Skill]) -> String;
 
 ### `--list-skills`
 
-Writes `format_listing(SKILLS)` to stdout. Each line contains the skill name left-padded to the width of the longest name, followed by four spaces, the summary, and `\n`. There is no header, no blank line, and no trailing space.
+Writes `format_listing(SKILLS)` to stdout. Each line contains the skill name padded on the right to the width of the longest name, followed by four spaces, the summary, and `\n`. There is no header, no blank line, and no trailing space.
 
 ```text
 query-sessions    Search indexed sessions, transcripts, and tool calls

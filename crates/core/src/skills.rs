@@ -99,6 +99,11 @@ mod tests {
                 skill.name
             );
             assert!(
+                skill.name.split('-').all(|segment| !segment.is_empty()),
+                "skill name {:?} must not contain empty segments",
+                skill.name
+            );
+            assert!(
                 seen.insert(skill.name),
                 "skill name {:?} is registered twice",
                 skill.name

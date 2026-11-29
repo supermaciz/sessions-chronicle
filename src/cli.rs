@@ -53,6 +53,17 @@ mod tests {
         }
     }
 
+    struct FlushFailingWriter(ErrorKind);
+
+    impl Write for FlushFailingWriter {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Err(self.0.into())
+        }
+    }
+
     #[test]
     fn write_text_writes_bytes_unchanged() {
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -87,5 +98,34 @@ mod tests {
                 .unwrap()
                 .starts_with("error: failed to write to stdout: ")
         );
+    }
+
+    #[test]
+    fn write_text_handles_flush_errors() {
+        let mut err = Vec::new();
+        assert_eq!(
+            write_text(
+                &mut FlushFailingWriter(ErrorKind::PermissionDenied),
+                &mut err,
+                "x"
+            ),
+            1
+        );
+        assert!(
+            String::from_utf8(err)
+                .unwrap()
+                .starts_with("error: failed to write to stdout: ")
+        );
+
+        let mut err = Vec::new();
+        assert_eq!(
+            write_text(
+                &mut FlushFailingWriter(ErrorKind::BrokenPipe),
+                &mut err,
+                "x"
+            ),
+            0
+        );
+        assert!(err.is_empty());
     }
 }

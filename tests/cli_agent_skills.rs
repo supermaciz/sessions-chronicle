@@ -46,6 +46,13 @@ fn list_skills_outputs_registry_listing() {
 }
 
 #[test]
+fn list_skills_with_value_exits_2() {
+    let output = run_cli(&["--list-skills=true"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
 fn unknown_skill_exits_2_with_available_names() {
     let output = run_cli(&["--print-skill", "nope"]);
     assert_eq!(output.status.code(), Some(2));
@@ -144,4 +151,5 @@ fn print_skill_survives_closed_stdout() {
     let output = child.wait_with_output().unwrap();
     assert!(output.status.success());
     assert!(!String::from_utf8_lossy(&output.stderr).contains("panicked"));
+    assert!(output.stderr.is_empty());
 }

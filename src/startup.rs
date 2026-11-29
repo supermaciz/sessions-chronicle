@@ -72,6 +72,7 @@ pub(crate) fn parse_invocation(
             _ if arg.starts_with("--sessions-dir=") || arg.starts_with("--print-skill=") => {
                 local_args.push(arg);
             }
+            _ if arg.starts_with("--list-skills=") => local_args.push(arg),
             _ => gapplication_args.push(arg),
         }
     }
@@ -255,6 +256,7 @@ mod tests {
             "sessions-chronicle",
             "--",
             "--list-skills",
+            "--list-skills=true",
             "--print-skill",
             "query-sessions",
         ]))
@@ -268,6 +270,7 @@ mod tests {
                 "sessions-chronicle",
                 "--",
                 "--list-skills",
+                "--list-skills=true",
                 "--print-skill",
                 "query-sessions",
             ])
@@ -294,6 +297,8 @@ mod tests {
     #[test]
     fn invalid_skill_option_combinations_are_clap_errors() {
         for args in [
+            &["sessions-chronicle", "--list-skills=true"][..],
+            &["sessions-chronicle", "--list-skills="][..],
             &["sessions-chronicle", "--print-skill"][..],
             &["sessions-chronicle", "--print-skill", "--list-skills"][..],
             &["sessions-chronicle", "--print-skill", "--"][..],
