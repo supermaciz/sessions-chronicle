@@ -9,8 +9,16 @@ pub(crate) struct LocalArgs {
     pub(crate) sessions_dir: Option<PathBuf>,
 
     /// Print the resolved SQLite database path and exit.
-    #[arg(long)]
+    #[arg(long, conflicts_with_all = ["list_skills", "print_skill"])]
     pub(crate) print_db_path: bool,
+
+    /// List bundled agent skills and exit.
+    #[arg(long, conflicts_with = "print_skill")]
+    pub(crate) list_skills: bool,
+
+    /// Print a bundled agent skill to stdout and exit.
+    #[arg(long, value_name = "NAME")]
+    pub(crate) print_skill: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -42,7 +50,7 @@ pub(crate) fn parse_invocation(
                 after_delimiter = true;
                 gapplication_args.push(arg);
             }
-            "--sessions-dir" => {
+            "--sessions-dir" | "--print-skill" => {
                 local_args.push(arg);
                 if args
                     .peek()
@@ -51,8 +59,13 @@ pub(crate) fn parse_invocation(
                     local_args.push(args.next().unwrap());
                 }
             }
-            "--print-db-path" | "-h" | "--help" => local_args.push(arg),
-            _ if arg.starts_with("--sessions-dir=") => local_args.push(arg),
+            "--list-skills" | "--print-db-path" | "-h" | "--help" => local_args.push(arg),
+            _ if arg.starts_with("--sessions-dir=")
+                || arg.starts_with("--print-skill=")
+                || arg.starts_with("--list-skills=") =>
+            {
+                local_args.push(arg);
+            }
             _ => gapplication_args.push(arg),
         }
     }
@@ -86,6 +99,8 @@ mod tests {
         );
         assert_eq!(invocation.local.sessions_dir, None);
         assert!(!invocation.local.print_db_path);
+        assert!(!invocation.local.list_skills);
+        assert_eq!(invocation.local.print_skill, None);
     }
 
     #[test]
@@ -192,5 +207,103 @@ mod tests {
     fn only_override_mode_allows_multiple_instances() {
         assert!(!allow_multiple_instances(None));
         assert!(allow_multiple_instances(Some(Path::new("tests/fixtures"))));
+    }
+
+    #[test]
+    fn print_skill_space_and_equals_forms_stay_local() {
+        for args in [
+            &["sessions-chronicle", "--print-skill", "query-sessions"][..],
+            &["sessions-chronicle", "--print-skill=query-sessions"][..],
+        ] {
+            let invocation = parse_invocation(strings(args)).unwrap();
+            assert_eq!(
+                invocation.local.print_skill.as_deref(),
+                Some("query-sessions")
+            );
+            assert_eq!(
+                invocation.gapplication_args,
+                strings(&["sessions-chronicle"])
+            );
+        }
+    }
+
+    #[test]
+    fn list_skills_after_service_option_stays_local() {
+        let invocation = parse_invocation(strings(&[
+            "sessions-chronicle",
+            "--gapplication-service",
+            "--list-skills",
+        ]))
+        .unwrap();
+
+        assert!(invocation.local.list_skills);
+        assert_eq!(
+            invocation.gapplication_args,
+            strings(&["sessions-chronicle", "--gapplication-service"])
+        );
+    }
+
+    #[test]
+    fn skill_options_after_delimiter_are_forwarded() {
+        let invocation = parse_invocation(strings(&[
+            "sessions-chronicle",
+            "--",
+            "--list-skills",
+            "--list-skills=true",
+            "--print-skill",
+            "query-sessions",
+        ]))
+        .unwrap();
+
+        assert!(!invocation.local.list_skills);
+        assert_eq!(invocation.local.print_skill, None);
+        assert_eq!(
+            invocation.gapplication_args,
+            strings(&[
+                "sessions-chronicle",
+                "--",
+                "--list-skills",
+                "--list-skills=true",
+                "--print-skill",
+                "query-sessions",
+            ])
+        );
+    }
+
+    #[test]
+    fn skill_options_combine_with_sessions_dir() {
+        let invocation = parse_invocation(strings(&[
+            "sessions-chronicle",
+            "--sessions-dir",
+            "tests/fixtures",
+            "--list-skills",
+        ]))
+        .unwrap();
+
+        assert!(invocation.local.list_skills);
+        assert_eq!(
+            invocation.local.sessions_dir,
+            Some(PathBuf::from("tests/fixtures"))
+        );
+    }
+
+    #[test]
+    fn invalid_skill_option_combinations_are_clap_errors() {
+        for args in [
+            &["sessions-chronicle", "--list-skills=true"][..],
+            &["sessions-chronicle", "--list-skills="][..],
+            &["sessions-chronicle", "--print-skill"][..],
+            &["sessions-chronicle", "--print-skill", "--list-skills"][..],
+            &["sessions-chronicle", "--print-skill", "--"][..],
+            &["sessions-chronicle", "--list-skills", "--print-db-path"][..],
+            &["sessions-chronicle", "--print-skill=a", "--print-db-path"][..],
+            &["sessions-chronicle", "--list-skills", "--print-skill=a"][..],
+            &["sessions-chronicle", "--print-skill=a", "--print-skill=b"][..],
+        ] {
+            assert!(
+                parse_invocation(strings(args)).is_err(),
+                "{args:?} should be rejected"
+            );
+        }
     }
 }

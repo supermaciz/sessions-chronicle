@@ -3,6 +3,7 @@ pub mod models;
 pub mod parsers;
 pub mod project_resolver;
 pub mod session_sources;
+pub mod skills;
 pub mod utils;
 
 pub use models::{
