@@ -638,6 +638,16 @@ capture). No documented path, file-naming or JSONL field change:
 - v2.1.330 (self-hosted runner only): Bash commands skip the file diff when
   nothing needs it, so transcripts can lack it.
 
+Added by the 2026-11-30 format-watch pass (changelog v2.1.331–v2.1.332, npm
+latest/next 2.1.332, stable 2.1.326, Agent SDK 0.3.332; no fresh local
+capture). No documented path, file-naming or JSONL field change. Notable:
+v2.1.332 adds skills from MCP servers (`server:skill`) and a
+`PreSkillShellCommand` hook event, warns when part of a session could not be
+saved, and fixes resume and `/stats` slowness on transcripts with many damaged
+lines; v2.1.331/2.1.332 also fix resumed sessions missing their last messages
+after a crash on third-party providers and Code Mode losing the last reply on
+resume. The JSONL shape of Code Mode tool calls is still not captured.
+
 ### Meta Flag
 
 - `isMeta: true` → Skip for title extraction (system-generated)

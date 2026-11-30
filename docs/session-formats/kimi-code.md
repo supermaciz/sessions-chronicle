@@ -98,6 +98,21 @@ parser adds to token totals. Whether a `llm.request` with
 `usageScope: "prediction"` and `llm.request` with `kind: "prediction"`, so
 prediction requests no longer change step models or token totals.*
 
+**Format watch 2026-11-30 (2.8.1 + main `d0a3bbe1`):** npm latest
+[2.8.1](https://github.com/MoonshotAI/kimi-code/blob/main/apps/kimi-code/CHANGELOG.md)
+(2.8.0 on 2026-11-25, 2.8.1 on 2026-11-26), canary 2.9.0.
+`WIRE_PROTOCOL_VERSION` is still `'1.5'` and the `state.json` metadata
+contract (`packages/klient/src/contract/session/metadata.ts`) is unchanged.
+2.8.0 adds optional `replyModel`, `modelSteps[]` and `continuation` to the
+`turn.ended` payload, and continues a failed turn without a synthetic
+"Continue" user message. On `main` (canary only): the manifest grows to **68**
+persisted record types with `tools.settled` (the turn's settled tool list),
+`full_compaction.cancel` gains an optional `error`, and
+[#5646](https://github.com/MoonshotAI/kimi-code/pull/5646) lets a live session move
+into a new worktree: `state.json` `cwd` is rewritten in place and
+`environment.set_binding` gains `originCwd` / `pendingBaseline`; the session
+directory itself is not shown to move. The parser skips unknown record types.
+
 ---
 
 ## Storage & File Naming

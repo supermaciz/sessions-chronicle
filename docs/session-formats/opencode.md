@@ -112,6 +112,26 @@ Confirmed on 2026-10-14 from upstream `dev`
 > assistant messages are written with `content: []` by default and their
 > content is stored in `session_part`. The Sessions Chronicle V2 reader now
 > restores those parts before projection.
+>
+> **Format watch 2026-11-30 (tags
+> [v2.4.0](https://github.com/anomalyco/opencode/releases/tag/v2.4.0) to
+> [v2.4.3](https://github.com/anomalyco/opencode/releases/tag/v2.4.3), 2026-11-23 to
+> 2026-11-29; `dev` `f11fa553`; npm `opencode-ai` latest still 1.19.6):**
+> `part_rows` defaults to on from **v2.4.0** (`projector.ts`:
+> `part_rows !== false`, and on without a Config). `session/sql.ts` is
+> unchanged and `session-message.ts` only gains comments. The only new
+> migration is `20261123115523_space` (a non-session `space` key/value table);
+> on `dev` the migrations are rewritten as plain `statements` arrays with the
+> same SQL. v2.4.2 adds an experimental per-session working directory stored
+> under the `$opencode_experimental_cwd` key of `session_v2.metadata`
+> (`packages/core/src/session/cwd-store.ts`); the reader keeps using
+> `session_v2.directory`. A forked compaction drops the `subagents` /
+> `background` lists from `metadata`, written by the new `compaction_jobs` flag.
+> Compared with v2.3.2, the v2.4.3 flag registry ships the flags noted on
+> `dev` last week plus `compaction_jobs`, `mcp_skills`, `model_speeds`,
+> `codemode_agents` and `browser_stream_tunnel`, and drops `automations`,
+> `mcp_events` and `video_generate`; `dev` then removes `recommended_api`
+> (now always on, #67250).
 
 ### Schema
 
