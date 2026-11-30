@@ -88,6 +88,20 @@ harness `metadata` gains optional `image_replay_sources`,
 ([`history/src/lib.rs`](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/history/src/lib.rs)).
 All additive; the parser reads none of them.
 
+**Format watch 2026-11-30: stable `rust-v0.172.0`**
+([release](https://github.com/openai/codex/releases/tag/rust-v0.172.0), 2026-11-23; `main`
+`39e7013b3`; npm latest 0.172.0 / alpha 0.174.0-alpha.9). Still 13
+`RolloutItem` variants; paths, naming and `policy.rs` rules unchanged
+(`PERSISTED_MCP_RESULT_MAX_BYTES` only becomes public). 0.172.0 adds optional
+`realtime_handoff`, `realtime_session_input` and `realtime_session_end_input`
+to the harness `metadata` and new `CodexErrorInfo` variants
+(`ApiKeySpendLimitExceeded`, `ProjectSpendLimitExceeded`,
+`OrganizationSpendLimitExceeded`). On `main` (unreleased), `event_msg`
+payloads keep their JSON shape; a failed `turn_complete` may carry
+`error.rejected_audio_file_ids`
+([`rollout_payload.rs`](https://github.com/openai/codex/blob/main/codex-rs/history/src/rollout_payload.rs)).
+All additive; the parser reads none of them.
+
 **Desktop/import watch: 2026-10-04; documented 2026-10-11.** The focused
 check below does not refresh the protocol comparison above.
 

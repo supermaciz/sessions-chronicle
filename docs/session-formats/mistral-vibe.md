@@ -127,6 +127,28 @@ not read. v3.1.4 also makes the Session API engine the default for local
 sessions (`experimental_local_runtime_session_api = false` reverts). The legacy
 `SessionMetadata` gains optional `runtime`, `owed_replies` and `skill_pins`.
 
+**Format watch 2026-11-30:** `main` = tag
+[v3.1.5](https://github.com/mistralai/mistral-vibe/releases/tag/v3.1.5) (`fb7511a7`,
+2026-11-24), PyPI `mistral-vibe` 3.1.5. `STORE_FORMAT_MINOR` is still **10**,
+`_RUNTIME_STATE_VERSION` is still 3, and the projection checkpoint kinds are
+unchanged (`model_change`, `agent_change`, `compaction`, `recovered`,
+`resumed`). New in `_storage.py`
+([v3.1.5](https://github.com/mistralai/mistral-vibe/blob/v3.1.5/harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/_storage.py)):
+`READABLE_STORE_FORMAT_MINOR = 11` — a pooled chunk may be stored
+gzip-compressed as `chunks/<sha256>.json.gz` (the digest is still that of the
+uncompressed bytes), and a writer stamps `CURRENT` with minor **11** only while
+its generation names such a chunk. v3.1.5 reads `.json.gz` chunks but still
+writes plain `.json` chunks (it writes 11 only when it reuses an existing
+compressed chunk), so stores written by v3.1.5 stay at minor 10. A later
+release that writes compressed chunks will produce minor-11 stores, which the
+reader rejects as unsupported (accepted minors 9 and 10). Other changes are
+additive for the reader: closed subagents leave the root's working state for
+an append-only `subagents-closed.jsonl` at the session root (`ChildSessionRecord`
+per line, `_subagents/_closed_log.py`), error entries gain `retryable`, `/cd`
+moves a session to another folder (legacy `SessionMetadata` drops
+`repository_root` / `checkout_root` and gains `pending_context_notes`), and the
+projectless id `"none"` is now written for sessions run in a scratch folder.
+
 ### Storage & File Naming
 
 | Field   | Value |
