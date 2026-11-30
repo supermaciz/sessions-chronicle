@@ -38,6 +38,7 @@ The exploration's recommendation picked B. It was confirmed on 2026-11-30.
 
 - Add `schema: i64` to `Skill`. `query-sessions` gets `23`.
 - A test asserts that every registry skill's `schema` equals the current database version. Expose `CURRENT_DB_VERSION` from the core crate if needed.
+- The schema consistency test also checks the version claims in the embedded skill text against `Skill.schema`, including the prose and the Python helper's version comparison and diagnostic message in `query-sessions`. Updating the registry alone must not let a stale version claim pass CI, even when the SQL remains compatible.
 - A test extracts every fenced `sql` block from each skill's `text` and runs it against a freshly migrated, empty database. It binds placeholders with neutral values. A block passes if it prepares and runs without error. Zero rows are fine.
 
 ### CLI-independent command builder
@@ -58,7 +59,8 @@ The decision logic takes its inputs (flatpak flag, app ID, resolved PATH binary,
 - One `AdwActionRow` per `SKILLS` entry, not activatable:
   - Title: the raw `name` (`query-sessions`).
   - Subtitle: `gettext(summary) · schema N`, then the command in `<tt>` (markup-escaped), with `subtitle_lines(0)` so it wraps.
-  - In override mode, an extra subtitle line: *"Reads your regular index, not this window's database."*
+  - In override mode, an extra subtitle line: *"Not tied to this window's database. Prefers the stable index by default."*
+- This note describes the bundled `query-sessions` discovery policy: copying from a Devel build does not select its index. An explicitly supplied database path or `--sessions-dir` context can select another index, and the skill falls back to Devel when no stable index exists. The copied text remains unchanged.
 - Suffixes, in order:
   1. Icon-only flat button `utilities-terminal-symbolic`. Tooltip *Copy command*, accessible label *"Copy command for <name>"*. Toast *"Command copied"*.
   2. Text button **Copy SKILL.md**. Accessible label *"Copy SKILL.md for <name>"*. Copies `skill.text` unchanged. Toast *"Skill "<name>" copied"*.
@@ -81,7 +83,7 @@ The decision logic takes its inputs (flatpak flag, app ID, resolved PATH binary,
 
 ## Verification
 
-- Unit tests for the command builder (Flatpak stable, Flatpak Devel, native on PATH, native off PATH, path with spaces).
-- Registry tests for the schema and SQL blocks.
+- Unit tests for the command builder (Flatpak stable, Flatpak Devel, native on PATH, native off PATH, and PATH resolving to a different installation). Cover executable paths containing spaces, an apostrophe, and shell metacharacters such as `$` and `;`; verify that quoting preserves the exact executable path as one argument without shell expansion or interpretation.
+- Registry tests for agreement between the current database version, registry metadata, and embedded skill version claims, plus execution of the SQL blocks.
 - Manual check: native run from `builddir`, installed native, and Flatpak Devel. Copy, paste, and run the shown command, then diff its output against the clipboard.
 - Manual check of the empty-clipboard-after-quit behaviour on stock GNOME (noted only, no UI).
