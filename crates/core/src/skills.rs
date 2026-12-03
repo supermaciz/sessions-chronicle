@@ -65,9 +65,13 @@ mod tests {
             for (index, _) in text.match_indices(prefix) {
                 let rest = &text[index + prefix.len()..];
                 let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
-                if let Ok(value) = digits.parse() {
-                    claims.push((prefix, value));
+                if digits.is_empty() {
+                    continue;
                 }
+                let value = digits.parse::<i64>().unwrap_or_else(|_| {
+                    panic!("schema claim `{prefix}{digits}` does not fit in i64")
+                });
+                claims.push((prefix, value));
             }
         }
         claims
@@ -241,6 +245,12 @@ mod tests {
             version_claims(text),
             vec![("schema **", 23), ("version == ", 22), ("for schema ", 7)]
         );
+    }
+
+    #[test]
+    #[should_panic(expected = "schema claim `schema **99999999999999999999` does not fit in i64")]
+    fn version_claims_panics_on_overflowing_claim() {
+        version_claims("schema **99999999999999999999**");
     }
 
     #[test]
