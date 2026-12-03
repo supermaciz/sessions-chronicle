@@ -1,6 +1,6 @@
 # Similar Projects
 
-Last reviewed: 2026-11-21
+Last reviewed: 2026-12-03
 
 A shortlist of projects in the same product space as Sessions Chronicle:
 tools that index, browse, search, analyze, resume, or operationalize local AI
@@ -24,7 +24,8 @@ fall short of this are kept only when they are still strategically relevant,
 and their maintenance signal says so.
 
 Stats below are a snapshot from GitHub, project websites, or marketplace pages
-on 2026-11-21. Where an entry changed noticeably since the previous snapshot
+on 2026-11-21, except for entries added later, which name their own snapshot
+date. Where an entry changed noticeably since the previous snapshot
 (2026-06-21, or 2026-07-17 for the visualization-first section), the earlier
 figure is given in parentheses. They are directional, not permanent product
 truth.
@@ -538,6 +539,35 @@ handoff, pre-commit edit recovery, and line-level blame.
 - **Maintenance signal:** 1,640 stars, v0.24.3 released on 2026-11-19, pushed on
   2026-11-20. Created in July 2026.
 
+### [funes](https://github.com/huggingface/funes)
+
+Rust CLI and MCP server from Hugging Face that turns your past agent sessions
+into a durable, searchable memory. It converts each agent's transcripts into a
+shared turns format, chunks them into a local Lance dataset, embeds them with
+pinned local models, and fuses vector and BM25 search with a cross-encoder
+rerank. Maintained integrations cover `agy`, Claude Code, Codex, Hermes, and pi,
+and it can import Hugging Face agent-traces datasets. Its distinctive move is
+that a memory is itself a Hugging Face dataset: `funes push` publishes the
+index — private by default, behind a secrets gate — so another machine, a
+teammate, or any agent can recall from it.
+
+- **Why it's adjacent:** Same local multi-assistant session inputs, and the same
+  "what did we already decide?" job that Sessions Chronicle's search serves.
+- **Why it is not a direct match:** Agent-facing by design: its output is shaped
+  for agents, not people, and the only human-facing surface, `funes ask`,
+  borrows an agent to answer. The assistant coverage is also agent-integration
+  shaped: OpenCode arrives only through community bundles, and Kimi Code and
+  Mistral Vibe are absent.
+- **Maintenance signal:** 621 stars, v1.14.0 released on 2026-12-01, pushed on
+  2026-12-03. Created in June 2026; Apache-2.0; integrations live in a separate
+  `huggingface/funes-integrations` repo.
+- **Product implication:** Worth borrowing in two places. Publishing the index
+  as a shareable dataset turns a private archive into a team artifact without
+  changing the reading UI, which is the same "one index, two audiences" opening
+  noted under Obelisk. And its split between retrieval (vector + BM25 +
+  reranker) and answering (delegated to the agent) is the clean version of an
+  agent-facing surface Sessions Chronicle could add over its existing index.
+
 ### [abtop](https://github.com/graykode/abtop)
 
 "btop for AI coding agents": a Rust TUI showing every running Claude Code,
@@ -781,8 +811,8 @@ category by itself. Competitors now cluster into a handful of shapes:
   abtop, agenttrace, and similar proxy/logging/monitoring tools.
 - **Terminal search-and-resume tools:** cass, Recall, agf, claude-history, and
   sessions.
-- **Context feeders:** claude-historian-mcp, SpecStory, ctx, deja-vu, and other
-  tools that turn history into assistant-readable context.
+- **Context feeders:** claude-historian-mcp, SpecStory, ctx, deja-vu, funes, and
+  other tools that turn history into assistant-readable context.
 - **Visualization-first tools:** Mindwalk, Agent Flow, zoetrope, ClaudeScope,
   Agents Trail, claude-replay.
 - **Usage coaching:** AI Engineer Coach, which scores how you work with
