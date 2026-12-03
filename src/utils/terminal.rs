@@ -1,13 +1,9 @@
+use super::is_flatpak;
 use crate::models::AiAssistant;
 use anyhow::{Context, Result};
-use std::env;
 use std::path::Path;
 use std::process::Command;
 use std::str::FromStr;
-
-fn is_flatpak() -> bool {
-    Path::new("/.flatpak-info").exists() || env::var("FLATPAK_ID").is_ok()
-}
 
 /// Error type for terminal spawning operations
 #[derive(Debug)]
