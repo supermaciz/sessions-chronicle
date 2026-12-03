@@ -487,7 +487,8 @@ impl SimpleComponent for App {
         // Build child components, navigation, and workspace stack
         let settings = gio::Settings::new(APP_ID);
         let sort_order = SortOrder::from_setting_str(settings.string("sort-order").as_str());
-        let components = init::init_child_components(&db_path, sort_order, &sender);
+        let components =
+            init::init_child_components(&db_path, sources.override_mode, sort_order, &sender);
         let nav_setup = init::build_navigation(
             components.session_list.widget(),
             components.session_detail.widget(),

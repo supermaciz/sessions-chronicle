@@ -1,5 +1,3 @@
-// TODO(Task 3): remove this allowance when the preferences dialog uses the module.
-#[allow(dead_code)]
 pub mod skill_command;
 pub mod terminal;
 pub use sessions_chronicle_core::utils::text_match;
