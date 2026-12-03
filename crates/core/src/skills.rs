@@ -10,6 +10,8 @@ pub struct Skill {
     pub name: &'static str,
     /// One-line description shown in skill listings.
     pub summary: &'static str,
+    /// Database schema version the skill's queries target.
+    pub schema: i64,
     /// Full skill document, embedded at compile time.
     pub text: &'static str,
 }
@@ -18,6 +20,7 @@ pub struct Skill {
 pub const SKILLS: &[Skill] = &[Skill {
     name: "query-sessions",
     summary: "Search indexed sessions, transcripts, and tool calls",
+    schema: 23,
     text: include_str!("../../../skills/query-sessions/SKILL.md"),
 }];
 
@@ -51,6 +54,49 @@ pub fn available_names() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::database::schema::{CURRENT_DB_VERSION, initialize_database};
+
+    const VERSION_CLAIM_PREFIXES: [&str; 3] = ["schema **", "version == ", "for schema "];
+
+    /// Returns each numeric schema claim in `text`, keyed by its prefix.
+    fn version_claims(text: &str) -> Vec<(&'static str, i64)> {
+        let mut claims = Vec::new();
+        for prefix in VERSION_CLAIM_PREFIXES {
+            for (index, _) in text.match_indices(prefix) {
+                let rest = &text[index + prefix.len()..];
+                let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+                if digits.is_empty() {
+                    continue;
+                }
+                let value = digits.parse::<i64>().unwrap_or_else(|_| {
+                    panic!("schema claim `{prefix}{digits}` does not fit in i64")
+                });
+                claims.push((prefix, value));
+            }
+        }
+        claims
+    }
+
+    /// Returns the contents of every fenced ```sql block in `text`.
+    fn sql_blocks(text: &str) -> Vec<String> {
+        let mut blocks = Vec::new();
+        let mut current: Option<String> = None;
+        for line in text.lines() {
+            if current.is_none() {
+                if line == "```sql" {
+                    current = Some(String::new());
+                }
+            } else if line == "```" {
+                if let Some(block) = current.take() {
+                    blocks.push(block);
+                }
+            } else if let Some(block) = current.as_mut() {
+                block.push_str(line);
+                block.push('\n');
+            }
+        }
+        blocks
+    }
 
     #[test]
     fn format_listing_aligns_summaries_after_longest_name() {
@@ -58,11 +104,13 @@ mod tests {
             Skill {
                 name: "ab",
                 summary: "Short name",
+                schema: 0,
                 text: "",
             },
             Skill {
                 name: "abcdef",
                 summary: "Long name",
+                schema: 0,
                 text: "",
             },
         ];
@@ -160,5 +208,75 @@ mod tests {
     #[test]
     fn available_names_lists_registry_in_order() {
         assert_eq!(available_names(), "query-sessions");
+    }
+
+    #[test]
+    fn registry_schema_matches_current_db_version() {
+        for skill in SKILLS {
+            assert_eq!(skill.schema, CURRENT_DB_VERSION, "skill {:?}", skill.name);
+        }
+    }
+
+    #[test]
+    fn skill_text_version_claims_match_registry_schema() {
+        for skill in SKILLS {
+            for (prefix, value) in version_claims(skill.text) {
+                assert_eq!(
+                    value, skill.schema,
+                    "skill {:?}: claim `{prefix}{value}`",
+                    skill.name
+                );
+            }
+        }
+        // Guard against rewording that would make the check vacuous.
+        let claims = version_claims(find("query-sessions").unwrap().text);
+        for prefix in VERSION_CLAIM_PREFIXES {
+            assert!(
+                claims.iter().any(|(p, _)| *p == prefix),
+                "missing claim {prefix:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn version_claims_reads_digits_after_each_prefix() {
+        let text = "target schema **23** and version == 22 then documented for schema 7";
+        assert_eq!(
+            version_claims(text),
+            vec![("schema **", 23), ("version == ", 22), ("for schema ", 7)]
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "schema claim `schema **99999999999999999999` does not fit in i64")]
+    fn version_claims_panics_on_overflowing_claim() {
+        version_claims("schema **99999999999999999999**");
+    }
+
+    #[test]
+    fn skill_sql_blocks_run_on_fresh_database() {
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        initialize_database(&conn).unwrap();
+        for skill in SKILLS {
+            for (index, sql) in sql_blocks(skill.text).iter().enumerate() {
+                let mut stmt = conn.prepare(sql).unwrap_or_else(|e| {
+                    panic!("skill {:?} sql block {index}: {e}\n{sql}", skill.name)
+                });
+                let params = vec!["0"; stmt.parameter_count()];
+                let mut rows = stmt.query(rusqlite::params_from_iter(params)).unwrap();
+                while rows
+                    .next()
+                    .unwrap_or_else(|e| panic!("skill {:?} block {index}: {e}", skill.name))
+                    .is_some()
+                {}
+            }
+        }
+        assert_eq!(sql_blocks(find("query-sessions").unwrap().text).len(), 8);
+    }
+
+    #[test]
+    fn sql_blocks_extracts_only_sql_fences() {
+        let text = "```sh\necho\n```\n```sql\nSELECT 1;\n```\n```sql\nSELECT\n  2;\n```\n";
+        assert_eq!(sql_blocks(text), vec!["SELECT 1;\n", "SELECT\n  2;\n"]);
     }
 }

@@ -110,6 +110,8 @@ sessions-chronicle --print-skill query-sessions > SKILL.md
 flatpak run dev.maciz.sessionschronicle --print-skill query-sessions
 ```
 
+Preferences ▸ **Agent Skills** copies a bundled skill and shows the `--print-skill` command for the running build.
+
 Devel builds use `dev.maciz.sessionschronicle.Devel`, and the printed skill matches the installed app version.
 
 

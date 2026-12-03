@@ -15,7 +15,7 @@ use crate::indexing_worker::{IndexingWorker, IndexingWorkerOutput};
 use crate::models::SortOrder;
 use crate::ui::modals::{
     about::AboutDialog,
-    preferences::{PreferencesDialog, PreferencesOutput},
+    preferences::{PreferencesDialog, PreferencesInit, PreferencesOutput},
     shortcuts::ShortcutsDialog,
 };
 use crate::ui::{
@@ -57,6 +57,7 @@ pub(super) struct NavigationSetup {
 
 pub(super) fn init_child_components(
     db_path: &Path,
+    is_override: bool,
     sort_order: SortOrder,
     sender: &ComponentSender<App>,
 ) -> ChildComponents {
@@ -110,7 +111,10 @@ pub(super) fn init_child_components(
 
     // Create preferences dialog once, with forwarded outputs
     let preferences_dialog = PreferencesDialog::builder()
-        .launch(db_path.to_path_buf())
+        .launch(PreferencesInit {
+            db_path: db_path.to_path_buf(),
+            is_override,
+        })
         .forward(sender.input_sender(), |msg| match msg {
             PreferencesOutput::ReindexRequested => AppMsg::ReindexRequested,
         });

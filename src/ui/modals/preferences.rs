@@ -4,12 +4,17 @@ use adw::prelude::{
     ActionRowExt, AdwDialogExt, AlertDialogExt, ComboRowExt, PreferencesDialogExt,
     PreferencesGroupExt, PreferencesPageExt,
 };
+use gettextrs::gettext;
 use gtk::gio;
 use gtk::glib;
-use gtk::prelude::{ButtonExt, DisplayExt, SettingsExt, SettingsExtManual, WidgetExt};
+use gtk::prelude::{
+    AccessibleExtManual, ButtonExt, DisplayExt, SettingsExt, SettingsExtManual, WidgetExt,
+};
 use relm4::{ComponentParts, ComponentSender, SimpleComponent, adw, gtk};
+use sessions_chronicle_core::skills::{SKILLS, Skill};
 
 use crate::config::APP_ID;
+use crate::utils::skill_command::{SkillCommandContext, skill_command};
 use crate::utils::terminal::Terminal;
 
 const TERMINALS: &[Terminal] = &[
@@ -25,6 +30,17 @@ pub struct PreferencesDialog {
     root: adw::PreferencesDialog,
 }
 
+pub struct PreferencesInit {
+    pub db_path: PathBuf,
+    pub is_override: bool,
+}
+
+struct AgentSkillRow {
+    row: adw::ActionRow,
+    command_button: gtk::Button,
+    copy_button: gtk::Button,
+}
+
 #[derive(Debug)]
 pub enum PreferencesInput {
     ResetClicked,
@@ -37,7 +53,7 @@ pub enum PreferencesOutput {
 }
 
 impl SimpleComponent for PreferencesDialog {
-    type Init = PathBuf;
+    type Init = PreferencesInit;
     type Widgets = ();
     type Input = PreferencesInput;
     type Output = PreferencesOutput;
@@ -48,7 +64,10 @@ impl SimpleComponent for PreferencesDialog {
     }
 
     fn init(
-        db_path: Self::Init,
+        PreferencesInit {
+            db_path,
+            is_override,
+        }: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
@@ -148,6 +167,11 @@ impl SimpleComponent for PreferencesDialog {
 
         reset_row.add_suffix(&reset_button);
         advanced_group.add(&reset_row);
+
+        let ctx = SkillCommandContext::detect(APP_ID);
+        let (agent_skills_group, _) =
+            build_agent_skills_group(SKILLS, |name| skill_command(name, &ctx), is_override, &root);
+        page.add(&agent_skills_group);
         page.add(&advanced_group);
 
         root.add(&page);
@@ -219,11 +243,181 @@ fn build_system_search_group(
     (group, excerpt_switch, signpost)
 }
 
+fn build_agent_skills_group(
+    skills: &[Skill],
+    command_for: impl Fn(&str) -> String,
+    is_override: bool,
+    toast_target: &adw::PreferencesDialog,
+) -> (adw::PreferencesGroup, Vec<AgentSkillRow>) {
+    const OVERRIDE_NOTE: &str =
+        "Not tied to this window's database. Prefers the stable index by default.";
+
+    let group = adw::PreferencesGroup::builder()
+        .title("Agent Skills")
+        .description("Instructions an AI assistant can follow to read your sessions. Copy one here, or print it with the command shown on its row.")
+        .build();
+    let mut rows = Vec::with_capacity(skills.len());
+
+    for skill in skills {
+        let name = skill.name;
+        let command = command_for(name);
+        let mut subtitle = format!(
+            "{} · schema {}\n<tt>{}</tt>",
+            glib::markup_escape_text(&gettext(skill.summary)),
+            skill.schema,
+            glib::markup_escape_text(&command)
+        );
+        if is_override {
+            subtitle.push('\n');
+            // Fixed constant with no `&` or `<`, so it is safe as markup.
+            subtitle.push_str(OVERRIDE_NOTE);
+        }
+
+        let row = adw::ActionRow::builder()
+            .title(name)
+            .subtitle(subtitle)
+            .subtitle_lines(0)
+            .activatable(false)
+            .build();
+        let command_button = gtk::Button::builder()
+            .icon_name("utilities-terminal-symbolic")
+            .valign(gtk::Align::Center)
+            .tooltip_text("Copy command")
+            .css_classes(["flat"])
+            .build();
+        command_button.update_property(&[gtk::accessible::Property::Label(&format!(
+            "Copy command for {name}"
+        ))]);
+        command_button.connect_clicked(glib::clone!(
+            #[weak]
+            toast_target,
+            move |button| {
+                button.display().clipboard().set_text(&command);
+                let toast = adw::Toast::new("Command copied");
+                toast.set_timeout(2);
+                toast_target.add_toast(toast);
+            }
+        ));
+
+        let copy_button = gtk::Button::builder()
+            .label("Copy SKILL.md")
+            .valign(gtk::Align::Center)
+            .build();
+        copy_button.update_property(&[gtk::accessible::Property::Label(&format!(
+            "Copy SKILL.md for {name}"
+        ))]);
+        let text = skill.text;
+        copy_button.connect_clicked(glib::clone!(
+            #[weak]
+            toast_target,
+            move |button| {
+                button.display().clipboard().set_text(text);
+                let toast = adw::Toast::new(&format!("Skill \"{name}\" copied"));
+                toast.set_timeout(2);
+                toast_target.add_toast(toast);
+            }
+        ));
+
+        let skill_row = AgentSkillRow {
+            row,
+            command_button,
+            copy_button,
+        };
+        skill_row.row.add_suffix(&skill_row.command_button);
+        skill_row.row.add_suffix(&skill_row.copy_button);
+        group.add(&skill_row.row);
+        rows.push(skill_row);
+    }
+
+    (group, rows)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use adw::prelude::PreferencesRowExt;
     use gtk::prelude::ListBoxRowExt;
+    use sessions_chronicle_core::skills::{SKILLS, Skill};
+
+    const OVERRIDE_NOTE: &str =
+        "Not tied to this window's database. Prefers the stable index by default.";
+
+    #[gtk::test]
+    fn agent_skill_rows_match_design() {
+        let dialog = adw::PreferencesDialog::new();
+        let (group, rows) = build_agent_skills_group(
+            SKILLS,
+            |name| format!("sessions-chronicle --print-skill {name}"),
+            false,
+            &dialog,
+        );
+        assert_eq!(group.title().as_str(), "Agent Skills");
+        assert_eq!(
+            group.description().as_deref(),
+            Some(
+                "Instructions an AI assistant can follow to read your sessions. Copy one here, or print it with the command shown on its row."
+            )
+        );
+        assert_eq!(rows.len(), SKILLS.len());
+        let r = &rows[0];
+        assert_eq!(r.row.title().as_str(), "query-sessions");
+        assert!(!r.row.is_activatable());
+        assert_eq!(r.row.subtitle_lines(), 0);
+        assert_eq!(
+            r.row.subtitle().as_deref(),
+            Some(
+                "Search indexed sessions, transcripts, and tool calls · schema 23\n<tt>sessions-chronicle --print-skill query-sessions</tt>"
+            )
+        );
+        assert_eq!(
+            r.command_button.icon_name().as_deref(),
+            Some("utilities-terminal-symbolic")
+        );
+        assert_eq!(
+            r.command_button.tooltip_text().as_deref(),
+            Some("Copy command")
+        );
+        assert!(r.command_button.has_css_class("flat"));
+        assert_eq!(r.copy_button.label().as_deref(), Some("Copy SKILL.md"));
+    }
+
+    #[gtk::test]
+    fn agent_skill_row_shows_override_note_only_in_override_mode() {
+        let dialog = adw::PreferencesDialog::new();
+        let (_, rows) = build_agent_skills_group(SKILLS, |_| "cmd".into(), true, &dialog);
+        assert!(
+            rows[0]
+                .row
+                .subtitle()
+                .unwrap()
+                .ends_with(&format!("\n{OVERRIDE_NOTE}"))
+        );
+        let (_, rows) = build_agent_skills_group(SKILLS, |_| "cmd".into(), false, &dialog);
+        assert!(!rows[0].row.subtitle().unwrap().contains(OVERRIDE_NOTE));
+    }
+
+    #[gtk::test]
+    fn agent_skill_row_escapes_markup() {
+        let skills = [Skill {
+            name: "x",
+            summary: "A & B <c>",
+            schema: 23,
+            text: "",
+        }];
+        let dialog = adw::PreferencesDialog::new();
+        let (_, rows) = build_agent_skills_group(
+            &skills,
+            |_| "/tmp/a&b<c>/s --print-skill x".into(),
+            false,
+            &dialog,
+        );
+        assert_eq!(
+            rows[0].row.subtitle().as_deref(),
+            Some(
+                "A &amp; B &lt;c&gt; · schema 23\n<tt>/tmp/a&amp;b&lt;c&gt;/s --print-skill x</tt>"
+            )
+        );
+    }
 
     fn schema_has_key(key: &str) -> bool {
         gio::SettingsSchemaSource::default()
