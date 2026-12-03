@@ -269,8 +269,8 @@ fn build_agent_skills_group(
         );
         if is_override {
             subtitle.push('\n');
-            // Apostrophes are literal in markup text, outside attribute values.
-            subtitle.push_str(&glib::markup_escape_text(OVERRIDE_NOTE).replace("&apos;", "'"));
+            // Fixed constant with no `&` or `<`, so it is safe as markup.
+            subtitle.push_str(OVERRIDE_NOTE);
         }
 
         let row = adw::ActionRow::builder()
