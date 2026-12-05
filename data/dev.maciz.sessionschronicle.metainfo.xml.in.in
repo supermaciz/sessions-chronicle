@@ -49,6 +49,17 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.13.0" date="2026-12-05">
+      <description>
+        <p>Lets your AI assistants search your indexed session history.</p>
+        <ul>
+          <li>Add a read-only query-sessions agent skill for Claude Code, OpenCode and other assistants</li>
+          <li>Install agent skills from a new Agent Skills group in Preferences</li>
+          <li>Add --list-skills and --print-skill command-line options</li>
+          <li>Update dependencies (rusqlite 0.43 and others)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.12.0" date="2026-11-24">
       <description>
         <p>Adds model attribution to the session view and improves support for evolving AI assistant formats.</p>
