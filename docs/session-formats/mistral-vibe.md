@@ -149,6 +149,29 @@ moves a session to another folder (legacy `SessionMetadata` drops
 `repository_root` / `checkout_root` and gains `pending_context_notes`), and the
 projectless id `"none"` is now written for sessions run in a scratch folder.
 
+**Format watch 2026-12-07:** tags
+[v3.2.0](https://github.com/mistralai/mistral-vibe/releases/tag/v3.2.0) (2026-12-01) and
+[v3.2.1](https://github.com/mistralai/mistral-vibe/releases/tag/v3.2.1)
+(2026-12-03, `0634fdb8`, `main`), PyPI 3.2.1. `STORE_FORMAT_MINOR` is still
+**10** (writes 11 only when a generation reuses a gzip chunk) and
+`_RUNTIME_STATE_VERSION` is still 3; the stored checkpoint kinds are unchanged.
+New in `_storage.py`
+([v3.2.1](https://github.com/mistralai/mistral-vibe/blob/v3.2.1/harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/_storage.py)):
+`READABLE_STORE_FORMAT_MINOR = 12` (`_LOG_LAYOUT_MINOR`): a session may be an
+append-only log, announced by a `CURRENT` pointer `{"store_format",
+"store_format_minor" >= 12, "session_id", "layout": "log"}` (`LogPointerV1`,
+`LogParentV1` with `kind` `fork` / `continuation`). The source comment says
+this build reads such a session and never writes one, so no store written by
+v3.2.x is at minor 12; a later release that writes log sessions would be
+rejected by the reader (accepted minors 9 and 10). Other additive changes: a
+`history-index/<digest>.json` skeleton document per sealed history chunk (older
+builds neither read nor collect it), `idle_starts` and `child_stops` in
+`RuntimeStateV3` (both omitted while empty/default), a live-only `retrying`
+field dropped on load, and `generate_fork_session_id` (a fork keeps the source
+id's 12-hex suffix). The Session API's experimental `relocation` checkpoint
+kind (`session_api/app_server/session/models/history.py`) is an API model, not a
+stored projection checkpoint kind.
+
 ### Storage & File Naming
 
 | Field   | Value |

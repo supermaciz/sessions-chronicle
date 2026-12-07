@@ -113,6 +113,20 @@ into a new worktree: `state.json` `cwd` is rewritten in place and
 `environment.set_binding` gains `originCwd` / `pendingBaseline`; the session
 directory itself is not shown to move. The parser skips unknown record types.
 
+**Format watch 2026-12-07 (2.9.0 + main `c90988b9d`):** npm latest
+[2.9.0](https://github.com/MoonshotAI/kimi-code/blob/main/apps/kimi-code/CHANGELOG.md)
+(tag `@moonshot-ai/kimi-code@2.9.0`, 2026-12-03), canary 2.10.0.
+`WIRE_PROTOCOL_VERSION` is still `'1.5'`. The 2.9.0 release now ships what was
+`main`-only last week: the manifest has **68** persisted record types
+([`wire-manifest.d.ts`](https://github.com/MoonshotAI/kimi-code/blob/%40moonshot-ai/kimi-code%402.9.0/packages/agent-core-v2/docs/wire-manifest.d.ts)),
+including `tools.settled`; `environment.set_binding` carries optional
+`originCwd` / `pendingBaseline` (worktree session move,
+`packages/agent-core-v2/src/agent/workdirMove/`); `full_compaction.cancel` gains
+an optional `error`; and the `swarmReminderDelivered` state no longer folds
+`context.append_message` / `swarm_mode.*`. The node-sdk worktree-move test
+mentions syncing `workDir` on a stale reload in another client. `main` after 2.9.0
+only relocates source files; the record set is unchanged.
+
 ---
 
 ## Storage & File Naming

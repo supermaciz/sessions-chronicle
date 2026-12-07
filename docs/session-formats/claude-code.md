@@ -648,6 +648,15 @@ lines; v2.1.331/2.1.332 also fix resumed sessions missing their last messages
 after a crash on third-party providers and Code Mode losing the last reply on
 resume. The JSONL shape of Code Mode tool calls is still not captured.
 
+Added by the 2026-12-07 format-watch pass (changelog v2.1.333–v2.1.337, npm
+latest/next 2.1.337, stable 2.1.332, Agent SDK 0.3.337; no fresh local
+capture). No documented path, file-naming or JSONL field change. Notable:
+v2.1.335 fixes `claude --resume <name>` not finding sessions whose name has
+zero-width characters; v2.1.336 fixes `claude -p --resume` / `--continue`
+failing when the session's saved name in its file is not text; v2.1.337 fixes
+cloud sessions losing messages since the last compaction. The JSONL shape of
+Code Mode tool calls is still not captured.
+
 ### Meta Flag
 
 - `isMeta: true` → Skip for title extraction (system-generated)
