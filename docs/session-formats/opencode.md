@@ -132,6 +132,28 @@ Confirmed on 2026-10-14 from upstream `dev`
 > `codemode_agents` and `browser_stream_tunnel`, and drops `automations`,
 > `mcp_events` and `video_generate`; `dev` then removes `recommended_api`
 > (now always on, #67250).
+>
+> **Format watch 2026-12-07 (tags
+> [v2.4.4](https://github.com/anomalyco/opencode/releases/tag/v2.4.4) and
+> [v2.4.5](https://github.com/anomalyco/opencode/releases/tag/v2.4.5), 2026-12-04;
+> `dev` `959af890d`; npm `opencode-ai` latest still 1.19.6):** `session_v2`,
+> `session_message` and `session_part` are unchanged except an index swap
+> (`20261203211648_session_parent_time_updated`: `session_v2_parent_idx` →
+> `session_v2_parent_time_updated_idx` on `(parent_id, time_updated)`) and a new
+> `session_inbox.wake_on_restart` column (`20261201211559_inbox_wake_on_restart`);
+> `session/stored.ts` is unchanged. The media store moved from the
+> `blob` / `blob_ref` tables above to a catalog table `blob_v2`
+> (`20261130201611_blob_catalog`, then `20261202041631_blob_hash` /
+> `20261202051500_blob_hash_cleanup`: `id`, `session_id?`, `hash`, `mime`,
+> `bytes`, …, content in hash-named files under `<data>/blobs/`); the legacy
+> `blob` / `blob_ref` tables are still created. Sessions Chronicle reads none of
+> them. `dev` only (after v2.4.5): the experimental stateful Code Mode REPL adds
+> `codemode_repl_session`, `codemode_repl_blob`, `codemode_repl_blob_ref` (flag
+> `codemode_repl`, opt-in) and a new durable event `session.tool.durable`
+> that stores an optional `data` on a running tool state. `contextTokens` is
+> removed from step events and assistant messages (#67833); the reader does not
+> use it. The `$opencode_experimental_cwd` key is still in
+> `session/cwd-store.ts`.
 
 ### Schema
 

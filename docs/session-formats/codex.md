@@ -102,6 +102,21 @@ payloads keep their JSON shape; a failed `turn_complete` may carry
 ([`rollout_payload.rs`](https://github.com/openai/codex/blob/main/codex-rs/history/src/rollout_payload.rs)).
 All additive; the parser reads none of them.
 
+**Format watch 2026-12-07: stable `rust-v0.174.0`**
+([release](https://github.com/openai/codex/releases/tag/rust-v0.174.0), 2026-12-04;
+[0.173.0](https://github.com/openai/codex/releases/tag/rust-v0.173.0), 2026-12-02;
+`main` `66f3af35d`; npm latest 0.174.0). Still 13 `RolloutItem` variants; paths
+and naming unchanged. `RolloutItem::EventMsg` becomes a struct variant
+`{ event, metadata }` in Rust but keeps its `event_msg` JSON shape (the metadata
+is serialized as `error.rejected_audio_file_ids` on a failed `turn_complete`;
+[`rollout_payload.rs`](https://github.com/openai/codex/blob/main/codex-rs/history/src/rollout_payload.rs)).
+`policy.rs` now persists a `raw_response_completed` event only when it carries
+a `guardian` payload. `MultiAgentVersion` (the `multi_agent_version` field of
+`turn_context`) gains `v3`; optional additions include
+`spawn_service_tier_override` and `guardian_retention` on the turn context,
+`model` on the compaction record and `image_metadata`. The parser reads none of
+these.
+
 **Desktop/import watch: 2026-10-04; documented 2026-10-11.** The focused
 check below does not refresh the protocol comparison above.
 
