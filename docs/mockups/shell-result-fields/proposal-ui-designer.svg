@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960" font-family="Cantarell, sans-serif">
+  <rect width="720" height="960" fill="#fafafb"/>
+
+  <!-- Title -->
+  <text x="36" y="44" font-size="22" font-weight="bold" fill="#1a1a1a">Overview result details — one switch each</text>
+  <text x="36" y="68" font-size="13" fill="#5e5c64">Title = first prompt. Enabled details follow in a fixed order, excerpt last.</text>
+
+  <!-- ============ PANEL 1: Preferences ============ -->
+  <text x="36" y="108" font-size="15" font-weight="bold" fill="#3d3846">① Preferences › General › System Search</text>
+
+  <rect x="36" y="122" width="648" height="342" rx="12" fill="#ffffff" stroke="#d6d4d2" stroke-width="1"/>
+  <text x="52" y="148" font-size="12" font-weight="bold" fill="#5e5c64" letter-spacing="0.5">SYSTEM SEARCH</text>
+  <text x="52" y="168" font-size="12" fill="#5e5c64">Choose what follows each session’s first prompt in Activities search results.</text>
+
+  <!-- boxed list -->
+  <rect x="52" y="182" width="616" height="266" rx="8" fill="#ffffff" stroke="#e0dedc" stroke-width="1"/>
+
+  <!-- row: Assistant -->
+  <text x="68" y="211" font-size="14" fill="#1a1a1a">Assistant</text>
+  <rect x="608" y="194" width="44" height="24" rx="12" fill="#3584e4"/>
+  <circle cx="640" cy="206" r="9" fill="#ffffff"/>
+  <line x1="52" y1="230" x2="668" y2="230" stroke="#ededed"/>
+
+  <!-- row: Project -->
+  <text x="68" y="259" font-size="14" fill="#1a1a1a">Project</text>
+  <rect x="608" y="242" width="44" height="24" rx="12" fill="#3584e4"/>
+  <circle cx="640" cy="254" r="9" fill="#ffffff"/>
+  <line x1="52" y1="278" x2="668" y2="278" stroke="#ededed"/>
+
+  <!-- row: Last activity -->
+  <text x="68" y="302" font-size="14" fill="#1a1a1a">Last activity</text>
+  <text x="68" y="320" font-size="12" fill="#5e5c64">For example, “3 days ago”</text>
+  <rect x="608" y="294" width="44" height="24" rx="12" fill="#3584e4"/>
+  <circle cx="640" cy="306" r="9" fill="#ffffff"/>
+  <line x1="52" y1="334" x2="668" y2="334" stroke="#ededed"/>
+
+  <!-- row: Matching text (existing key, retitled) -->
+  <text x="68" y="360" font-size="14" fill="#1a1a1a">Matching text</text>
+  <text x="68" y="378" font-size="12" fill="#5e5c64">Transcript excerpts. Shown on screen shares and read by screen readers.</text>
+  <rect x="608" y="352" width="44" height="24" rx="12" fill="#c0bfbc"/>
+  <circle cx="620" cy="364" r="9" fill="#ffffff"/>
+  <line x1="52" y1="394" x2="668" y2="394" stroke="#ededed"/>
+
+  <!-- signpost (unchanged) -->
+  <text x="68" y="417" font-size="14" fill="#1a1a1a">Turn system search on or off in Settings</text>
+  <text x="68" y="435" font-size="12" fill="#5e5c64">Open Settings ▸ Search to manage search providers.</text>
+
+  <text x="36" y="486" font-size="11.5" fill="#5e5c64">New keys (b, default true): <tspan font-family="monospace" fill="#3d3846">search-provider-show-assistant / -project / -date</tspan></text>
+  <text x="36" y="504" font-size="11.5" fill="#5e5c64">Existing <tspan font-family="monospace" fill="#3d3846">search-provider-show-excerpts</tspan> kept (default false). No rename, no migration.</text>
+
+  <!-- ============ PANEL 2: Overview ============ -->
+  <text x="36" y="544" font-size="15" font-weight="bold" fill="#3d3846">② Activities overview — Shell 51 puts title and details on one line</text>
+
+  <!-- A: defaults -->
+  <text x="36" y="570" font-size="12.5" font-weight="bold" fill="#5e5c64">A · Defaults — identical to today’s output</text>
+  <rect x="36" y="580" width="648" height="76" rx="16" fill="#38383b"/>
+  <rect x="52" y="589" width="24" height="24" rx="6" fill="#3584e4"/>
+  <text x="88" y="606" font-size="12.5" fill="#fafafb">Fix the OAuth token refresh loop</text>
+  <text x="280" y="606" font-size="11" fill="#afafb1">Claude Code · sessions-chronicle · 2 days ago</text>
+  <rect x="52" y="623" width="24" height="24" rx="6" fill="#3584e4"/>
+  <text x="88" y="640" font-size="12.5" fill="#fafafb">Audit token expiry handling</text>
+  <text x="252" y="640" font-size="11" fill="#afafb1">Codex · acme-bank · 6 days ago</text>
+
+  <!-- B: project + excerpt -->
+  <text x="36" y="680" font-size="12.5" font-weight="bold" fill="#5e5c64">B · Project + Matching text (assistant and date off)</text>
+  <rect x="36" y="690" width="648" height="76" rx="16" fill="#38383b"/>
+  <rect x="52" y="699" width="24" height="24" rx="6" fill="#3584e4"/>
+  <text x="88" y="716" font-size="12.5" fill="#fafafb">Fix the OAuth token refresh loop</text>
+  <text x="280" y="716" font-size="11" fill="#afafb1">sessions-chronicle · …retry the <tspan font-weight="bold" fill="#fafafb">token</tspan> refresh aft…</text>
+  <rect x="52" y="733" width="24" height="24" rx="6" fill="#3584e4"/>
+  <text x="88" y="750" font-size="12.5" fill="#fafafb">Audit token expiry handling</text>
+  <text x="252" y="750" font-size="11" fill="#afafb1">acme-bank · …rotate the <tspan font-weight="bold" fill="#fafafb">token</tspan> before expiry…</text>
+
+  <!-- C: everything on -->
+  <text x="36" y="790" font-size="12.5" font-weight="bold" fill="#5e5c64">C · Everything on — the excerpt is cut first</text>
+  <rect x="36" y="800" width="648" height="76" rx="16" fill="#38383b"/>
+  <rect x="52" y="809" width="24" height="24" rx="6" fill="#3584e4"/>
+  <text x="88" y="826" font-size="12.5" fill="#fafafb">Migrate the session token store to the system keyring</text>
+  <text x="396" y="826" font-size="11" fill="#afafb1">Claude Code · sessions-chronicle · 2 days a…</text>
+  <rect x="52" y="843" width="24" height="24" rx="6" fill="#3584e4"/>
+  <text x="88" y="860" font-size="12.5" fill="#fafafb">Token bug</text>
+  <text x="154" y="860" font-size="11" fill="#afafb1">Codex · acme-bank · 6 days ago · …refresh the <tspan font-weight="bold" fill="#fafafb">token</tspan> on 401 and retry…</text>
+
+  <!-- callout -->
+  <rect x="36" y="892" width="648" height="48" rx="8" fill="#fdf3e7" stroke="#e8c89a" stroke-width="1"/>
+  <text x="50" y="911" font-size="11" fill="#a05a00">Shell ellipsizes the end of the line: excerpt goes first, then date, then project.</text>
+  <text x="50" y="928" font-size="11" fill="#a05a00">Mitigation: 12-token FTS snippet so the bold match leads the excerpt.</text>
+</svg>

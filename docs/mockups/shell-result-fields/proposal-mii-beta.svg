@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" font-family="Cantarell, sans-serif" viewBox="0 0 720 900">
+  <rect width="720" height="900" fill="#fafafb"/>
+
+  <!-- Title -->
+  <text x="32" y="40" font-size="22" font-weight="bold" fill="#1a1a1a">Three switches, one line, date not negotiable</text>
+  <text x="32" y="62" font-size="13" fill="#5e5c64">GNOME Shell draws title and description on ONE row and cuts from the right. Design for that.</text>
+
+  <!-- ===================== PANEL 1 ===================== -->
+  <text x="32" y="100" font-size="15" font-weight="bold" fill="#3d3846">&#9312;  What Shell 51 actually draws &#8212; same query &#8220;akia&#8221;, two configurations</text>
+
+  <!-- Card A -->
+  <text x="32" y="126" font-size="11" font-weight="bold" fill="#26a269">DEFAULT &#183; assistant name on &#183; project on &#183; matching text off &#183; app icon (today)</text>
+  <rect x="32" y="134" width="656" height="120" rx="16" fill="#38383b"/>
+  <!-- provider column -->
+  <rect x="50" y="150" width="40" height="40" rx="10" fill="#3584e4"/>
+  <path d="M60 160 h20 v20 h-20 z M64 165 h12 M64 170 h12 M64 175 h8" stroke="#ffffff" stroke-width="1.6" fill="none"/>
+  <text x="70" y="206" font-size="8.5" fill="#afafb1" text-anchor="middle">Sessions</text>
+  <!-- rows -->
+  <rect x="116" y="148" width="20" height="20" rx="5" fill="#3584e4"/>
+  <text x="146" y="162" font-size="12" fill="#fafafb">Rotate the deploy credentials</text>
+  <text x="361" y="162" font-size="11" fill="#afafb1">Claude Code &#183; sessions-chronicle &#183; 3 days ago</text>
+
+  <rect x="116" y="182" width="20" height="20" rx="5" fill="#3584e4"/>
+  <text x="146" y="196" font-size="12" fill="#fafafb">Key rotation runbook</text>
+  <text x="298" y="196" font-size="11" fill="#afafb1">OpenCode &#183; infra-tools &#183; 6 days ago</text>
+
+  <rect x="116" y="216" width="20" height="20" rx="5" fill="#3584e4"/>
+  <text x="146" y="230" font-size="12" fill="#fafafb">Validate AKIA prefixes</text>
+  <text x="312" y="230" font-size="11" fill="#afafb1">Codex &#183; sessions-chronicle &#183; 2 hours ago</text>
+
+  <text x="32" y="272" font-size="10.5" fill="#5e5c64">Per-row icon = the app icon already shown in the provider column: 24 px carrying zero bits.</text>
+  <text x="32" y="287" font-size="10.5" fill="#5e5c64">&#8220;AKIA&#8221; in the title is not bold &#8212; Shell highlights terms in the description only.</text>
+
+  <!-- Card B -->
+  <text x="32" y="316" font-size="11" font-weight="bold" fill="#e66100">ASSISTANT NAME OFF &#183; PROJECT ON &#183; MATCHING TEXT ON &#183; assistant icons (phase 2)</text>
+  <rect x="32" y="324" width="656" height="120" rx="16" fill="#38383b"/>
+  <rect x="50" y="340" width="40" height="40" rx="10" fill="#3584e4"/>
+  <path d="M60 350 h20 v20 h-20 z M64 355 h12 M64 360 h12 M64 365 h8" stroke="#ffffff" stroke-width="1.6" fill="none"/>
+  <text x="70" y="396" font-size="8.5" fill="#afafb1" text-anchor="middle">Sessions</text>
+
+  <circle cx="126" cy="348" r="9" fill="none" stroke="#fafafb" stroke-width="1.6"/>
+  <text x="126" y="352" font-size="10" font-weight="bold" fill="#fafafb" text-anchor="middle">C</text>
+  <text x="146" y="352" font-size="12" fill="#fafafb">Rotate the deploy credentials</text>
+  <text x="361" y="352" font-size="11" fill="#afafb1">sessions-chronicle &#183; 3 days ago &#183; &#8230;the <tspan font-weight="bold" fill="#fafafb">AKIA</tspan> ke&#8230;</text>
+
+  <rect x="117" y="373" width="18" height="18" rx="4" fill="none" stroke="#fafafb" stroke-width="1.6"/>
+  <text x="126" y="386" font-size="10" font-weight="bold" fill="#fafafb" text-anchor="middle">O</text>
+  <text x="146" y="386" font-size="12" fill="#fafafb">Key rotation runbook</text>
+  <text x="298" y="386" font-size="11" fill="#afafb1">infra-tools &#183; 6 days ago &#183; &#8230;new <tspan font-weight="bold" fill="#fafafb">AKIA</tspan> key goes in vault&#8230;</text>
+
+  <path d="M126 408 l9 8 l-9 8 l-9 -8 z" fill="none" stroke="#fafafb" stroke-width="1.6"/>
+  <text x="126" y="420" font-size="8" font-weight="bold" fill="#fafafb" text-anchor="middle">X</text>
+  <text x="146" y="420" font-size="12" fill="#fafafb">Validate AKIA prefixes</text>
+  <text x="312" y="420" font-size="11" fill="#afafb1">sessions-chronicle &#183; 2 hours ago</text>
+
+  <text x="32" y="462" font-size="10.5" fill="#5e5c64">Excerpt anchored on the match (about 12 chars of left context): the bold term survives Shell&#8217;s right-hand ellipsis.</text>
+  <text x="32" y="477" font-size="10.5" fill="#5e5c64">Row 3 had no snippet (title-only match): no excerpt segment, no dangling separator. Date is always there.</text>
+
+  <!-- ===================== PANEL 2 ===================== -->
+  <text x="32" y="512" font-size="15" font-weight="bold" fill="#3d3846">&#9313;  Preferences &#9656; System Search &#8212; the only surface, three switches</text>
+
+  <rect x="32" y="524" width="400" height="246" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="48" y="546" font-size="11.5" font-weight="bold" fill="#3d3846">System Search</text>
+  <text x="48" y="562" font-size="10" fill="#5e5c64">Each result shows the session&#8217;s first prompt</text>
+  <text x="48" y="575" font-size="10" fill="#5e5c64">and when it was last active.</text>
+
+  <rect x="48" y="584" width="368" height="42" rx="8" fill="#ffffff" stroke="#3584e4" stroke-width="1.5"/>
+  <text x="62" y="601" font-size="11" fill="#1a1a1a">Show assistant name</text>
+  <text x="62" y="616" font-size="10" fill="#5e5c64">Screen readers announce this; the icon is silent</text>
+  <rect x="364" y="594" width="38" height="21" rx="10.5" fill="#3584e4"/>
+  <circle cx="391.5" cy="604.5" r="8" fill="#ffffff"/>
+
+  <rect x="48" y="630" width="368" height="42" rx="8" fill="#ffffff" stroke="#3584e4" stroke-width="1.5"/>
+  <text x="62" y="647" font-size="11" fill="#1a1a1a">Show project</text>
+  <text x="62" y="662" font-size="10" fill="#5e5c64">Folder name, up to 24 characters</text>
+  <rect x="364" y="640" width="38" height="21" rx="10.5" fill="#3584e4"/>
+  <circle cx="391.5" cy="650.5" r="8" fill="#ffffff"/>
+
+  <rect x="48" y="676" width="368" height="42" rx="8" fill="#ffffff" stroke="#3584e4" stroke-width="1.5"/>
+  <text x="62" y="693" font-size="11" fill="#1a1a1a">Show matching text in results</text>
+  <text x="62" y="708" font-size="10" fill="#5e5c64">Excerpt after the date. Visible on screen-share.</text>
+  <rect x="364" y="686" width="38" height="21" rx="10.5" fill="#d6d4d2"/>
+  <circle cx="374.5" cy="696.5" r="8" fill="#ffffff"/>
+
+  <rect x="48" y="722" width="368" height="40" rx="8" fill="#fbfafa" stroke="#ededeb"/>
+  <text x="62" y="738" font-size="11" fill="#1a1a1a">Turn system search on or off in Settings</text>
+  <text x="62" y="753" font-size="10" fill="#5e5c64">Open Settings &#9656; Search to manage search providers.</text>
+
+  <!-- keys card -->
+  <rect x="448" y="524" width="240" height="246" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="462" y="546" font-size="11.5" font-weight="bold" fill="#3d3846">GSettings keys (all b)</text>
+  <text x="462" y="562" font-size="9.5" fill="#5e5c64">prefix: search-provider-</text>
+  <text x="462" y="582" font-size="9.5" font-family="monospace" fill="#3d3846" xml:space="preserve">show-assistant  true   new</text>
+  <text x="462" y="598" font-size="9.5" font-family="monospace" fill="#3d3846" xml:space="preserve">show-project    true   new</text>
+  <text x="462" y="614" font-size="9.5" font-family="monospace" fill="#3d3846" xml:space="preserve">show-excerpts   false  shipped</text>
+  <line x1="462" y1="626" x2="674" y2="626" stroke="#ededeb"/>
+  <text x="462" y="644" font-size="10" fill="#3d3846">Excerpts key keeps its name.</text>
+  <text x="462" y="658" font-size="10" fill="#3d3846">Rendering: replace &#8594; append.</text>
+  <text x="462" y="680" font-size="10" fill="#c01c28">No Date switch.</text>
+  <text x="462" y="694" font-size="10" fill="#3d3846">The date is the floor that keeps</text>
+  <text x="462" y="708" font-size="10" fill="#3d3846">repeated prompts distinguishable.</text>
+  <text x="462" y="730" font-size="10" fill="#3d3846">All off &#8594; &#8220;3 days ago&#8221;.</text>
+  <text x="462" y="752" font-size="10" fill="#5e5c64">Defaults = today&#8217;s output, byte for byte.</text>
+
+  <!-- ===================== PANEL 3 ===================== -->
+  <text x="32" y="802" font-size="15" font-weight="bold" fill="#3d3846">&#9314;  One line, one budget &#8212; who gets cut, and in what order</text>
+
+  <rect x="32" y="814" width="656" height="74" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <rect x="48" y="826" width="92" height="24" rx="6" fill="#fbfafa" stroke="#ededeb"/>
+  <text x="94" y="842" font-size="10.5" fill="#3d3846" text-anchor="middle">Claude Code</text>
+  <text x="146" y="842" font-size="10.5" fill="#5e5c64">&#183;</text>
+  <rect x="156" y="826" width="130" height="24" rx="6" fill="#fbfafa" stroke="#ededeb"/>
+  <text x="221" y="842" font-size="10.5" fill="#3d3846" text-anchor="middle">sessions-chronicle</text>
+  <text x="292" y="842" font-size="10.5" fill="#5e5c64">&#183;</text>
+  <rect x="302" y="826" width="84" height="24" rx="6" fill="#eafaf0" stroke="#26a269"/>
+  <text x="344" y="842" font-size="10.5" fill="#26a269" text-anchor="middle">3 days ago</text>
+  <text x="392" y="842" font-size="10.5" fill="#5e5c64">&#183;</text>
+  <rect x="402" y="826" width="180" height="24" rx="6" fill="#f8e6d0"/>
+  <text x="492" y="842" font-size="10.5" fill="#a5540b" text-anchor="middle">&#8230;the <tspan font-weight="bold">AKIA</tspan> key goes in&#8230;</text>
+  <path d="M672 838 L600 838" stroke="#c01c28" stroke-width="2" marker-end="url(#a)"/>
+  <text x="636" y="831" font-size="9" fill="#c01c28" text-anchor="middle">Shell cuts</text>
+
+  <text x="94" y="866" font-size="9.5" fill="#5e5c64" text-anchor="middle">switch</text>
+  <text x="221" y="866" font-size="9.5" fill="#5e5c64" text-anchor="middle">switch &#183; &#8804;24 &#183; cut 3rd</text>
+  <text x="344" y="866" font-size="9.5" fill="#26a269" text-anchor="middle">fixed &#183; never cut</text>
+  <text x="492" y="866" font-size="9.5" fill="#a5540b" text-anchor="middle">switch &#183; &#8804;40 &#183; tail 1st, term 2nd</text>
+  <text x="48" y="880" font-size="9.5" fill="#5e5c64">Least important = most sensitive = first to go. Width pressure and privacy point the same way.</text>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6 z" fill="#c01c28"/>
+    </marker>
+  </defs>
+</svg>

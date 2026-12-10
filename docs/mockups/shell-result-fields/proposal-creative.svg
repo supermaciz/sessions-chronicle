@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="900" viewBox="0 0 720 900" font-family="Cantarell, sans-serif">
+  <rect width="720" height="900" fill="#fafafb"/>
+
+  <!-- Title -->
+  <text x="32" y="42" font-size="21" font-weight="bold" fill="#1a1a1a">Origin on the left, match on the right</text>
+  <text x="32" y="64" font-size="12.5" fill="#5e5c64">Shell cuts the description before the title. Put “where it comes from” on the left; give the description to the match.</text>
+
+  <!-- ============ PANEL 1: slot anatomy ============ -->
+  <text x="32" y="100" font-size="14.5" font-weight="bold" fill="#3d3846">① One row, three slots, one job each</text>
+  <rect x="32" y="112" width="656" height="64" rx="10" fill="#ffffff" stroke="#d6d4d2"/>
+  <rect x="46" y="124" width="40" height="28" rx="6" fill="#e8f0fc" stroke="#99c1f1"/>
+  <text x="66" y="143" font-size="11" fill="#1c71d8" text-anchor="middle">icon</text>
+  <rect x="94" y="124" width="300" height="28" rx="6" fill="#e8f0fc" stroke="#99c1f1"/>
+  <text x="244" y="143" font-size="11" fill="#1c71d8" text-anchor="middle">title: project — first prompt</text>
+  <rect x="402" y="124" width="272" height="28" rx="6" fill="#fdf0e0" stroke="#f0c48a"/>
+  <text x="538" y="143" font-size="11" fill="#9c5c00" text-anchor="middle">description: date · …excerpt…</text>
+  <text x="66" y="168" font-size="10" fill="#5e5c64" text-anchor="middle">assistant</text>
+  <text x="244" y="168" font-size="10" fill="#5e5c64" text-anchor="middle">never ellipsized before the description</text>
+  <text x="538" y="168" font-size="10" fill="#5e5c64" text-anchor="middle">Shell cuts here — only the excerpt pays</text>
+
+  <!-- ============ PANEL 2: overview, two configs ============ -->
+  <text x="32" y="212" font-size="14.5" font-weight="bold" fill="#3d3846">② Activities overview — query “akia”</text>
+
+  <text x="32" y="236" font-size="11.5" font-weight="bold" fill="#26a269">DEFAULT · project on · matching text off</text>
+  <rect x="32" y="244" width="656" height="124" rx="12" fill="#38383b"/>
+  <!-- provider column -->
+  <rect x="50" y="262" width="40" height="40" rx="9" fill="#3584e4"/>
+  <text x="70" y="318" font-size="9" fill="#afafb1" text-anchor="middle">Sessions</text>
+  <!-- row 1: claude (circle C) -->
+  <circle cx="122" cy="270" r="8" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="122" y="274" font-size="9" fill="#ffffff" text-anchor="middle">C</text>
+  <text x="140" y="275" font-size="12.5" fill="#ffffff">sessions-chronicle — Rotate the deploy credentials</text>
+  <text x="438" y="275" font-size="11" fill="#afafb1">3 days ago</text>
+  <!-- row 2: opencode (square O) -->
+  <rect x="114" y="298" width="16" height="16" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="122" y="310" font-size="9" fill="#ffffff" text-anchor="middle">O</text>
+  <text x="140" y="311" font-size="12.5" fill="#ffffff">infra-tools — Key rotation runbook</text>
+  <text x="348" y="311" font-size="11" fill="#afafb1">6 days ago</text>
+  <!-- row 3: codex (diamond) -->
+  <path d="M 122 334 l 8 8 l -8 8 l -8 -8 z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="140" y="347" font-size="12.5" fill="#ffffff">sessions-chronicle — Validate AKIA prefixes</text>
+  <text x="398" y="347" font-size="11" fill="#afafb1">2 hours ago</text>
+
+  <text x="32" y="394" font-size="11.5" font-weight="bold" fill="#e66100">PROJECT ON · MATCHING TEXT ON</text>
+  <rect x="32" y="402" width="656" height="124" rx="12" fill="#38383b"/>
+  <rect x="50" y="420" width="40" height="40" rx="9" fill="#3584e4"/>
+  <text x="70" y="476" font-size="9" fill="#afafb1" text-anchor="middle">Sessions</text>
+  <circle cx="122" cy="428" r="8" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="122" y="432" font-size="9" fill="#ffffff" text-anchor="middle">C</text>
+  <text x="140" y="433" font-size="12.5" fill="#ffffff">sessions-chronicle — Rotate the deploy creden…</text>
+  <text x="428" y="433" font-size="11" fill="#afafb1">3 days ago · …the <tspan font-weight="bold" fill="#ffffff">AKIA</tspan> key was…</text>
+  <rect x="114" y="456" width="16" height="16" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="122" y="468" font-size="9" fill="#ffffff" text-anchor="middle">O</text>
+  <text x="140" y="469" font-size="12.5" fill="#ffffff">infra-tools — Key rotation runbook</text>
+  <text x="348" y="469" font-size="11" fill="#afafb1">6 days ago · …the new <tspan font-weight="bold" fill="#ffffff">AKIA</tspan> key goes in vault…</text>
+  <path d="M 122 492 l 8 8 l -8 8 l -8 -8 z" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="140" y="505" font-size="12.5" fill="#ffffff">sessions-chronicle — Validate AKIA prefixes</text>
+  <text x="398" y="505" font-size="11" fill="#afafb1">2 hours ago</text>
+
+  <text x="32" y="548" font-size="11" fill="#5e5c64">Projects line up in a column on the left: you scan origin first, then read the match. Row 3: title-only match, no excerpt.</text>
+  <text x="32" y="566" font-size="11" fill="#5e5c64">Icons are drawn as placeholders here; the real ones are the installed assistant symbolic icons, recoloured by Shell.</text>
+
+  <!-- ============ PANEL 3: preferences ============ -->
+  <text x="32" y="604" font-size="14.5" font-weight="bold" fill="#3d3846">③ Preferences ▸ System Search</text>
+  <rect x="32" y="616" width="400" height="208" rx="12" fill="#ffffff" stroke="#d6d4d2"/>
+  <text x="48" y="640" font-size="12" font-weight="bold" fill="#1a1a1a">System Search</text>
+  <text x="48" y="657" font-size="10.5" fill="#5e5c64">Each result shows its assistant’s icon and when it was last active.</text>
+
+  <rect x="48" y="668" width="368" height="44" rx="8" fill="#ffffff" stroke="#deddda"/>
+  <text x="62" y="687" font-size="12" fill="#1a1a1a">Show project before the title</text>
+  <text x="62" y="703" font-size="10" fill="#5e5c64">“sessions-chronicle — first prompt”</text>
+  <rect x="368" y="680" width="36" height="20" rx="10" fill="#3584e4"/>
+  <circle cx="394" cy="690" r="8" fill="#ffffff"/>
+
+  <rect x="48" y="716" width="368" height="44" rx="8" fill="#ffffff" stroke="#deddda"/>
+  <text x="62" y="735" font-size="12" fill="#1a1a1a">Show assistant name</text>
+  <text x="62" y="751" font-size="10" fill="#5e5c64">Written out too; screen readers skip the icon</text>
+  <rect x="368" y="728" width="36" height="20" rx="10" fill="#c0bfbc"/>
+  <circle cx="378" cy="738" r="8" fill="#ffffff"/>
+
+  <rect x="48" y="764" width="368" height="44" rx="8" fill="#ffffff" stroke="#deddda"/>
+  <text x="62" y="783" font-size="12" fill="#1a1a1a">Show matching text in results</text>
+  <text x="62" y="799" font-size="10" fill="#5e5c64">Excerpt after the date. Visible on screen-share.</text>
+  <rect x="368" y="776" width="36" height="20" rx="10" fill="#c0bfbc"/>
+  <circle cx="378" cy="786" r="8" fill="#ffffff"/>
+
+  <!-- trade-off card -->
+  <rect x="448" y="616" width="240" height="208" rx="12" fill="#fdf6e3" stroke="#f0d78a"/>
+  <text x="462" y="640" font-size="12" font-weight="bold" fill="#7a5a00">What it costs</text>
+  <text x="462" y="662" font-size="10.5" fill="#5e5c64">• Title is no longer “the first prompt”:</text>
+  <text x="472" y="677" font-size="10.5" fill="#5e5c64">project eats ≤20 of its 60 chars.</text>
+  <text x="462" y="697" font-size="10.5" fill="#5e5c64">• GNOME convention (Files, Settings)</text>
+  <text x="472" y="712" font-size="10.5" fill="#5e5c64">puts location in the description.</text>
+  <text x="462" y="732" font-size="10.5" fill="#5e5c64">• Default output changes for everyone.</text>
+  <text x="462" y="752" font-size="10.5" fill="#5e5c64">• Needs 5 app-ID-prefixed icon copies</text>
+  <text x="472" y="767" font-size="10.5" fill="#5e5c64">so Flatpak exports them.</text>
+  <text x="462" y="787" font-size="10.5" fill="#5e5c64">• Orca hears the project first —</text>
+  <text x="472" y="802" font-size="10.5" fill="#5e5c64">arguably what you want.</text>
+
+  <text x="32" y="852" font-size="11" fill="#5e5c64">Keys (prefix search-provider-): project-in-title (b, true) · show-assistant (b, false) · show-excerpts (b, false, shipped).</text>
+  <text x="32" y="870" font-size="11" fill="#5e5c64">Date is always shown: it keeps repeated prompts (“continue”, “/init”) distinguishable.</text>
+</svg>
