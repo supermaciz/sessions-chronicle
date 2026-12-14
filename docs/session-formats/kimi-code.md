@@ -127,6 +127,22 @@ an optional `error`; and the `swarmReminderDelivered` state no longer folds
 mentions syncing `workDir` on a stale reload in another client. `main` after 2.9.0
 only relocates source files; the record set is unchanged.
 
+**Format watch 2026-12-14 (2.10.0 + main `9a8ca041f`):** npm latest
+[2.10.0](https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai%2Fkimi-code%402.10.0)
+(tag `@moonshot-ai/kimi-code@2.10.0`, `1597e9c35`, 2026-12-10), canary 2.11.0.
+`WIRE_PROTOCOL_VERSION` is still `'1.5'`; the 2.10.0 manifest keeps the same
+68 record types (only `owner` source paths move to `src/features/`). 2.10.0
+removes the global full-text search and the always-on "minidb" `search-index/`
+described above, and replaces the minidb session list read model with a
+derived, rebuildable `node:sqlite` cache `cache/session-index-v1.sqlite`
+(`session_summary` table; session files stay the only authoritative source,
+[#4845](https://github.com/MoonshotAI/kimi-code/pull/4845)). `session_index.jsonl`
+(`SESSION_INDEX_KEY`) is still declared. `main` only (after 2.10.0) removes the
+four `token_counting.*` records (`measured`, `rebased`, `truncated`,
+`turn_recorded`; 64 record types,
+[#6087](https://github.com/MoonshotAI/kimi-code/commit/37e1da286)); the parser
+does not read them.
+
 ---
 
 ## Storage & File Naming
