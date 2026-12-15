@@ -524,10 +524,10 @@ fn v21_upgrade_incrementally_restores_kimi_children_and_links() {
         connection
             .query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
             .unwrap(),
-        23
+        24
     );
     let result = indexer.index_all_incremental(&sources).unwrap();
-    assert_eq!(result.per_source[4].errors, 0);
+    assert_eq!(result.per_source[3].errors, 0);
     let restored = bundle_snapshot(&connection, &primary, PRIMARY_ID);
     assert_eq!(restored.session_project_ids.len(), 4);
     assert_eq!(restored.subagent_links.len(), 2);
@@ -615,7 +615,7 @@ fn missing_declared_child_journal_preserves_bundle_and_reports_a_diagnostic() {
 
     let result = indexer.index_all_incremental(&sources).unwrap();
 
-    assert_eq!(result.per_source[4].errors, 1);
+    assert_eq!(result.per_source[3].errors, 1);
     assert_eq!(result.errors_detail.len(), 1);
     assert!(result.errors_detail[0].message.contains("No such file"));
     assert_eq!(bundle_snapshot(&connection, &primary, PRIMARY_ID), before);
@@ -641,7 +641,7 @@ fn invalid_utf8_after_valid_records_preserves_bundle_and_reports_one_diagnostic(
 
     let result = indexer.index_all_incremental(&sources).unwrap();
 
-    assert_eq!(result.per_source[4].errors, 1);
+    assert_eq!(result.per_source[3].errors, 1);
     assert_eq!(result.errors_detail.len(), 1);
     assert_eq!(bundle_snapshot(&connection, &primary, PRIMARY_ID), before);
 }
@@ -662,8 +662,8 @@ fn injection_only_bundle_prunes_sessions_contents_links_and_fingerprints() {
     .unwrap();
 
     let result = indexer.index_all_incremental(&sources).unwrap();
-    assert_eq!(result.per_source[4].errors, 0);
-    assert_eq!(result.per_source[4].removed, 4);
+    assert_eq!(result.per_source[3].errors, 0);
+    assert_eq!(result.per_source[3].removed, 4);
     let connection = rusqlite::Connection::open(database.path()).unwrap();
     assert!(!session_exists(&connection, PRIMARY_ID));
     assert!(!session_exists(
@@ -941,9 +941,9 @@ fn symlinked_sessions_root_cannot_index_an_external_fixture_tree() {
 
     let result = indexer.index_all_incremental(&sources).unwrap();
 
-    assert_eq!(result.per_source[4].indexed, 0);
-    assert_eq!(result.per_source[4].errors, 1);
-    assert_eq!(result.per_source[4].status, SourceStatus::Failed);
+    assert_eq!(result.per_source[3].indexed, 0);
+    assert_eq!(result.per_source[3].errors, 1);
+    assert_eq!(result.per_source[3].status, SourceStatus::Failed);
     assert_eq!(result.errors_detail.len(), 1);
     assert_eq!(
         result.errors_detail[0].location.as_deref(),
@@ -999,8 +999,8 @@ fn declared_child_fifo_is_diagnosed_without_blocking_and_preserves_bundle() {
         .expect("Kimi indexing blocked while opening a declared child FIFO")
         .unwrap();
 
-    assert_eq!(result.per_source[4].errors, 1);
-    assert_eq!(result.per_source[4].status, SourceStatus::Degraded);
+    assert_eq!(result.per_source[3].errors, 1);
+    assert_eq!(result.per_source[3].status, SourceStatus::Degraded);
     assert_eq!(result.errors_detail.len(), 1);
     assert_eq!(
         result.errors_detail[0].location.as_deref(),

@@ -366,7 +366,7 @@ mod tests {
         assert_eq!(
             r.row.subtitle().as_deref(),
             Some(
-                "Search indexed sessions, transcripts, and tool calls · schema 23\n<tt>sessions-chronicle --print-skill query-sessions</tt>"
+                "Search indexed sessions, transcripts, and tool calls · schema 24\n<tt>sessions-chronicle --print-skill query-sessions</tt>"
             )
         );
         assert_eq!(

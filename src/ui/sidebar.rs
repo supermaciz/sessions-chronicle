@@ -514,7 +514,7 @@ mod tests {
         let controller = Sidebar::builder().launch(());
 
         let parts = controller.state().get();
-        for index in 0..5 {
+        for index in 0..4 {
             let row = parts
                 .widgets
                 .assistants_list
