@@ -21,7 +21,7 @@ use crate::models::{
 
 pub(crate) use context::insert_context_entry;
 pub use context::load_context_full_content;
-pub use indexer::{IndexingRuntimeState, IndexingStats, SessionIndexer};
+pub use indexer::{IndexingStats, SessionIndexer};
 pub use session_models::{SessionModelUsage, SessionModels, load_session_models};
 
 const SQLITE_BUSY_TIMEOUT_SECS: u64 = 5;

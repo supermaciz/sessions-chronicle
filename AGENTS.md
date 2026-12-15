@@ -6,7 +6,7 @@
 - `docs/PROJECT_STATUS.md`: current roadmap, phase status, and design references.
 
 ## Terminology
-- Use `AI assistant` for Claude Code, OpenCode, Codex, Mistral Vibe, and Kimi Code when they are session sources.
+- Use `AI assistant` for Claude Code, OpenCode, Codex, and Kimi Code when they are session sources.
 - Use `tool call` for actions invoked inside transcripts.
 - Avoid `tool` alone in prose unless you are referring to a literal historical field/schema name or an external format that uses that term.
 
@@ -16,7 +16,7 @@
   - `crates/search-provider/` is the standalone GNOME Shell search provider D-Bus service (`sessions-chronicle-search-provider`).
   - `src/` contains the Relm4 app crate: `main.rs` and `startup.rs` wire app startup and CLI args, `app/` holds the top-level component and update handlers, `ui/` holds Relm4 widgets (dialogs under `ui/modals/`), `indexing_worker.rs` and `analytics_worker.rs` run background workers, and `utils/` contains shared helpers (for example terminal integration).
 - `data/` holds desktop metadata, GSettings schema, icons, and the CSS bundled through `data/resources/` (see `resources.gresource.xml`).
-- `tests/` contains integration tests; `tests/fixtures/` contains sample sessions for Claude Code, OpenCode, Codex, Mistral Vibe, and Kimi Code.
+- `tests/` contains integration tests; `tests/fixtures/` contains sample sessions for Claude Code, OpenCode, Codex, and Kimi Code.
 - `build-aux/` contains Flatpak manifests (dev and stable) and the vendor script for offline builds.
 - `docs/` hosts architecture notes plus exploration and design documentation.
   - `docs/explorations/` contains exploration docs (`YYYY-MM-DD-feature-name-exploration.md`) and related mockups.

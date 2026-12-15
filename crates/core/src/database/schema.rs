@@ -1,7 +1,7 @@
 use anyhow::Result;
 use rusqlite::Connection;
 
-pub const CURRENT_DB_VERSION: i64 = 23;
+pub const CURRENT_DB_VERSION: i64 = 24;
 
 fn column_exists(conn: &Connection, table_name: &str, column_name: &str) -> Result<bool> {
     Ok(conn.query_row(
@@ -71,6 +71,9 @@ fn table_exists(conn: &Connection, name: &str) -> Result<bool> {
 ///   21 – vibe_unified_signatures stores Unified Mistral Vibe freshness inputs
 ///   22 – clear Kimi Code bundle fingerprints so subagents, swarms and usage are re-parsed
 ///   23 – tool_calls.model and subagents.source_model (assistant attribution); clears file_fingerprints so all file-tracked sessions are re-parsed
+///   24 – Mistral Vibe support removed: purges every `mistral_vibe` session
+///        and its dependent rows, its file fingerprints and projects left
+///        without sessions, and drops `vibe_unified_signatures`
 pub fn initialize_database(conn: &Connection) -> Result<()> {
     let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
 
@@ -142,6 +145,9 @@ pub fn initialize_database(conn: &Connection) -> Result<()> {
     }
     if version < 23 {
         apply_v23_migration(conn)?;
+    }
+    if version < 24 {
+        apply_v24_migration(conn)?;
     }
 
     Ok(())
@@ -885,6 +891,102 @@ fn apply_v23_migration(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
+/// Migrate from v23 to v24: Mistral Vibe support was removed.
+///
+/// Purges every session stored with tool `mistral_vibe` (legacy and Unified
+/// roots, forks and subagent children) together with all rows that hang off
+/// it: messages (the delete trigger keeps `messages_fts` in sync),
+/// transcript items, reasoning attachments, context entries, tool calls,
+/// subagent rows, the file fingerprints recorded at or under a Vibe session
+/// path, and projects that no longer have any session. Drops the
+/// `vibe_unified_signatures` freshness table. Runs in one transaction so a
+/// failure leaves the database at v23.
+fn apply_v24_migration(conn: &Connection) -> Result<()> {
+    let tx = conn.unchecked_transaction()?;
+    if table_exists(&tx, "sessions")? {
+        tx.execute_batch(
+            "CREATE TEMP TABLE IF NOT EXISTS v24_vibe_sessions (
+                 id TEXT PRIMARY KEY,
+                 file_path TEXT NOT NULL,
+                 project_id INTEGER
+             );
+             DELETE FROM temp.v24_vibe_sessions;",
+        )?;
+        let project_column = if column_exists(&tx, "sessions", "project_id")? {
+            "project_id"
+        } else {
+            "NULL"
+        };
+        tx.execute(
+            &format!(
+                "INSERT INTO temp.v24_vibe_sessions (id, file_path, project_id)
+                 SELECT id, file_path, {project_column} FROM sessions
+                 WHERE tool = 'mistral_vibe'"
+            ),
+            [],
+        )?;
+        for table in [
+            "messages",
+            "transcript_items",
+            "reasoning_attachments",
+            "context_entries",
+            "tool_calls",
+            "subagents",
+            "opencode_session_sources",
+        ] {
+            if table_exists(&tx, table)? {
+                tx.execute(
+                    &format!(
+                        "DELETE FROM {table}
+                         WHERE session_id IN (SELECT id FROM temp.v24_vibe_sessions)"
+                    ),
+                    [],
+                )?;
+            }
+        }
+        if table_exists(&tx, "subagents")? {
+            tx.execute(
+                "UPDATE subagents SET child_session_id = NULL
+                 WHERE child_session_id IN (SELECT id FROM temp.v24_vibe_sessions)",
+                [],
+            )?;
+        }
+        if table_exists(&tx, "file_fingerprints")? {
+            tx.execute(
+                "DELETE FROM file_fingerprints
+                 WHERE EXISTS (
+                     SELECT 1 FROM temp.v24_vibe_sessions v
+                     WHERE file_fingerprints.file_path = v.file_path
+                        OR (file_fingerprints.file_path >= v.file_path || '/'
+                            AND file_fingerprints.file_path < v.file_path || '0')
+                 )",
+                [],
+            )?;
+        }
+        tx.execute("DELETE FROM sessions WHERE tool = 'mistral_vibe'", [])?;
+        if table_exists(&tx, "projects")? {
+            tx.execute(
+                "DELETE FROM projects
+                 WHERE id IN (
+                     SELECT project_id FROM temp.v24_vibe_sessions
+                     WHERE project_id IS NOT NULL
+                 )
+                   AND NOT EXISTS (
+                     SELECT 1 FROM sessions s WHERE s.project_id = projects.id
+                 )",
+                [],
+            )?;
+        }
+        tx.execute_batch("DROP TABLE temp.v24_vibe_sessions;")?;
+    }
+    tx.execute_batch(
+        "DROP TABLE IF EXISTS vibe_unified_signatures;
+         PRAGMA user_version = 24;",
+    )?;
+    tx.commit()?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -913,13 +1015,12 @@ mod tests {
             INSERT INTO subagents (id, session_id, title) VALUES ('a', 'keep', 'agent');
             INSERT INTO file_fingerprints (file_path, size, mtime_ns) VALUES ('/claude', 1, 2), ('/kimi', 1, 2);
             INSERT INTO opencode_source_fingerprints VALUES ('db', 1, 2, 3, 4, 5);
-            INSERT INTO opencode_source_sessions VALUES ('db', 's', 'sqlite', 1, 1);
-            INSERT INTO vibe_unified_signatures VALUES ('dir', 'sig');").unwrap();
+            INSERT INTO opencode_source_sessions VALUES ('db', 's', 'sqlite', 1, 1);").unwrap();
         initialize_database(&conn).unwrap();
         assert_eq!(
             conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                 .unwrap(),
-            23
+            CURRENT_DB_VERSION
         );
         assert!(super::column_exists(&conn, "tool_calls", "model").unwrap());
         assert!(super::column_exists(&conn, "subagents", "source_model").unwrap());
@@ -950,15 +1051,6 @@ mod tests {
         );
         assert_eq!(conn.query_row("SELECT db_mtime_ns || ',' || db_size || ',' || wal_mtime_ns || ',' || wal_size || ',' || reader_generation FROM opencode_source_fingerprints WHERE db_path='db'", [], |r| r.get::<_, String>(0)).unwrap(), "1,2,3,4,5");
         assert_eq!(conn.query_row("SELECT generation || ',' || ineligible || ',' || retry_required FROM opencode_source_sessions WHERE db_path='db' AND session_id='s'", [], |r| r.get::<_, String>(0)).unwrap(), "sqlite,1,1");
-        assert_eq!(
-            conn.query_row(
-                "SELECT signature FROM vibe_unified_signatures WHERE session_dir='dir'",
-                [],
-                |r| r.get::<_, String>(0)
-            )
-            .unwrap(),
-            "sig"
-        );
         conn.execute("INSERT INTO file_fingerprints VALUES ('new', 1, 2)", [])
             .unwrap();
         initialize_database(&conn).unwrap();
@@ -974,8 +1066,8 @@ mod tests {
     fn migration_v21_creates_vibe_unified_signatures() {
         let conn = Connection::open_in_memory().unwrap();
         initialize_database(&conn).unwrap();
-        conn.execute_batch("DROP TABLE vibe_unified_signatures; PRAGMA user_version=20; INSERT INTO file_fingerprints(file_path, size, mtime_ns) VALUES ('preserved', 1, 2);").unwrap();
-        conn.execute_batch("INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated, pinned_at) VALUES ('preserved', 'mistral_vibe', 1, 1, 'legacy/session', 2, 1234); INSERT INTO messages(session_id, message_index, role, content, timestamp) VALUES ('preserved', 0, 'user', 'preserved prompt', 1);").unwrap();
+        conn.execute_batch("DROP TABLE IF EXISTS vibe_unified_signatures; PRAGMA user_version=20; INSERT INTO file_fingerprints(file_path, size, mtime_ns) VALUES ('preserved', 1, 2);").unwrap();
+        conn.execute_batch("INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated, pinned_at) VALUES ('preserved', 'claude_code', 1, 1, 'legacy/session', 2, 1234); INSERT INTO messages(session_id, message_index, role, content, timestamp) VALUES ('preserved', 0, 'user', 'preserved prompt', 1);").unwrap();
         // Stop at the v23 clear so the preceding migrations' preservation is observable.
         conn.execute_batch("CREATE TRIGGER guard_fingerprint BEFORE DELETE ON file_fingerprints BEGIN SELECT RAISE(ABORT, 'fingerprint clear'); END;").unwrap();
         let error = initialize_database(&conn).unwrap_err();
@@ -993,13 +1085,14 @@ mod tests {
         conn.execute_batch("DROP TRIGGER guard_fingerprint;")
             .unwrap();
         initialize_database(&conn).unwrap();
-        assert_eq!(CURRENT_DB_VERSION, 23);
+        assert_eq!(CURRENT_DB_VERSION, 24);
         assert_eq!(
             conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                 .unwrap(),
             CURRENT_DB_VERSION
         );
-        assert!(table_exists(&conn, "vibe_unified_signatures"));
+        // v24 drops the table again once Mistral Vibe support is removed.
+        assert!(!table_exists(&conn, "vibe_unified_signatures"));
         assert_eq!(
             conn.query_row(
                 "SELECT pinned_at FROM sessions WHERE id='preserved'",
@@ -1024,26 +1117,154 @@ mod tests {
                 .unwrap(),
             0 // v23 clears all fingerprints
         );
+    }
+
+    #[test]
+    fn migration_v24_purges_mistral_vibe_sessions_and_dependents() {
+        let conn = Connection::open_in_memory().unwrap();
+        initialize_database(&conn).unwrap();
+        // Rebuild a v23 database that still holds indexed Mistral Vibe data.
+        conn.execute_batch(
+            "CREATE TABLE vibe_unified_signatures (session_dir TEXT PRIMARY KEY, signature TEXT NOT NULL);
+             PRAGMA user_version = 23;
+             INSERT INTO projects (id, path, name) VALUES (1, '/p/vibe-only', 'vibe-only'), (2, '/p/shared', 'shared'), (3, '/p/empty', 'empty');
+             INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated, project_id, pinned_at, parent_session_id, is_subagent) VALUES
+                 ('vibe-root', 'mistral_vibe', 1, 2, '/v/unified/vibe-root', 2, 1, 5, NULL, 0),
+                 ('vibe-child', 'mistral_vibe', 1, 1, '/v/unified/child-1', 2, 2, NULL, 'vibe-root', 1),
+                 ('vibe-legacy', 'mistral_vibe', 1, 1, '/v/session_20261020_100000_bbbbbbbb', 2, 2, NULL, NULL, 0),
+                 ('claude', 'claude_code', 1, 1, '/c/claude.jsonl', 2, 2, 9, NULL, 0),
+                 ('kimi', 'kimi_code', 1, 1, '/k/session', 2, NULL, NULL, NULL, 0);
+             INSERT INTO messages (session_id, message_index, role, content, timestamp) VALUES
+                 ('vibe-root', 0, 'user', 'vibeword root', 1),
+                 ('vibe-root', 1, 'assistant', 'vibeword answer', 1),
+                 ('vibe-child', 0, 'user', 'vibeword child', 1),
+                 ('vibe-legacy', 0, 'user', 'vibeword legacy', 1),
+                 ('claude', 0, 'user', 'claudeword', 1),
+                 ('kimi', 0, 'user', 'kimiword', 1);
+             INSERT INTO transcript_items (session_id, item_index, kind, message_index) VALUES
+                 ('vibe-root', 0, 'message', 0), ('vibe-child', 0, 'message', 0), ('claude', 0, 'message', 0);
+             INSERT INTO tool_calls (id, session_id, tool_name, status) VALUES
+                 ('t1', 'vibe-root', 'agents.spawn', 'completed'), ('t2', 'claude', 'Read', 'completed');
+             INSERT INTO subagents (id, session_id, title, child_session_id) VALUES
+                 ('a1', 'vibe-root', 'child', 'vibe-child'), ('a2', 'claude', 'helper', NULL);
+             INSERT INTO reasoning_attachments (session_id, transcript_item_index, visible_text) VALUES
+                 ('vibe-root', 0, 'thinking'), ('claude', 0, 'thinking');
+             INSERT INTO context_entries (session_id, id, kind, text, timestamp, item_index) VALUES
+                 ('vibe-root', 'c1', 'system', 'ctx', 1, 0), ('claude', 'c2', 'system', 'ctx', 1, 0);
+             INSERT INTO file_fingerprints (file_path, mtime_ns, size) VALUES
+                 ('/v/unified/vibe-root', 1, 1),
+                 ('/v/session_20261020_100000_bbbbbbbb/messages.jsonl', 1, 1),
+                 ('/v/session_20261020_100000_bbbbbbbb0', 1, 1),
+                 ('/c/claude.jsonl', 1, 1),
+                 ('/k/session/wire.jsonl', 1, 1);
+             INSERT INTO vibe_unified_signatures VALUES ('/v/unified/vibe-root', 'sig');",
+        )
+        .unwrap();
+
+        initialize_database(&conn).unwrap();
+
+        assert_eq!(count(&conn, "PRAGMA user_version"), CURRENT_DB_VERSION);
+        assert_eq!(CURRENT_DB_VERSION, 24);
+        assert!(!table_exists(&conn, "vibe_unified_signatures"));
+        assert_eq!(
+            string_rows(&conn, "SELECT id FROM sessions ORDER BY id"),
+            ["claude", "kimi"]
+        );
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM sessions WHERE tool = 'mistral_vibe'"
+            ),
+            0
+        );
+        assert_eq!(
+            string_rows(&conn, "SELECT session_id FROM messages ORDER BY session_id"),
+            ["claude", "kimi"]
+        );
+        // The external-content FTS index no longer matches purged content.
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM messages_fts WHERE messages_fts MATCH 'vibeword'"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM messages_fts WHERE messages_fts MATCH 'claudeword'"
+            ),
+            1
+        );
+        for table in [
+            "transcript_items",
+            "tool_calls",
+            "subagents",
+            "reasoning_attachments",
+            "context_entries",
+        ] {
+            assert_eq!(
+                string_rows(&conn, &format!("SELECT DISTINCT session_id FROM {table}")),
+                ["claude"],
+                "{table}"
+            );
+        }
+        assert_eq!(
+            string_rows(
+                &conn,
+                "SELECT file_path FROM file_fingerprints ORDER BY file_path"
+            ),
+            [
+                "/c/claude.jsonl",
+                "/k/session/wire.jsonl",
+                "/v/session_20261020_100000_bbbbbbbb0"
+            ]
+        );
+        // Only the project left without any session is dropped.
+        assert_eq!(
+            string_rows(&conn, "SELECT name FROM projects ORDER BY id"),
+            ["shared", "empty"]
+        );
+        assert_eq!(
+            count(&conn, "SELECT pinned_at FROM sessions WHERE id = 'claude'"),
+            9
+        );
+
+        // Reopening a v24 database is a no-op.
         conn.execute(
-            "INSERT INTO vibe_unified_signatures VALUES ('session', 'signature')",
+            "INSERT INTO file_fingerprints (file_path, mtime_ns, size) VALUES ('/new', 1, 1)",
             [],
         )
         .unwrap();
-        assert!(
-            conn.execute(
-                "INSERT INTO vibe_unified_signatures VALUES ('session', 'other')",
-                []
-            )
-            .is_err()
-        );
         initialize_database(&conn).unwrap();
-        assert_eq!(
-            conn.query_row("SELECT signature FROM vibe_unified_signatures", [], |r| {
-                r.get::<_, String>(0)
-            })
-            .unwrap(),
-            "signature"
-        );
+        assert_eq!(count(&conn, "SELECT count(*) FROM file_fingerprints"), 4);
+    }
+
+    #[test]
+    fn migration_v24_rolls_back_on_failure() {
+        let conn = Connection::open_in_memory().unwrap();
+        initialize_database(&conn).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE vibe_unified_signatures (session_dir TEXT PRIMARY KEY, signature TEXT NOT NULL);
+             PRAGMA user_version = 23;
+             INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated) VALUES
+                 ('vibe', 'mistral_vibe', 1, 1, '/v/unified/vibe', 2);
+             INSERT INTO messages (session_id, message_index, role, content, timestamp) VALUES
+                 ('vibe', 0, 'user', 'hello', 1);
+             CREATE TRIGGER guard_sessions BEFORE DELETE ON sessions BEGIN SELECT RAISE(ABORT, 'session delete'); END;",
+        )
+        .unwrap();
+
+        let error = initialize_database(&conn).unwrap_err();
+        assert!(error.to_string().contains("session delete"));
+        assert_eq!(count(&conn, "PRAGMA user_version"), 23);
+        assert_eq!(count(&conn, "SELECT count(*) FROM messages"), 1);
+        assert!(table_exists(&conn, "vibe_unified_signatures"));
+
+        conn.execute_batch("DROP TRIGGER guard_sessions;").unwrap();
+        initialize_database(&conn).unwrap();
+        assert_eq!(count(&conn, "SELECT count(*) FROM sessions"), 0);
+        assert_eq!(count(&conn, "SELECT count(*) FROM messages"), 0);
     }
 
     #[test]
@@ -2542,11 +2763,6 @@ mod tests {
         )
         .unwrap();
         conn.execute("INSERT INTO opencode_source_sessions (db_path, session_id, generation, ineligible, retry_required) VALUES ('/data/opencode.db', 'oc_sqlite', 'v2', 1, 1)", []).unwrap();
-        conn.execute(
-            "INSERT INTO vibe_unified_signatures VALUES ('dir', 'signature')",
-            [],
-        )
-        .unwrap();
 
         initialize_database(&conn).unwrap();
         assert_eq!(count(&conn, "PRAGMA user_version"), CURRENT_DB_VERSION);
@@ -2578,13 +2794,6 @@ mod tests {
                 "SELECT generation || ':' || ineligible || ':' || retry_required FROM opencode_source_sessions WHERE session_id = 'oc_sqlite'"
             ),
             ["v2:1:1"]
-        );
-        assert_eq!(
-            string_rows(
-                &conn,
-                "SELECT signature FROM vibe_unified_signatures WHERE session_dir = 'dir'"
-            ),
-            ["signature"]
         );
         assert_eq!(count(&conn, "SELECT count(*) FROM sessions"), 3);
         assert_eq!(count(&conn, "SELECT count(*) FROM messages"), 3);

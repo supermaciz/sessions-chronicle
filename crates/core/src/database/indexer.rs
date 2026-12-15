@@ -2,88 +2,22 @@ mod kimi;
 mod opencode;
 #[cfg(test)]
 mod opencode_tests;
-mod vibe_unified;
 
 use anyhow::{Context, Result};
-use rusqlite::{Connection, OptionalExtension};
-use std::collections::{HashMap, HashSet, VecDeque};
+use rusqlite::Connection;
+use std::collections::{HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
 use std::time::UNIX_EPOCH;
 
 use crate::models::{AiAssistant, IndexingError, IndexingRunResult, PerSourceResult, SourceStatus};
 use crate::parsers::ParsedSession;
 use crate::parsers::claude_code::{ClaudeCodeParser, ParseError as ClaudeCodeParseError};
 use crate::parsers::codex::{CodexParser, ParseError as CodexParseError};
-use crate::parsers::mistral_vibe::{MistralVibeParser, ParseError as MistralVibeParseError};
 use crate::session_sources::SessionSources;
 
 pub struct SessionIndexer {
     db: Connection,
-    runtime_state: IndexingRuntimeState,
-}
-
-/// Transient, in-memory indexing context shared by every [`SessionIndexer`]
-/// built from the same state clone.
-///
-/// It carries per-source-path retry bookkeeping — currently the consecutive
-/// unstable-deferral counters of the Unified Mistral Vibe reader — that must
-/// survive the per-request indexer recreation a production worker performs.
-/// `Default` creates a fresh, independent context; `Clone` shares the
-/// interior storage with the original, so one worker can retain a single
-/// state for its fixed database path and hand clones to fresh indexers.
-/// Two independently created states never share data: there is no process
-/// global, and nothing is persisted.
-///
-/// The state is meaningful for one fixed database. Handing the same (cloned)
-/// state to indexers of a different database is an explicit caller decision,
-/// never an implicit leak.
-#[derive(Debug, Default, Clone)]
-pub struct IndexingRuntimeState {
-    unified_deferrals: Arc<Mutex<HashMap<PathBuf, u32>>>,
-}
-
-impl IndexingRuntimeState {
-    /// Current consecutive unstable-deferral count of `path` in this context.
-    #[cfg(test)]
-    pub(crate) fn unified_deferral_count(&self, path: &Path) -> u32 {
-        self.unified_deferrals
-            .lock()
-            .unwrap()
-            .get(path)
-            .copied()
-            .unwrap_or(0)
-    }
-
-    /// Records another consecutive unstable outcome for `path` and returns
-    /// the updated consecutive count.
-    pub(crate) fn note_unified_deferral(&self, path: &Path) -> u32 {
-        let mut deferrals = self.unified_deferrals.lock().unwrap();
-        let count = deferrals.entry(path.to_path_buf()).or_default();
-        *count += 1;
-        *count
-    }
-
-    /// Breaks `path`'s consecutive unstable sequence: the next unstable
-    /// outcome for the path starts a fresh first occurrence.
-    pub(crate) fn break_unified_sequence(&self, path: &Path) {
-        self.unified_deferrals.lock().unwrap().remove(path);
-    }
-
-    /// Breaks the sequences of every removed path after a confirmed removal.
-    pub(crate) fn note_unified_removals(&self, paths: &[PathBuf]) {
-        let mut deferrals = self.unified_deferrals.lock().unwrap();
-        for path in paths {
-            deferrals.remove(path);
-        }
-    }
-
-    /// Clears every deferral counter in this context, after the database
-    /// content they describe has been cleared by a committed transaction.
-    pub(crate) fn clear_unified_deferrals(&self) {
-        self.unified_deferrals.lock().unwrap().clear();
-    }
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -419,25 +353,13 @@ fn link_codex_task_child_tx(
 }
 
 impl SessionIndexer {
-    /// Creates an indexer with a fresh, independent runtime context.
-    ///
-    /// Existing callers that index a database in one go keep this default;
-    /// a worker that recreates an indexer per request must retain one
-    /// [`IndexingRuntimeState`] and pass clones to [`SessionIndexer::new_with_state`]
-    /// instead, so transient retry state survives indexer recreation.
     pub fn new(db_path: &Path) -> Result<Self> {
-        Self::new_with_state(db_path, IndexingRuntimeState::default())
-    }
-
-    /// Creates an indexer whose transient retry state is shared with every
-    /// other indexer built from clones of `runtime_state`.
-    pub fn new_with_state(db_path: &Path, runtime_state: IndexingRuntimeState) -> Result<Self> {
         let db = crate::database::open_connection(db_path)?;
         db.pragma_update(None, "journal_mode", "WAL")
             .context("Failed to enable WAL mode")?;
         crate::database::schema::initialize_database(&db)
             .context("Failed to initialize database schema")?;
-        Ok(Self { db, runtime_state })
+        Ok(Self { db })
     }
 
     #[allow(dead_code)]
@@ -535,299 +457,6 @@ impl SessionIndexer {
         Ok(stats)
     }
 
-    #[allow(dead_code)]
-    pub fn index_vibe_sessions(&mut self, sessions_dir: &Path) -> Result<usize> {
-        let mut errors_detail = VecDeque::new();
-        Ok(self
-            .index_vibe_sessions_internal(sessions_dir, false, &mut errors_detail)?
-            .indexed)
-    }
-
-    fn index_vibe_sessions_internal(
-        &mut self,
-        sessions_dir: &Path,
-        incremental: bool,
-        errors_detail: &mut VecDeque<IndexingError>,
-    ) -> Result<IndexingStats> {
-        if !sessions_dir.exists() {
-            return Ok(IndexingStats::default());
-        }
-
-        let parser = MistralVibeParser;
-        let mut stats = IndexingStats::default();
-
-        let entries = std::fs::read_dir(sessions_dir)
-            .with_context(|| format!("Failed to read {}", sessions_dir.display()))?;
-
-        for entry in entries {
-            let Some((path, fingerprint_target)) =
-                self.next_vibe_session_path(entry, sessions_dir, errors_detail)?
-            else {
-                continue;
-            };
-
-            self.index_vibe_session_tree(
-                &path,
-                &fingerprint_target,
-                incremental,
-                &parser,
-                &mut stats,
-                errors_detail,
-            )?;
-        }
-
-        self.index_vibe_unified_sessions(sessions_dir, incremental, &mut stats, errors_detail)?;
-        self.prune_orphan_fingerprints()?;
-        Ok(stats)
-    }
-
-    /// Index a Vibe session dir and, recursively, the agent children it
-    /// spawned under `<session>/agents/` (and their own children, for nested
-    /// `task` calls). Returns whether this session dir itself was (re)parsed,
-    /// so a parent can refresh its subagent links when a child appears or
-    /// changes.
-    fn index_vibe_session_tree(
-        &mut self,
-        path: &Path,
-        fingerprint_target: &Path,
-        incremental: bool,
-        parser: &MistralVibeParser,
-        stats: &mut IndexingStats,
-        errors_detail: &mut VecDeque<IndexingError>,
-    ) -> Result<bool> {
-        let mut reparsed = self.index_vibe_session_dir(
-            path,
-            fingerprint_target,
-            incremental,
-            parser,
-            stats,
-            errors_detail,
-        )?;
-
-        // Drop children whose directories were deleted since the last run, so
-        // their session rows do not linger and the parent's subagent links do
-        // not dangle. A removed direct child counts as a change for the parent.
-        let mut child_changed = self.prune_deleted_vibe_children(path, stats)?;
-        for (child_path, child_fingerprint) in Self::vibe_agent_child_dirs(path) {
-            child_changed |= self.index_vibe_session_tree(
-                &child_path,
-                &child_fingerprint,
-                incremental,
-                parser,
-                stats,
-                errors_detail,
-            )?;
-        }
-
-        // A child directory only contributes to the parent's subagent links
-        // (e.g. `child_session_id`) at parse time. If a child appeared,
-        // changed, or was removed but the parent was skipped by its
-        // `messages.jsonl` fingerprint, those links would stay stale; force a
-        // reparse.
-        if incremental && child_changed && !reparsed {
-            stats.skipped = stats.skipped.saturating_sub(1);
-            self.process_vibe_session_dir(path, fingerprint_target, parser, stats, errors_detail)?;
-            reparsed = true;
-        }
-
-        Ok(reparsed)
-    }
-
-    fn index_vibe_session_dir(
-        &mut self,
-        path: &Path,
-        fingerprint_target: &Path,
-        incremental: bool,
-        parser: &MistralVibeParser,
-        stats: &mut IndexingStats,
-        errors_detail: &mut VecDeque<IndexingError>,
-    ) -> Result<bool> {
-        if incremental && !self.should_reindex(fingerprint_target)? {
-            stats.skipped += 1;
-            return Ok(false);
-        }
-
-        self.process_vibe_session_dir(path, fingerprint_target, parser, stats, errors_detail)?;
-        Ok(true)
-    }
-
-    /// Enumerate the child agent session dirs under `<session_dir>/agents/`,
-    /// returning `(session_dir, messages.jsonl)` pairs for each valid one.
-    fn vibe_agent_child_dirs(session_dir: &Path) -> Vec<(PathBuf, PathBuf)> {
-        let Ok(entries) = std::fs::read_dir(session_dir.join("agents")) else {
-            return Vec::new();
-        };
-
-        let mut children = Vec::new();
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let fingerprint_target = path.join("messages.jsonl");
-            if path.is_dir() && path.join("meta.json").exists() && fingerprint_target.exists() {
-                children.push((path, fingerprint_target));
-            }
-        }
-        children
-    }
-
-    /// Remove indexed Vibe child sessions whose **direct** child directory under
-    /// `<session_dir>/agents/` no longer exists on disk, cascading the removal to
-    /// every session beneath that deleted child. Returns `true` if a direct child
-    /// was removed, so the immediate parent can be reparsed to drop the
-    /// now-dangling subagent link.
-    ///
-    /// Each parent prunes only its own direct children: an ancestor must not
-    /// remove a grandchild on the intermediate parent's behalf, or that
-    /// intermediate would never observe the change and would keep a dangling
-    /// link. Cascading to the deleted child's subtree still cleans up the case
-    /// where an entire intermediate directory was removed (no surviving
-    /// directory recurses into it).
-    fn prune_deleted_vibe_children(
-        &mut self,
-        session_dir: &Path,
-        stats: &mut IndexingStats,
-    ) -> Result<bool> {
-        let agents_dir = session_dir.join("agents");
-        let Some(agents_str) = agents_dir.to_str() else {
-            return Ok(false);
-        };
-
-        let known = self.indexed_paths_under(agents_str, None)?;
-
-        let mut removed_direct_child = false;
-        for file_path in known {
-            let child = PathBuf::from(&file_path);
-            // Only act on direct children; deeper descendants are removed as part
-            // of the subtree of whichever direct child is gone.
-            if child.parent() != Some(agents_dir.as_path()) {
-                continue;
-            }
-            if child.exists() {
-                continue;
-            }
-            stats.removed += self.remove_vibe_session_subtree(&child)?;
-            removed_direct_child = true;
-        }
-
-        Ok(removed_direct_child)
-    }
-
-    /// Remove a Vibe session directory and every session indexed beneath it,
-    /// returning the number of session rows removed. Used when a child directory
-    /// is deleted so its spawned descendants do not linger as orphans.
-    fn remove_vibe_session_subtree(&mut self, dir: &Path) -> Result<usize> {
-        let mut removed = self.remove_session_for_file(dir)?;
-
-        let Some(dir_str) = dir.to_str() else {
-            return Ok(removed);
-        };
-        for file_path in self.indexed_paths_under(dir_str, None)? {
-            removed += self.remove_session_for_file(Path::new(&file_path))?;
-        }
-
-        Ok(removed)
-    }
-
-    /// Return the indexed `file_path`s strictly beneath `dir`, i.e. those
-    /// starting with `<dir>/`. Uses a half-open prefix range so the
-    /// `idx_sessions_file_path` index serves it without scanning the table, and
-    /// so the common leaf case (no descendants) returns immediately.
-    /// `assistant` optionally restricts the range to one tool's sessions;
-    /// the range bounds themselves are byte comparisons under the
-    /// column's default BINARY collation, so `%` and `_` in `dir` are
-    /// literal bytes, never LIKE wildcards.
-    fn indexed_paths_under(
-        &self,
-        dir: &str,
-        assistant: Option<&AiAssistant>,
-    ) -> Result<Vec<String>> {
-        // `/` is byte 0x2F, so the next possible byte 0x30 (`0`) bounds every
-        // path beginning with `<dir>/` from above. Comparison uses the column's
-        // default BINARY collation, so the match is exact and case-sensitive.
-        let lower = format!("{dir}/");
-        let upper = format!("{dir}0");
-        let mut stmt = self.db.prepare(match assistant {
-            Some(_) => {
-                "SELECT file_path FROM sessions WHERE file_path >= ?1 AND file_path < ?2 AND tool=?3"
-            }
-            None => "SELECT file_path FROM sessions WHERE file_path >= ?1 AND file_path < ?2",
-        })?;
-        let rows = match assistant {
-            Some(assistant) => stmt
-                .query_map(
-                    rusqlite::params![lower, upper, assistant.to_storage()],
-                    |row| row.get(0),
-                )?
-                .collect::<std::result::Result<Vec<_>, _>>()?,
-            None => stmt
-                .query_map(rusqlite::params![lower, upper], |row| row.get(0))?
-                .collect::<std::result::Result<Vec<_>, _>>()?,
-        };
-        Ok(rows)
-    }
-
-    fn process_vibe_session_dir(
-        &mut self,
-        path: &Path,
-        fingerprint_target: &Path,
-        parser: &MistralVibeParser,
-        stats: &mut IndexingStats,
-        errors_detail: &mut VecDeque<IndexingError>,
-    ) -> Result<()> {
-        match parser.parse(path) {
-            Ok(parsed) => {
-                let existing: Option<String> = self
-                    .db
-                    .query_row(
-                        "SELECT file_path FROM sessions WHERE id=?1",
-                        [&parsed.session.id],
-                        |row| row.get(0),
-                    )
-                    .optional()?;
-                if let Some(existing) = existing
-                    && existing != path.to_string_lossy()
-                    && Path::new(&existing).exists()
-                {
-                    push_indexing_error(
-                        errors_detail,
-                        AiAssistant::MistralVibe,
-                        Some(path.display().to_string()),
-                        format!(
-                            "Mistral Vibe session id {} is already indexed from {}",
-                            parsed.session.id, existing
-                        ),
-                    );
-                    stats.errors += 1;
-                    return Ok(());
-                }
-                self.insert_parsed_session_with_fingerprint(&parsed, path, fingerprint_target)?;
-                stats.indexed += 1;
-            }
-            Err(err) => {
-                if matches!(
-                    err.downcast_ref::<MistralVibeParseError>(),
-                    Some(MistralVibeParseError::NoUserMessages)
-                ) {
-                    self.prune_session_after_parse_skip(
-                        AiAssistant::MistralVibe,
-                        path,
-                        stats,
-                        errors_detail,
-                    );
-                } else {
-                    self.record_index_failure(
-                        AiAssistant::MistralVibe,
-                        path,
-                        &err,
-                        stats,
-                        errors_detail,
-                    );
-                }
-            }
-        }
-
-        Ok(())
-    }
-
     fn process_claude_session_file(
         &mut self,
         path: &Path,
@@ -882,35 +511,6 @@ impl SessionIndexer {
                 }
             }
         }
-    }
-
-    fn next_vibe_session_path(
-        &self,
-        entry: std::io::Result<std::fs::DirEntry>,
-        sessions_dir: &Path,
-        errors_detail: &mut VecDeque<IndexingError>,
-    ) -> Result<Option<(PathBuf, PathBuf)>> {
-        let entry = match entry {
-            Ok(entry) => entry,
-            Err(err) => {
-                tracing::warn!("Failed to read Mistral Vibe session entry: {}", err);
-                push_indexing_error(
-                    errors_detail,
-                    AiAssistant::MistralVibe,
-                    Some(sessions_dir.display().to_string()),
-                    format!("Failed to read Mistral Vibe session entry: {err}"),
-                );
-                return Ok(None);
-            }
-        };
-
-        let path = entry.path();
-        let fingerprint_target = path.join("messages.jsonl");
-        if !path.is_dir() || !path.join("meta.json").exists() || !fingerprint_target.exists() {
-            return Ok(None);
-        }
-
-        Ok(Some((path, fingerprint_target)))
     }
 
     fn is_claude_session_file(path: &Path) -> bool {
@@ -1617,15 +1217,10 @@ impl SessionIndexer {
         tx.execute("DELETE FROM messages", [])?;
         tx.execute("DELETE FROM sessions", [])?;
         tx.execute("DELETE FROM file_fingerprints", [])?;
-        tx.execute("DELETE FROM vibe_unified_signatures", [])?;
         tx.execute("DELETE FROM opencode_session_sources", [])?;
         tx.execute("DELETE FROM opencode_source_fingerprints", [])?;
         tx.execute("DELETE FROM opencode_source_sessions", [])?;
         tx.commit()?;
-        // The transient retry context describes the cleared database rows,
-        // so only a committed clear may reset it; a failed transaction
-        // leaves this context — and every other context — untouched.
-        self.runtime_state.clear_unified_deferrals();
         Ok(())
     }
 
@@ -1642,8 +1237,6 @@ impl SessionIndexer {
         )?;
         let codex =
             self.index_codex_sessions_internal(&sources.codex_dir, true, &mut errors_detail)?;
-        let vibe =
-            self.index_vibe_sessions_internal(&sources.vibe_dir, true, &mut errors_detail)?;
         let kimi =
             self.index_kimi_sessions_internal(&sources.kimi_home, true, &mut errors_detail)?;
 
@@ -1652,7 +1245,6 @@ impl SessionIndexer {
             claude,
             opencode,
             codex,
-            vibe,
             kimi,
             errors_detail,
         ))
@@ -1676,8 +1268,6 @@ impl SessionIndexer {
         )?;
         let codex =
             self.index_codex_sessions_internal(&sources.codex_dir, false, &mut errors_detail)?;
-        let vibe =
-            self.index_vibe_sessions_internal(&sources.vibe_dir, false, &mut errors_detail)?;
         let kimi =
             self.index_kimi_sessions_internal(&sources.kimi_home, false, &mut errors_detail)?;
 
@@ -1686,7 +1276,6 @@ impl SessionIndexer {
             claude,
             opencode,
             codex,
-            vibe,
             kimi,
             errors_detail,
         ))
@@ -1697,7 +1286,6 @@ impl SessionIndexer {
         claude: IndexingStats,
         opencode: IndexingStats,
         codex: IndexingStats,
-        vibe: IndexingStats,
         kimi: IndexingStats,
         errors_detail: VecDeque<IndexingError>,
     ) -> IndexingRunResult {
@@ -1722,12 +1310,6 @@ impl SessionIndexer {
                 sources.codex_dir.display().to_string(),
                 !Self::codex_index_roots(&sources.codex_dir).is_empty(),
                 codex,
-            ),
-            build_per_source_result(
-                AiAssistant::MistralVibe,
-                sources.vibe_dir.display().to_string(),
-                sources.vibe_dir.exists(),
-                vibe,
             ),
             build_per_source_result(
                 AiAssistant::KimiCode,
@@ -1855,14 +1437,6 @@ impl SessionIndexer {
     ) -> Result<IndexingStats> {
         let mut errors_detail = VecDeque::new();
         self.index_codex_sessions_internal(sessions_dir, true, &mut errors_detail)
-    }
-
-    pub fn index_vibe_sessions_incremental(
-        &mut self,
-        sessions_dir: &Path,
-    ) -> Result<IndexingStats> {
-        let mut errors_detail = VecDeque::new();
-        self.index_vibe_sessions_internal(sessions_dir, true, &mut errors_detail)
     }
 }
 
@@ -2415,681 +1989,6 @@ mod tests {
         std::fs::write(&path, []).unwrap();
 
         assert!(SessionIndexer::is_codex_session_file(&path));
-    }
-
-    #[test]
-    fn vibe_indexing_indexes_agent_children_and_links_parent() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-        std::fs::create_dir_all(&child_dir).unwrap();
-
-        std::fs::write(
-            parent_dir.join("meta.json"),
-            serde_json::json!({
-                "session_id": "parent-session",
-                "parent_session_id": null,
-                "start_time": "2026-01-01T00:00:00Z",
-                "end_time": "2026-01-01T00:01:00Z",
-                "environment": { "working_directory": "/tmp" }
-            })
-            .to_string(),
-        )
-        .unwrap();
-        let task_args = serde_json::json!({ "agent": "comique", "task": "Review" }).to_string();
-        let parent_messages = [
-            serde_json::json!({ "role": "user", "content": "Ask the comedian" }).to_string(),
-            serde_json::json!({
-                "role": "assistant",
-                "tool_calls": [{
-                    "id": "call_1",
-                    "type": "function",
-                    "function": { "name": "task", "arguments": task_args }
-                }]
-            })
-            .to_string(),
-            serde_json::json!({
-                "role": "tool",
-                "tool_call_id": "call_1",
-                "content": "Punchline"
-            })
-            .to_string(),
-        ];
-        std::fs::write(
-            parent_dir.join("messages.jsonl"),
-            parent_messages.join("\n"),
-        )
-        .unwrap();
-
-        std::fs::write(
-            child_dir.join("meta.json"),
-            serde_json::json!({
-                "session_id": "child-session",
-                "parent_session_id": null,
-                "start_time": "2026-01-01T00:01:00Z",
-                "end_time": "2026-01-01T00:01:30Z",
-                "environment": { "working_directory": "/tmp" },
-                "agent_profile": { "name": "comique" }
-            })
-            .to_string(),
-        )
-        .unwrap();
-        let child_messages = [
-            serde_json::json!({ "role": "user", "content": "Do the bit" }).to_string(),
-            serde_json::json!({ "role": "assistant", "content": "Here is my bit" }).to_string(),
-        ];
-        std::fs::write(child_dir.join("messages.jsonl"), child_messages.join("\n")).unwrap();
-
-        let stats = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        assert_eq!(stats.indexed, 2);
-
-        let child_is_subagent: i64 = indexer
-            .db
-            .query_row(
-                "SELECT is_subagent FROM sessions WHERE id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(child_is_subagent, 1);
-
-        let linked_child: String = indexer
-            .db
-            .query_row(
-                "SELECT child_session_id FROM subagents WHERE session_id = 'parent-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(linked_child, "child-session");
-    }
-
-    fn write_vibe_session_dir(
-        dir: &Path,
-        session_id: &str,
-        agent_name: Option<&str>,
-        messages: &[String],
-    ) {
-        std::fs::create_dir_all(dir).unwrap();
-        let mut meta = serde_json::json!({
-            "session_id": session_id,
-            "parent_session_id": null,
-            "start_time": "2026-01-01T00:00:00Z",
-            "end_time": "2026-01-01T00:01:00Z",
-            "environment": { "working_directory": "/tmp" }
-        });
-        if let Some(name) = agent_name {
-            meta["agent_profile"] = serde_json::json!({ "name": name });
-        }
-        std::fs::write(dir.join("meta.json"), meta.to_string()).unwrap();
-        std::fs::write(dir.join("messages.jsonl"), messages.join("\n")).unwrap();
-    }
-
-    fn vibe_task_messages(agent: &str, call_id: &str) -> Vec<String> {
-        let task_args = serde_json::json!({ "agent": agent, "task": "Review" }).to_string();
-        vec![
-            serde_json::json!({ "role": "user", "content": "Ask the agent" }).to_string(),
-            serde_json::json!({
-                "role": "assistant",
-                "tool_calls": [{
-                    "id": call_id,
-                    "type": "function",
-                    "function": { "name": "task", "arguments": task_args }
-                }]
-            })
-            .to_string(),
-            serde_json::json!({
-                "role": "tool",
-                "tool_call_id": call_id,
-                "content": "Punchline"
-            })
-            .to_string(),
-        ]
-    }
-
-    fn vibe_plain_messages() -> Vec<String> {
-        vec![
-            serde_json::json!({ "role": "user", "content": "Do the bit" }).to_string(),
-            serde_json::json!({ "role": "assistant", "content": "Here is my bit" }).to_string(),
-        ]
-    }
-
-    #[test]
-    fn vibe_indexing_descends_into_nested_grandchildren() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-
-        let parent_dir = sessions_dir.join("session_parent");
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-        let grandchild_dir = child_dir.join("agents").join("clown_20260101_000200");
-
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        write_vibe_session_dir(
-            &child_dir,
-            "child-session",
-            Some("comique"),
-            &vibe_task_messages("clown", "call_2"),
-        );
-        write_vibe_session_dir(
-            &grandchild_dir,
-            "grandchild-session",
-            Some("clown"),
-            &vibe_plain_messages(),
-        );
-
-        let stats = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert_eq!(stats.indexed, 3);
-
-        let gc_is_subagent: i64 = indexer
-            .db
-            .query_row(
-                "SELECT is_subagent FROM sessions WHERE id = 'grandchild-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(gc_is_subagent, 1);
-
-        let linked: String = indexer
-            .db
-            .query_row(
-                "SELECT child_session_id FROM subagents WHERE session_id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(linked, "grandchild-session");
-    }
-
-    #[test]
-    fn vibe_incremental_relinks_parent_when_child_appears_later() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-
-        // First pass: the parent already logged the `task` call, but the child
-        // directory has not appeared yet, so the link cannot resolve.
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        let first = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert_eq!(first.indexed, 1);
-
-        let unlinked: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM subagents \
-                 WHERE session_id = 'parent-session' AND child_session_id IS NULL",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(unlinked, 1);
-
-        // Child directory appears later; the parent's messages.jsonl is unchanged,
-        // so the fingerprint check alone would skip the parent and leave the link
-        // dangling. The child change must trigger a parent reparse.
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-        write_vibe_session_dir(
-            &child_dir,
-            "child-session",
-            Some("comique"),
-            &vibe_plain_messages(),
-        );
-
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        let linked: String = indexer
-            .db
-            .query_row(
-                "SELECT child_session_id FROM subagents WHERE session_id = 'parent-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(linked, "child-session");
-    }
-
-    #[test]
-    fn vibe_incremental_defers_child_link_until_child_messages_appear() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-
-        // First pass: the parent logged its `task` call and the child directory
-        // already exists with a `meta.json`, but the child has not written its
-        // `messages.jsonl` yet (still starting up). The indexer cannot index the
-        // child, so the parent must not emit a dangling link to it.
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        std::fs::create_dir_all(&child_dir).unwrap();
-        std::fs::write(
-            child_dir.join("meta.json"),
-            serde_json::json!({
-                "session_id": "child-session",
-                "parent_session_id": null,
-                "start_time": "2026-01-01T00:01:00Z",
-                "end_time": null,
-                "agent_profile": { "name": "comique" },
-                "environment": { "working_directory": "/tmp" }
-            })
-            .to_string(),
-        )
-        .unwrap();
-
-        let first = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert_eq!(first.indexed, 1);
-
-        let unlinked: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM subagents \
-                 WHERE session_id = 'parent-session' AND child_session_id IS NULL",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(unlinked, 1);
-
-        // The child finishes writing its messages; the parent's messages.jsonl is
-        // unchanged, so the newly indexable child must trigger a parent reparse
-        // that finally resolves the link.
-        std::fs::write(
-            child_dir.join("messages.jsonl"),
-            vibe_plain_messages().join("\n"),
-        )
-        .unwrap();
-
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        let linked: String = indexer
-            .db
-            .query_row(
-                "SELECT child_session_id FROM subagents WHERE session_id = 'parent-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(linked, "child-session");
-    }
-
-    #[test]
-    fn vibe_incremental_relinks_intermediate_when_grandchild_deleted() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-        let grandchild_dir = child_dir.join("agents").join("clown_20260101_000200");
-
-        // A spawns B (comique), B spawns C (clown).
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        write_vibe_session_dir(
-            &child_dir,
-            "child-session",
-            Some("comique"),
-            &vibe_task_messages("clown", "call_2"),
-        );
-        write_vibe_session_dir(
-            &grandchild_dir,
-            "grandchild-session",
-            Some("clown"),
-            &vibe_plain_messages(),
-        );
-        let first = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert_eq!(first.indexed, 3);
-
-        // Delete ONLY the grandchild. The intermediate child's messages.jsonl is
-        // unchanged, so the grandchild removal must still force the intermediate
-        // to reparse and drop its now-dangling link.
-        std::fs::remove_dir_all(&grandchild_dir).unwrap();
-        let second = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert!(second.removed >= 1);
-
-        let grandchild_rows: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM sessions WHERE id = 'grandchild-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(grandchild_rows, 0);
-
-        let dangling: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM subagents \
-                 WHERE session_id = 'child-session' AND child_session_id = 'grandchild-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(
-            dangling, 0,
-            "intermediate still links to deleted grandchild"
-        );
-    }
-
-    #[test]
-    fn vibe_incremental_prunes_child_when_whole_agents_dir_removed() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let agents_dir = parent_dir.join("agents");
-        let child_dir = agents_dir.join("comique_20260101_000100");
-
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        write_vibe_session_dir(
-            &child_dir,
-            "child-session",
-            Some("comique"),
-            &vibe_plain_messages(),
-        );
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        // Remove the entire agents/ directory (not just one child). The parent's
-        // messages.jsonl is unchanged, so the prune must still drop the orphaned
-        // child row and relink the parent.
-        std::fs::remove_dir_all(&agents_dir).unwrap();
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        let child_rows: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM sessions WHERE id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(child_rows, 0, "orphaned child row survived agents/ removal");
-
-        let dangling: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM subagents \
-                 WHERE session_id = 'parent-session' AND child_session_id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(dangling, 0, "parent still links to pruned child");
-    }
-
-    #[test]
-    fn vibe_incremental_removes_whole_subtree_when_intermediate_deleted() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-        let grandchild_dir = child_dir.join("agents").join("clown_20260101_000200");
-
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        write_vibe_session_dir(
-            &child_dir,
-            "child-session",
-            Some("comique"),
-            &vibe_task_messages("clown", "call_2"),
-        );
-        write_vibe_session_dir(
-            &grandchild_dir,
-            "grandchild-session",
-            Some("clown"),
-            &vibe_plain_messages(),
-        );
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        // Delete the whole intermediate subtree (B and its grandchild C). The
-        // grandchild must not survive as an orphan even though no surviving
-        // directory recurses into it.
-        std::fs::remove_dir_all(&child_dir).unwrap();
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        let surviving: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM sessions \
-                 WHERE id IN ('child-session', 'grandchild-session')",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(surviving, 0, "deleted subtree left orphan session rows");
-
-        let dangling: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM subagents \
-                 WHERE session_id = 'parent-session' AND child_session_id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(dangling, 0, "parent still links to deleted child");
-    }
-
-    #[test]
-    fn vibe_incremental_subtree_removal_preserves_case_distinct_sibling() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let removed_child = parent_dir.join("agents").join("Agent");
-        let removed_grandchild = removed_child.join("agents").join("removed_grandchild");
-        let surviving_child = parent_dir.join("agents").join("agent");
-        let surviving_grandchild = surviving_child.join("agents").join("surviving_grandchild");
-
-        write_vibe_session_dir(&parent_dir, "parent-session", None, &vibe_plain_messages());
-        write_vibe_session_dir(
-            &removed_child,
-            "removed-child-session",
-            Some("Agent"),
-            &vibe_plain_messages(),
-        );
-        write_vibe_session_dir(
-            &removed_grandchild,
-            "removed-grandchild-session",
-            Some("removed_grandchild"),
-            &vibe_plain_messages(),
-        );
-        write_vibe_session_dir(
-            &surviving_child,
-            "surviving-child-session",
-            Some("agent"),
-            &vibe_plain_messages(),
-        );
-        write_vibe_session_dir(
-            &surviving_grandchild,
-            "surviving-grandchild-session",
-            Some("surviving_grandchild"),
-            &vibe_plain_messages(),
-        );
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        std::fs::remove_dir_all(&removed_child).unwrap();
-        indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-
-        let removed: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM sessions \
-                 WHERE id IN ('removed-child-session', 'removed-grandchild-session')",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(removed, 0);
-
-        let surviving: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM sessions \
-                 WHERE id IN ('surviving-child-session', 'surviving-grandchild-session')",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(surviving, 2, "case-distinct sibling subtree was removed");
-    }
-
-    #[test]
-    fn vibe_incremental_removes_deleted_child_and_relinks_parent() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let temp_dir = tempfile::tempdir().unwrap();
-        let sessions_dir = temp_dir.path();
-        let parent_dir = sessions_dir.join("session_parent");
-        let child_dir = parent_dir.join("agents").join("comique_20260101_000100");
-
-        // First pass: parent links its spawned child.
-        write_vibe_session_dir(
-            &parent_dir,
-            "parent-session",
-            None,
-            &vibe_task_messages("comique", "call_1"),
-        );
-        write_vibe_session_dir(
-            &child_dir,
-            "child-session",
-            Some("comique"),
-            &vibe_plain_messages(),
-        );
-        let first = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert_eq!(first.indexed, 2);
-
-        let linked: String = indexer
-            .db
-            .query_row(
-                "SELECT child_session_id FROM subagents WHERE session_id = 'parent-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(linked, "child-session");
-
-        // The child directory is deleted; the parent's messages.jsonl is
-        // unchanged, so only the removal can trigger the relink.
-        std::fs::remove_dir_all(&child_dir).unwrap();
-
-        let second = indexer
-            .index_vibe_sessions_incremental(sessions_dir)
-            .unwrap();
-        assert!(second.removed >= 1);
-
-        // The child session row is gone.
-        let child_rows: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM sessions WHERE id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(child_rows, 0);
-
-        // The parent was reparsed and no longer links to a now-missing child.
-        let dangling: i64 = indexer
-            .db
-            .query_row(
-                "SELECT COUNT(*) FROM subagents \
-                 WHERE session_id = 'parent-session' AND child_session_id = 'child-session'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(dangling, 0);
-    }
-
-    #[test]
-    fn vibe_incremental_uses_messages_jsonl_fingerprint() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let sessions_dir = crate::fixture_path("vibe_sessions");
-
-        let first = indexer
-            .index_vibe_sessions_incremental(&sessions_dir)
-            .unwrap();
-        assert!(first.indexed > 0);
-
-        let second = indexer
-            .index_vibe_sessions_incremental(&sessions_dir)
-            .unwrap();
-        assert_eq!(second.indexed, 0);
-        assert!(second.skipped > 0);
     }
 
     #[test]
@@ -3695,38 +2594,6 @@ mod tests {
     }
 
     #[test]
-    fn mistral_vibe_indexing_indexes_sessions() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let sessions_dir = crate::fixture_path("vibe_sessions");
-
-        let count = indexer.index_vibe_sessions(&sessions_dir).unwrap();
-        assert_eq!(count, 10);
-
-        let sessions: Vec<(String, String)> = indexer
-            .db
-            .prepare("SELECT id, tool FROM sessions ORDER BY id")
-            .unwrap()
-            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
-            .unwrap()
-            .collect::<Result<Vec<_>, _>>()
-            .unwrap();
-
-        assert_eq!(sessions.len(), 10);
-        assert!(sessions.iter().all(|(_, tool)| tool == "mistral_vibe"));
-    }
-
-    #[test]
-    fn mistral_vibe_indexing_returns_zero_for_missing_sessions_dir() {
-        let temp_db = NamedTempFile::new().unwrap();
-        let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
-        let nonexistent_dir = crate::fixture_path("nonexistent_vibe_sessions");
-
-        let count = indexer.index_vibe_sessions(&nonexistent_dir).unwrap();
-        assert_eq!(count, 0);
-    }
-
-    #[test]
     fn claude_indexing_persists_token_usage() {
         let temp_db = NamedTempFile::new().unwrap();
         let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
@@ -3802,7 +2669,7 @@ mod tests {
 
         let result = indexer.index_all_full_reindex(&sources).unwrap();
 
-        assert_eq!(result.per_source.len(), 5);
+        assert_eq!(result.per_source.len(), 4);
         assert!(result.totals.indexed > 0);
         assert!(
             result
@@ -4117,12 +2984,24 @@ mod tests {
         let temp_db = NamedTempFile::new().unwrap();
         let mut indexer = SessionIndexer::new(temp_db.path()).unwrap();
         let fingerprint = NamedTempFile::new().unwrap();
-        let mut parsed = crate::parsers::mistral_vibe_unified::MistralVibeUnifiedParser::parse(
-            &crate::parsers::mistral_vibe_unified::MistralVibeUnifiedParser,
-            &crate::fixture_path("vibe_sessions/unified/aaaaaaaa-0000-4000-8000-000000000302"),
-        )
-        .unwrap()
-        .parsed;
+        let mut parsed = parsed_session("explicit-ending-test", Some("/tmp/project"));
+        parsed.tool_calls = vec![crate::models::ToolCall {
+            model: None,
+            id: "tc1".to_string(),
+            session_id: "explicit-ending-test".to_string(),
+            subagent_id: None,
+            tool_name: "Bash".to_string(),
+            status: ToolCallStatus::Pending,
+            title: None,
+            summary: None,
+            input_json: None,
+            output_text: None,
+            error_text: None,
+            started_at: None,
+            ended_at: None,
+            duration_ms: None,
+            parser_call_id: None,
+        }];
         for status in [
             SessionEndingStatus::Clean,
             SessionEndingStatus::Error,

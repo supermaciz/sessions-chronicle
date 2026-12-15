@@ -48,7 +48,7 @@ pub struct ToolCall {
     pub started_at: Option<i64>,
     pub ended_at: Option<i64>,
     pub duration_ms: Option<i64>,
-    /// Tool-specific correlation id (Codex call_id, Mistral tool_calls[].id; NULL for Claude/OpenCode)
+    /// Tool-specific correlation id (Codex call_id; NULL for Claude/OpenCode)
     pub parser_call_id: Option<String>,
     /// Model of the generating assistant, never the child's.
     #[serde(default)]
@@ -94,75 +94,46 @@ impl ToolCategory {
 /// Classify a tool name into a broad activity category.
 ///
 /// Tool names vary across AI assistants (Claude Code uses PascalCase,
-/// OpenCode/Codex/Mistral use snake_case). This function matches known
+/// OpenCode/Codex/Kimi use snake_case). This function matches known
 /// names case-sensitively because each assistant is consistent within
 /// itself.
 pub fn classify_tool_name(name: &str) -> ToolCategory {
     match name {
         // Edits (file-modifying operations)
-        "Edit"
-        | "Write"
-        | "NotebookEdit"
-        | "MultiEdit"
-        | "edit"
-        | "write"
-        | "write_file"
-        | "apply_patch"
-        | "search_replace"
-        | "file_system.write_file"
-        | "file_system.search_replace" => ToolCategory::Edit,
+        "Edit" | "Write" | "NotebookEdit" | "MultiEdit" | "edit" | "write" | "write_file"
+        | "apply_patch" | "search_replace" => ToolCategory::Edit,
 
         // Commands (shell execution)
-        "Bash" | "bash" | "exec_command" | "shell" | "shell_command" | "write_stdin"
-        | "file_system.bash" => ToolCategory::Command,
+        "Bash" | "bash" | "exec_command" | "shell" | "shell_command" | "write_stdin" => {
+            ToolCategory::Command
+        }
 
         // Reads (file content)
-        "Read"
-        | "read"
-        | "read_file"
-        | "list_directory"
-        | "list_files"
-        | "list"
-        | "file_system.read_file" => ToolCategory::Read,
+        "Read" | "read" | "read_file" | "list_directory" | "list_files" | "list" => {
+            ToolCategory::Read
+        }
 
         // Search (codebase exploration)
         "Glob" | "Grep" | "grep" | "glob" | "codesearch" => ToolCategory::Search,
 
         // Agent (subagent spawning)
-        "Agent"
-        | "Task"
-        | "TaskCreate"
-        | "TaskUpdate"
-        | "agents.spawn"
-        | "agents.list"
-        | "agents.list_configs"
-        | "agents.send_message"
-        | "agents.interrupt" => ToolCategory::Agent,
+        "Agent" | "Task" | "TaskCreate" | "TaskUpdate" => ToolCategory::Agent,
 
         // Web (network operations)
-        "WebSearch"
-        | "WebFetch"
-        | "websearch"
-        | "webfetch"
-        | "web_search"
-        | "web_fetch"
-        | "connector_web_search.web_search"
-        | "connector_web_search.open_url" => ToolCategory::Web,
-
-        // Plan (task lists / planning)
-        "TodoWrite" | "todowrite" | "todoread" | "todo" | "update_plan" | "vibe.todo" => {
-            ToolCategory::Plan
+        "WebSearch" | "WebFetch" | "websearch" | "webfetch" | "web_search" | "web_fetch" => {
+            ToolCategory::Web
         }
 
+        // Plan (task lists / planning)
+        "TodoWrite" | "todowrite" | "todoread" | "todo" | "update_plan" => ToolCategory::Plan,
+
         // Skill (reusable capability invocation)
-        "Skill" | "skill" | "skill.read" => ToolCategory::Skill,
+        "Skill" | "skill" => ToolCategory::Skill,
 
         // User input (prompts directed at the user)
-        "AskUserQuestion"
-        | "ask_user_question"
-        | "question"
-        | "request_user_input"
-        | "ui.ask_user_question" => ToolCategory::UserInput,
+        "AskUserQuestion" | "ask_user_question" | "question" | "request_user_input" => {
+            ToolCategory::UserInput
+        }
 
         // Everything else
         _ => ToolCategory::Other,
@@ -206,7 +177,7 @@ mod tests {
         assert_eq!(classify_tool_name("Write"), ToolCategory::Edit);
         assert_eq!(classify_tool_name("NotebookEdit"), ToolCategory::Edit);
         assert_eq!(classify_tool_name("MultiEdit"), ToolCategory::Edit);
-        // OpenCode / Codex / Mistral Vibe edit variants
+        // OpenCode / Codex edit variants
         assert_eq!(classify_tool_name("edit"), ToolCategory::Edit);
         assert_eq!(classify_tool_name("write"), ToolCategory::Edit);
         assert_eq!(classify_tool_name("write_file"), ToolCategory::Edit);
@@ -256,7 +227,7 @@ mod tests {
     fn classify_web_tools() {
         assert_eq!(classify_tool_name("WebSearch"), ToolCategory::Web);
         assert_eq!(classify_tool_name("WebFetch"), ToolCategory::Web);
-        // Mistral Vibe snake_case variants
+        // snake_case variants
         assert_eq!(classify_tool_name("web_search"), ToolCategory::Web);
         assert_eq!(classify_tool_name("web_fetch"), ToolCategory::Web);
     }
@@ -297,52 +268,6 @@ mod tests {
     fn classify_unknown_tools_as_other() {
         assert_eq!(classify_tool_name("my_tool"), ToolCategory::Other);
         assert_eq!(classify_tool_name(""), ToolCategory::Other);
-    }
-
-    #[test]
-    fn classify_vibe_unified_qualified_tools() {
-        // Mistral Vibe Unified writes qualified tool names (fact H).
-        assert_eq!(
-            classify_tool_name("file_system.write_file"),
-            ToolCategory::Edit
-        );
-        assert_eq!(
-            classify_tool_name("file_system.search_replace"),
-            ToolCategory::Edit
-        );
-        assert_eq!(
-            classify_tool_name("file_system.bash"),
-            ToolCategory::Command
-        );
-        assert_eq!(
-            classify_tool_name("file_system.read_file"),
-            ToolCategory::Read
-        );
-        assert_eq!(classify_tool_name("agents.spawn"), ToolCategory::Agent);
-        assert_eq!(classify_tool_name("agents.list"), ToolCategory::Agent);
-        assert_eq!(
-            classify_tool_name("agents.list_configs"),
-            ToolCategory::Agent
-        );
-        assert_eq!(
-            classify_tool_name("agents.send_message"),
-            ToolCategory::Agent
-        );
-        assert_eq!(classify_tool_name("agents.interrupt"), ToolCategory::Agent);
-        assert_eq!(
-            classify_tool_name("connector_web_search.web_search"),
-            ToolCategory::Web
-        );
-        assert_eq!(
-            classify_tool_name("connector_web_search.open_url"),
-            ToolCategory::Web
-        );
-        assert_eq!(classify_tool_name("vibe.todo"), ToolCategory::Plan);
-        assert_eq!(classify_tool_name("skill.read"), ToolCategory::Skill);
-        assert_eq!(
-            classify_tool_name("ui.ask_user_question"),
-            ToolCategory::UserInput
-        );
     }
 
     #[test]

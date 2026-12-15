@@ -76,8 +76,7 @@ fn all_sources(kimi_home: &Path) -> SessionSources {
         claude_dir: empty.clone(),
         opencode_storage_root: empty.clone(),
         opencode_db_paths: Vec::new(),
-        codex_dir: empty.clone(),
-        vibe_dir: empty,
+        codex_dir: empty,
         kimi_home: kimi_home.to_path_buf(),
         override_mode: true,
     }

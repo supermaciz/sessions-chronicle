@@ -218,8 +218,13 @@ impl ShellSearchConnection {
 
         let mut metadata_by_id = HashMap::with_capacity(rows.len());
         for (id, first_prompt, tool, project_name, last_updated) in rows {
-            let assistant = AiAssistant::from_storage(&tool)
-                .ok_or_else(|| anyhow::anyhow!("Unknown assistant tool in session {id}: {tool}"))?;
+            // A database not yet migrated by the app can still hold rows of a
+            // removed assistant (such as Mistral Vibe); omit them instead of
+            // failing the whole lookup.
+            let Some(assistant) = AiAssistant::from_storage(&tool) else {
+                tracing::debug!("Skipping session {id} with unknown assistant tool {tool}");
+                continue;
+            };
             let last_updated = Utc.timestamp_opt(last_updated, 0).single().ok_or_else(|| {
                 anyhow::anyhow!("Malformed last_updated timestamp for session {id}")
             })?;
@@ -526,6 +531,33 @@ mod tests {
             genuine_meta[0].as_ref().unwrap().matched_snippet.is_some(),
             "genuine term must produce a GNOME snippet"
         );
+    }
+
+    #[test]
+    fn metadata_omits_sessions_of_removed_assistants() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let database_path = temp_dir.path().join("sessions.db");
+        {
+            let connection = Connection::open(&database_path).unwrap();
+            crate::database::schema::initialize_database(&connection).unwrap();
+            connection
+                .execute_batch(
+                    "INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated, first_prompt)
+                     VALUES ('legacy', 'mistral_vibe', 1, 1, '/v/legacy', 2, 'old prompt'),
+                            ('kept', 'claude_code', 1, 1, '/c/kept.jsonl', 2, 'new prompt');",
+                )
+                .unwrap();
+        }
+
+        let (connection, _interrupt) = ShellSearchConnection::open_read_only(&database_path)
+            .unwrap()
+            .unwrap();
+        let metadata = connection
+            .load_metadata(&["legacy".to_string(), "kept".to_string()], false, None)
+            .unwrap();
+
+        assert!(metadata[0].is_none());
+        assert!(metadata[1].is_some());
     }
 
     #[test]

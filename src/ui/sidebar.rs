@@ -12,7 +12,6 @@ pub struct Sidebar {
     claude_enabled: bool,
     opencode_enabled: bool,
     codex_enabled: bool,
-    mistral_vibe_enabled: bool,
     kimi_code_enabled: bool,
     selected_project_filter: ProjectFilter,
     project_row_filters: Vec<ProjectFilter>,
@@ -96,7 +95,6 @@ impl SimpleComponent for Sidebar {
             claude_enabled: true,
             opencode_enabled: true,
             codex_enabled: true,
-            mistral_vibe_enabled: true,
             kimi_code_enabled: true,
             selected_project_filter: ProjectFilter::AllSessions,
             project_row_filters: Vec::new(),
@@ -119,7 +117,6 @@ impl SimpleComponent for Sidebar {
             (AiAssistant::ClaudeCode, "Claude Code"),
             (AiAssistant::OpenCode, "OpenCode"),
             (AiAssistant::Codex, "Codex"),
-            (AiAssistant::MistralVibe, "Mistral Vibe"),
             (AiAssistant::KimiCode, "Kimi Code"),
         ] {
             let (row, dot) = Self::build_assistant_row(assistant, title, sender.clone());
@@ -144,7 +141,6 @@ impl SimpleComponent for Sidebar {
                     AiAssistant::ClaudeCode => self.claude_enabled = active,
                     AiAssistant::OpenCode => self.opencode_enabled = active,
                     AiAssistant::Codex => self.codex_enabled = active,
-                    AiAssistant::MistralVibe => self.mistral_vibe_enabled = active,
                     AiAssistant::KimiCode => self.kimi_code_enabled = active,
                 }
 
@@ -268,9 +264,6 @@ impl Sidebar {
         }
         if self.codex_enabled {
             tools.push(AiAssistant::Codex);
-        }
-        if self.mistral_vibe_enabled {
-            tools.push(AiAssistant::MistralVibe);
         }
         if self.kimi_code_enabled {
             tools.push(AiAssistant::KimiCode);
@@ -494,7 +487,6 @@ mod tests {
             AiAssistant::ClaudeCode.icon_name(),
             AiAssistant::OpenCode.icon_name(),
             AiAssistant::Codex.icon_name(),
-            AiAssistant::MistralVibe.icon_name(),
             AiAssistant::KimiCode.icon_name(),
         ];
 
@@ -554,7 +546,7 @@ mod tests {
 
         assert_eq!(
             parts.widgets.assistants_list.observe_children().n_items(),
-            5
+            4
         );
         assert_eq!(parts.model.active_tools(), AiAssistant::ALL);
         assert!(parts.model.status_dots.contains_key(&AiAssistant::KimiCode));
@@ -563,7 +555,6 @@ mod tests {
             AiAssistant::ClaudeCode,
             AiAssistant::OpenCode,
             AiAssistant::Codex,
-            AiAssistant::MistralVibe,
             AiAssistant::KimiCode,
         ] {
             let dot = parts
@@ -599,7 +590,6 @@ mod tests {
                     AiAssistant::ClaudeCode,
                     AiAssistant::OpenCode,
                     AiAssistant::Codex,
-                    AiAssistant::MistralVibe,
                 ]
         ));
     }

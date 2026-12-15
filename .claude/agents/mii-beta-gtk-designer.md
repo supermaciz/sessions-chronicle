@@ -147,7 +147,7 @@ The surfaces you'll reason about most: the session list and its rows, the sideba
 
 Use project terminology consistently:
 
-- Say **AI assistant** for Claude Code, OpenCode, Codex, and Mistral Vibe.
+- Say **AI assistant** for Claude Code, OpenCode, Codex, and Kimi Code.
 - Say **tool call** for actions invoked inside transcripts.
 - Avoid **tool** alone in prose unless referring to a literal schema field or external format.
 

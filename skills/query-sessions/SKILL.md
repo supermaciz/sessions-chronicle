@@ -1,6 +1,6 @@
 ---
 name: query-sessions
-description: Search the user's past AI assistant sessions (Claude Code, Codex, OpenCode, Mistral Vibe, Kimi Code) in the local Sessions Chronicle index. Earlier conversations are not in your context, the repo, or git, so use this whenever the answer depends on an earlier session, even if the user does not name Sessions Chronicle and writes in another language. Typical cues are "we already…", "last time", "did I already solve this", "find the conversation where…", and "on avait déjà…". It covers what was tried or decided, whether an error was already fixed, which sessions ran on a date or for a project or assistant, which commands or edits an agent made, and what a subagent reported. Errors, files, or paths named in such a question are search terms for the history, not a request to change the code now. Do not use it for work on the current code, such as fixing, testing, migrations, or reading git history.
+description: Search the user's past AI assistant sessions (Claude Code, Codex, OpenCode, Kimi Code) in the local Sessions Chronicle index. Earlier conversations are not in your context, the repo, or git, so use this whenever the answer depends on an earlier session, even if the user does not name Sessions Chronicle and writes in another language. Typical cues are "we already…", "last time", "did I already solve this", "find the conversation where…", and "on avait déjà…". It covers what was tried or decided, whether an error was already fixed, which sessions ran on a date or for a project or assistant, which commands or edits an agent made, and what a subagent reported. Errors, files, or paths named in such a question are search terms for the history, not a request to change the code now. Do not use it for work on the current code, such as fixing, testing, migrations, or reading git history.
 ---
 
 # Query Sessions
@@ -28,7 +28,7 @@ Check that the chosen file exists, and name the index you used in the answer. If
 
 Use SQLite URI `mode=ro` or `sqlite3 -readonly` on the original file. Keep the database and its WAL/SHM files in place: a read-only reader of a WAL database still needs the `-shm` file. Avoid `immutable=1`, which assumes the file cannot change while SQLite reads it. If opening fails, check the path and WAL access without copying the database alone, changing permissions, or reopening it read-write.
 
-Check `PRAGMA user_version` on the connection used for the query. The examples target schema **23** and the internal schema can change. Try the documented query even if the version differs. On `no such table` or `no such column`, report the error and the observed version, and ask the user for a skill matching their app version (newer builds print it with `--print-skill query-sessions`).
+Check `PRAGMA user_version` on the connection used for the query. The examples target schema **24** and the internal schema can change. Try the documented query even if the version differs. On `no such table` or `no such column`, report the error and the observed version, and ask the user for a skill matching their app version (newer builds print it with `--print-skill query-sessions`).
 
 With Python 3 and SQLite FTS5 support, this shell function reads one SQL statement from standard input and binds its positional parameters from arguments, printing one JSON object per row. On standard error it reports the schema version and the newest session's local time, which tells you how fresh the index is. Set `DB` to the discovered path. Feed the SQL block through a quoted here-document or a file. For example, `query_sessions '"WAL recovery"' '' < search.sql` runs the search block saved in `search.sql` with the FTS phrase `"WAL recovery"` and no project filter. Pass `''` for an optional binding you do not use; the queries treat it as "no filter".
 
@@ -48,7 +48,7 @@ with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
     version = db.execute("PRAGMA user_version").fetchone()[0]
     newest = db.execute("SELECT max(last_updated) FROM sessions").fetchone()[0]
     newest = datetime.fromtimestamp(newest).isoformat(" ") if newest else "none"
-    note = "" if version == 23 else "; queries documented for schema 23"
+    note = "" if version == 24 else "; queries documented for schema 24"
     print(f"Index schema {version}{note}; newest session {newest}.", file=sys.stderr)
     for row in db.execute(sys.stdin.read(), sys.argv[2:]):
         print(json.dumps(dict(row), ensure_ascii=False))
@@ -69,7 +69,7 @@ with closing(sqlite3.connect(uri, uri=True, timeout=5)) as db:
 | See a tool call's full input, output, or error | Read a tool call | Session ID, tool call ID, output offset or `''` |
 | Follow delegated work | List subagents | Parent session ID |
 
-Bind text as parameters. Times are shown in local time. Assistant values are `claude_code`, `codex`, `opencode`, `mistral_vibe`, and `kimi_code`. For "this project", use the current working directory as the project path.
+Bind text as parameters. Times are shown in local time. Assistant values are `claude_code`, `codex`, `opencode`, and `kimi_code`. For "this project", use the current working directory as the project path.
 
 For a literal FTS phrase, wrap the text in double quotes and double any interior double quotes before binding. The parameter is still parsed as FTS5 syntax. If it yields no matches, try a simpler phrase, individual terms joined with `OR`, or a prefix such as `migrat*`. The index searches message text only. Tool call payloads are outside this full-text search: to find a command or file, narrow down candidate sessions first, then read their transcripts.
 

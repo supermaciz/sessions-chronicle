@@ -12,10 +12,6 @@ tests/fixtures/
 │   └── 6e10c428-58df-4ad1-9ef0-73fb3ef741b2.jsonl
 ├── codex_sessions/         # Codex CLI session samples (JSONL format)
 │   └── 2026/01/18/...
-├── vibe_sessions/          # Mistral Vibe session samples (meta.json + JSONL)
-│   ├── unified/              # Mistral Vibe 3.0.x Unified stores (minor 9)
-│   └── session_20260203_191451_b9383361/ # Legacy meta.json + JSONL
-├── vibe_unified_variants/    # Minimal/corrupt/race stores, plus a minor-10 session
 ├── kimi_home/              # Synthetic current ~/.kimi-code session home
 ├── opencode.db             # OpenCode SQLite fixture (preferred backend)
 └── opencode_storage/       # OpenCode legacy JSON storage fixture (fallback backend)
@@ -68,25 +64,6 @@ Subagent linkage fixtures live under `tests/fixtures/codex_subagent_linkage/`:
 - `2026/04/18/` (parent + child pair using `event_msg` `collab_agent_spawn_end`)
 - `2026/05/18/` (parent + child pair using the response-item form: `response_item` `function_call` / `function_call_output` for `spawn_agent` / `wait_agent`, anonymized from a real Codex `0.130.0` rollout)
 - `2026/05/20/` (**synthetic** parent-only rollout where `spawn_agent`'s `function_call_output` omits `agent_id` — a rejected spawn — guarding that the spawn still degrades to an unlinked subagent row instead of vanishing)
-
-## Vibe Session Format
-
-Each session directory includes:
-
-- `meta.json` with `session_id`, `start_time`, `end_time`, and `environment.working_directory`
-- `messages.jsonl` containing `system`, `user`, `assistant` (with optional `tool_calls`), and `tool` messages
-
-Unified fixtures are under `vibe_sessions/unified/` and cover Vibe 3.0.0,
-3.0.1 and 3.0.2 store shapes (all store minor 9), including parent/child
-sessions. `vibe_unified_variants/` contains isolated edge-case stores copied
-into temporary locations by tests, including `minor-10/` (Vibe ≥ 3.0.3,
-`store_format_minor` 10). Their independent stdlib generator and fixture
-inventory are documented in `vibe_unified_generator/README.md`.
-Regenerate the stores from the repository root with:
-
-```bash
-python3 -I tests/fixtures/vibe_unified_generator/generate.py
-```
 
 ## OpenCode Session Format
 

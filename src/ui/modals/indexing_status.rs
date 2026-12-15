@@ -830,12 +830,12 @@ mod tests {
     #[test]
     fn indexing_status_pill_text_uses_na_for_missing_source() {
         let row = SourceRowState::from_result(&make_result(
-            AiAssistant::MistralVibe,
+            AiAssistant::KimiCode,
             SourceStatus::NotFound,
             0,
             0,
             0,
-            "/missing/vibe",
+            "/missing/kimi",
         ));
 
         assert_eq!(row.badge_text, "N/A");
@@ -937,14 +937,11 @@ mod tests {
             Some("/tmp/opencode/session-log.jsonl"),
             "parse error",
         );
-        let without_location = make_error(AiAssistant::MistralVibe, None, "missing metadata");
+        let without_location = make_error(AiAssistant::KimiCode, None, "missing metadata");
 
         let section = build_recent_error_rows(&[with_location, without_location]);
 
-        assert_eq!(
-            section.rows[0].title,
-            AiAssistant::MistralVibe.display_name()
-        );
+        assert_eq!(section.rows[0].title, AiAssistant::KimiCode.display_name());
         assert_eq!(section.rows[1].title, "session-log.jsonl");
     }
 
@@ -1028,16 +1025,16 @@ mod tests {
     #[test]
     fn indexing_status_recent_errors_preserves_messages_that_already_name_the_assistant() {
         let error = make_error(
-            AiAssistant::MistralVibe,
-            Some("/tmp/vibe"),
-            "Failed to read Mistral Vibe session entry: missing metadata",
+            AiAssistant::KimiCode,
+            Some("/tmp/kimi"),
+            "Failed to read Kimi Code session entry: missing metadata",
         );
 
         let section = build_recent_error_rows(&[error]);
 
         assert_eq!(
             section.rows[0].subtitle,
-            "Failed to read Mistral Vibe session entry: missing metadata"
+            "Failed to read Kimi Code session entry: missing metadata"
         );
     }
 

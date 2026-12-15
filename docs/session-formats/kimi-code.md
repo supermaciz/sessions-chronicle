@@ -496,7 +496,7 @@ genuine `user`-origin prompt.
 the parent linkage, and `labels` / `swarmItem` can annotate swarm spawns. In
 2.3.x sessions `labels` carries `{parentAgentId, profileName}` on every
 subagent entry, duplicating the parent link and naming the subagent profile
-(`explore`, `coder`, ...). Unlike Mistral Vibe, the parent tool-call id is not
+(`explore`, `coder`, ...). The parent tool-call id is not
 needed for linkage — the `agents` map names both endpoints.
 
 An experimental `fork: true` arg on the `Agent` tool (flag `subagent_fork` /

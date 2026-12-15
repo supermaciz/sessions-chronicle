@@ -138,8 +138,6 @@ This indexes sessions from all supported AI assistants:
 - Codex active sessions: `~/.codex/sessions/`
 - Codex archived sessions: `~/.codex/archived_sessions/` (not yet indexed;
   archived rollouts can be `*.jsonl.zst`)
-- Mistral Vibe: `~/.vibe/logs/session/` (or `$VIBE_HOME/logs/session/` when
-  `VIBE_HOME` is set); subagent child sessions live under `<session>/agents/`
 - Kimi Code: `$KIMI_CODE_HOME/` (default `~/.kimi-code/`); current-format
   sessions live under `sessions/wd_*/session_*/` and legacy `~/.kimi` is not
   indexed
@@ -149,7 +147,7 @@ This indexes sessions from all supported AI assistants:
 The `--sessions-dir` flag overrides session source paths **for all assistants**. It maps known fixture subdirectories automatically:
 
 ```bash
-# Override with the full fixture root — maps all five assistants
+# Override with the full fixture root — maps all four assistants
 flatpak-builder --run flatpak_app build-aux/dev.maciz.sessionschronicle.Devel.json sessions-chronicle --sessions-dir tests/fixtures
 ```
 
@@ -165,7 +163,6 @@ This maps to:
 | Claude Code | `tests/fixtures/claude_sessions/` |
 | OpenCode | `tests/fixtures/opencode_storage/` |
 | Codex | `tests/fixtures/codex_sessions/` |
-| Mistral Vibe | `tests/fixtures/vibe_sessions/` (legacy and Unified stores) |
 | Kimi Code | `tests/fixtures/kimi_home/` |
 
 OpenCode database resolution in override mode:
@@ -174,8 +171,6 @@ OpenCode database resolution in override mode:
 - Uses JSON storage fallback if no SQLite database is found
 
 If a known subdirectory is missing, the override root itself is used as a fallback for that assistant.
-The Vibe fixture root includes `unified/`; the fixture-backed index therefore
-shows both legacy and Unified Mistral Vibe sessions.
 
 You can also point to a single assistant's directory:
 
@@ -194,7 +189,7 @@ The Preferences dialog (menu > Preferences > Advanced) includes a **Reset sessio
 
 ## Terminology
 
-- `AI assistant` refers to a session source such as Claude Code, OpenCode, Codex, Mistral Vibe, or Kimi Code.
+- `AI assistant` refers to a session source such as Claude Code, OpenCode, Codex, or Kimi Code.
 - `tool call` refers to an action invoked within a transcript.
 - When docs mention a literal field, API key, or legacy storage name called `tool`, that wording is kept intentionally.
 

@@ -6,7 +6,6 @@ use crate::models::session::AiAssistant;
 const CLAUDE_SUBDIR: &str = "claude_sessions";
 const OPENCODE_SUBDIR: &str = "opencode_storage";
 const CODEX_SUBDIR: &str = "codex_sessions";
-const VIBE_SUBDIR: &str = "vibe_sessions";
 const KIMI_SUBDIR: &str = "kimi_home";
 
 /// Resolved session source paths for all supported AI assistants.
@@ -19,7 +18,6 @@ pub struct SessionSources {
     pub opencode_storage_root: PathBuf,
     pub opencode_db_paths: Vec<PathBuf>,
     pub codex_dir: PathBuf,
-    pub vibe_dir: PathBuf,
     pub kimi_home: PathBuf,
     pub override_mode: bool,
 }
@@ -56,7 +54,6 @@ impl SessionSources {
             opencode_storage_root,
             opencode_db_paths,
             codex_dir: try_subdir(CODEX_SUBDIR),
-            vibe_dir: try_subdir(VIBE_SUBDIR),
             kimi_home: try_subdir(KIMI_SUBDIR),
             override_mode: true,
         }
@@ -76,7 +73,6 @@ impl SessionSources {
             opencode_storage_root,
             opencode_db_paths,
             codex_dir: PathBuf::from(AiAssistant::Codex.session_dir()),
-            vibe_dir: PathBuf::from(AiAssistant::MistralVibe.session_dir()),
             kimi_home: PathBuf::from(AiAssistant::KimiCode.session_dir()),
             override_mode: false,
         }
@@ -145,7 +141,7 @@ mod tests {
     #[test]
     fn resolve_override_prefers_known_subdirectories() {
         // The fixture tree contains claude_sessions/, opencode_storage/,
-        // codex_sessions/, vibe_sessions/
+        // codex_sessions/, kimi_home/
         let root = crate::fixture_path("");
         let sources = SessionSources::resolve(Some(&root));
 
@@ -153,7 +149,6 @@ mod tests {
         assert_eq!(sources.claude_dir, root.join("claude_sessions"));
         assert_eq!(sources.opencode_storage_root, root.join("opencode_storage"));
         assert_eq!(sources.codex_dir, root.join("codex_sessions"));
-        assert_eq!(sources.vibe_dir, root.join("vibe_sessions"));
         assert_eq!(sources.kimi_home, root.join("kimi_home"));
     }
 
@@ -168,7 +163,6 @@ mod tests {
         assert_eq!(sources.claude_dir, root);
         assert_eq!(sources.opencode_storage_root, root);
         assert_eq!(sources.codex_dir, root);
-        assert_eq!(sources.vibe_dir, root);
         assert_eq!(sources.kimi_home, root);
     }
 
@@ -184,10 +178,6 @@ mod tests {
         assert_eq!(
             sources.codex_dir,
             PathBuf::from(AiAssistant::Codex.session_dir())
-        );
-        assert_eq!(
-            sources.vibe_dir,
-            PathBuf::from(AiAssistant::MistralVibe.session_dir())
         );
         assert_eq!(
             sources.kimi_home,

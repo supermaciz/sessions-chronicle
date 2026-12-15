@@ -111,13 +111,7 @@ fn fixture_index_produces_non_empty_analytics_payload() {
     );
 
     // Verify that tool names use display names instead of storage names
-    let display_names = [
-        "Claude Code",
-        "OpenCode",
-        "Codex",
-        "Mistral Vibe",
-        "Kimi Code",
-    ];
+    let display_names = ["Claude Code", "OpenCode", "Codex", "Kimi Code"];
 
     for tool_data in &analytics.sessions_by_tool {
         assert!(

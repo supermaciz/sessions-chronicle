@@ -20,7 +20,7 @@ pub struct Skill {
 pub const SKILLS: &[Skill] = &[Skill {
     name: "query-sessions",
     summary: "Search indexed sessions, transcripts, and tool calls",
-    schema: 23,
+    schema: 24,
     text: include_str!("../../../skills/query-sessions/SKILL.md"),
 }];
 

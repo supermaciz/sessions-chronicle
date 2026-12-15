@@ -44,7 +44,7 @@ Sessions Chronicle currently provides:
 
 Use the project terminology consistently:
 
-- Say **AI assistant** for Claude Code, OpenCode, Codex, and Mistral Vibe
+- Say **AI assistant** for Claude Code, OpenCode, Codex, and Kimi Code
 - Say **tool call** for actions invoked inside transcripts
 - Avoid **tool** alone in prose unless referring to a literal historical schema or storage field
 

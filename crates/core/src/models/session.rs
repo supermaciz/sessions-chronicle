@@ -1,10 +1,7 @@
-use std::path::Path;
-
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::models::token_usage::TokenUsage;
-use crate::utils::session_path::is_unified_session_dir;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "snake_case")]
@@ -73,18 +70,8 @@ pub struct Session {
 
 impl Session {
     pub fn can_resume(&self) -> bool {
-        if self.tool == AiAssistant::KimiCode && self.is_subagent {
-            return false;
-        }
-        // Unified Vibe subagents are resumed through their parent session
-        // upstream; legacy Vibe children keep their historical resumability.
-        if self.tool == AiAssistant::MistralVibe
-            && self.is_subagent
-            && is_unified_session_dir(Path::new(&self.file_path))
-        {
-            return false;
-        }
-        true
+        // Kimi Code subagents are resumed through their parent session.
+        !(self.tool == AiAssistant::KimiCode && self.is_subagent)
     }
 }
 
@@ -97,8 +84,6 @@ pub enum AiAssistant {
     OpenCode,
     /// OpenAI Codex CLI agent.
     Codex,
-    /// Mistral Vibe coding assistant.
-    MistralVibe,
     /// Moonshot AI's Kimi Code CLI assistant.
     KimiCode,
 }
@@ -115,7 +100,6 @@ impl AiAssistant {
         AiAssistant::ClaudeCode,
         AiAssistant::OpenCode,
         AiAssistant::Codex,
-        AiAssistant::MistralVibe,
         AiAssistant::KimiCode,
     ];
 
@@ -125,7 +109,6 @@ impl AiAssistant {
             AiAssistant::ClaudeCode => "#3584e4",
             AiAssistant::OpenCode => "#26a269",
             AiAssistant::Codex => "#e66100",
-            AiAssistant::MistralVibe => "#1c71d8",
             AiAssistant::KimiCode => "#9141ac",
         }
     }
@@ -135,7 +118,6 @@ impl AiAssistant {
             AiAssistant::ClaudeCode => "claude-code-symbolic",
             AiAssistant::OpenCode => "opencode-symbolic",
             AiAssistant::Codex => "codex-symbolic",
-            AiAssistant::MistralVibe => "mistral-vibe-symbolic",
             AiAssistant::KimiCode => "kimi-code-symbolic",
         }
     }
@@ -145,7 +127,6 @@ impl AiAssistant {
             AiAssistant::ClaudeCode => "Claude Code",
             AiAssistant::OpenCode => "OpenCode",
             AiAssistant::Codex => "Codex",
-            AiAssistant::MistralVibe => "Mistral Vibe",
             AiAssistant::KimiCode => "Kimi Code",
         }
     }
@@ -155,7 +136,6 @@ impl AiAssistant {
             "claude_code" => Some(AiAssistant::ClaudeCode),
             "opencode" => Some(AiAssistant::OpenCode),
             "codex" => Some(AiAssistant::Codex),
-            "mistral_vibe" => Some(AiAssistant::MistralVibe),
             "kimi_code" => Some(AiAssistant::KimiCode),
             _ => None,
         }
@@ -166,7 +146,6 @@ impl AiAssistant {
             AiAssistant::ClaudeCode => "claude_code".to_string(),
             AiAssistant::OpenCode => "opencode".to_string(),
             AiAssistant::Codex => "codex".to_string(),
-            AiAssistant::MistralVibe => "mistral_vibe".to_string(),
             AiAssistant::KimiCode => "kimi_code".to_string(),
         }
     }
@@ -177,9 +156,6 @@ impl AiAssistant {
             AiAssistant::ClaudeCode => format!("{}/.claude/projects", home),
             AiAssistant::OpenCode => format!("{}/.local/share/opencode/storage/session", home),
             AiAssistant::Codex => format!("{}/.codex/sessions", home),
-            AiAssistant::MistralVibe => std::env::var("VIBE_HOME")
-                .map(|vibe_home| format!("{}/logs/session", vibe_home))
-                .unwrap_or_else(|_| format!("{}/.vibe/logs/session", home)),
             AiAssistant::KimiCode => {
                 resolve_kimi_home(home.as_str(), std::env::var_os("KIMI_CODE_HOME"))
             }
@@ -195,7 +171,7 @@ mod tests {
 
     #[test]
     fn kimi_code_identity_mappings_are_stable() {
-        assert_eq!(AiAssistant::ALL.len(), 5);
+        assert_eq!(AiAssistant::ALL.len(), 4);
         assert_eq!(AiAssistant::KimiCode.to_storage(), "kimi_code");
         assert_eq!(
             AiAssistant::from_storage("kimi_code"),
@@ -215,46 +191,6 @@ mod tests {
             super::resolve_kimi_home("/home/tester", None),
             "/home/tester/.kimi-code"
         );
-    }
-
-    fn vibe_session(file_path: &str, is_subagent: bool) -> Session {
-        Session {
-            id: "aaaaaaaa-0000-4000-8000-000000000302".to_string(),
-            tool: AiAssistant::MistralVibe,
-            project_path: Some("/tmp/project".to_string()),
-            project_id: None,
-            start_time: Utc::now(),
-            message_count: 1,
-            file_path: file_path.to_string(),
-            last_updated: Utc::now(),
-            pinned_at: None,
-            first_prompt: Some("Prompt".to_string()),
-            parent_session_id: Some("aaaaaaaa-0000-4000-8000-000000000302".to_string()),
-            is_subagent,
-            token_usage: None,
-            edit_count: 0,
-            read_count: 0,
-            command_count: 0,
-            ending_status: SessionEndingStatus::Unknown,
-        }
-    }
-
-    #[test]
-    fn unified_vibe_children_are_not_resumable() {
-        // Unified children live in a `unified/` directory and are resumed
-        // through their parent session upstream.
-        let mut session = vibe_session("/x/unified/child-ea9b00b3ad4061f4ca36fd81", true);
-        assert!(!session.can_resume());
-
-        // Legacy Vibe children keep their historical resumability.
-        session.file_path = "/x/session_20261020_100000_bbbbbbbb/agents/explore_main".to_string();
-        assert!(session.can_resume());
-
-        // Unified roots (and forks) remain resumable.
-        session.file_path = "/x/unified/aaaaaaaa-0000-4000-8000-000000000302".to_string();
-        session.is_subagent = false;
-        session.parent_session_id = None;
-        assert!(session.can_resume());
     }
 
     #[test]

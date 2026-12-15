@@ -1,8 +1,6 @@
 pub mod claude_code;
 pub mod codex;
 pub mod kimi_code;
-pub mod mistral_vibe;
-pub mod mistral_vibe_unified;
 pub mod model;
 pub mod opencode;
 
@@ -95,8 +93,7 @@ pub struct ParsedSession {
     pub context_entries: Vec<ContextEntry>,
     pub token_usage: Option<TokenUsage>,
     /// Spawn identity of a child session within its parent: the full Codex
-    /// task path (`/root/analyze`) or a Unified Mistral Vibe child's spawn key
-    /// (its spawn action ID); `None` elsewhere.
+    /// task path (`/root/analyze`); `None` elsewhere.
     pub agent_path: Option<String>,
 }
 

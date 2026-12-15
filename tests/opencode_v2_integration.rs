@@ -407,7 +407,6 @@ fn v2_migration_preserves_pin_and_refreshes_unchanged_source() {
         opencode_storage_root: dir.path().join("no-json"),
         opencode_db_paths: vec![source.clone()],
         codex_dir: dir.path().join("no-codex"),
-        vibe_dir: dir.path().join("no-vibe"),
         kimi_home: dir.path().join("no-kimi"),
         override_mode: true,
     };

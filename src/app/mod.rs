@@ -468,12 +468,11 @@ impl SimpleComponent for App {
         let index_available = db_path.exists();
 
         tracing::info!(
-            "Session sources (override={}): claude={}, opencode={}, codex={}, vibe={}, kimi={}",
+            "Session sources (override={}): claude={}, opencode={}, codex={}, kimi={}",
             sources.override_mode,
             sources.claude_dir.display(),
             sources.opencode_storage_root.display(),
             sources.codex_dir.display(),
-            sources.vibe_dir.display(),
             sources.kimi_home.display(),
         );
         tracing::info!("Using database: {}", db_path.display());
