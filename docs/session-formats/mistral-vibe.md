@@ -172,40 +172,6 @@ id's 12-hex suffix). The Session API's experimental `relocation` checkpoint
 kind (`session_api/app_server/session/models/history.py`) is an API model, not a
 stored projection checkpoint kind.
 
-**Format watch 2026-12-14 — new checkpoint kind breaks the reader:** tags
-[v3.2.2](https://github.com/mistralai/mistral-vibe/tree/v3.2.2) (`56f94359`, changelog
-2026-12-08, PyPI 2026-12-09) and
-[v3.2.3](https://github.com/mistralai/mistral-vibe/tree/v3.2.3) (`35af0100` = `main`,
-changelog 2026-12-10, PyPI 2026-12-11). `STORE_FORMAT_MINOR` is still **10**
-(11 only while a generation names a gzip chunk), `READABLE_STORE_FORMAT_MINOR`
-still **12** and the source comment still says this build reads a log session
-and never writes one; `_RUNTIME_STATE_VERSION` is still 3. **v3.2.2 adds the
-projection checkpoint kind `summary`** ("Summarize from here" / "Summarize up to
-here" in the rewind panel): `_host.py`
-replaces one side of a user message with
-`{"type": "checkpoint", "kind": "summary", "id":
-"checkpoint-summary-<entryId>-<cutAt>", "message": "Conversation summarized",
-"details": {"entryId", "summary", "scope": "from_here" | "up_to_here"}}`
-([`_summary_checkpoint.py`](https://github.com/mistralai/mistral-vibe/blob/v3.2.2/harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/_summary_checkpoint.py),
-[`_host.py::_summary_checkpoint_entry`](https://github.com/mistralai/mistral-vibe/blob/v3.2.2/harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/_host.py)). The new public history is
-written to the store through `_runtime.py::replace_quiescent_context` →
-`write_generation` (`projection_state.snapshot.history.entries`), which is what
-the reader converts. The rewind path through the same call has written a
-**`rewind` checkpoint since at least v3.0.3** (`{"kind": "rewind", "id": "checkpoint-rewind-<entryId>", "message":
-"Conversation rewound", "details": {"entryId", "restoreFiles", "inplace"}}`),
-which earlier passes missed. The reader treats checkpoint `kind` as a closed
-variant (`model_change`, `agent_change`, `compaction`, `resumed`, `recovered`),
-so a rewound or summarized session fails with
-`UnifiedError::Unsupported("checkpoint kind \"summary\"")` (or `"rewind"`)
-and is not indexed (a new session) or keeps its previous indexed snapshot
-(confirmed by converting entries built from the upstream shapes with the
-reader on `main` `5076bc1`). Other 3.2.2/3.2.3 changes are additive or
-outside the store contract: optional `recommended` / `context` on
-`ask_user_question` choices, approval decisions on tool entries, a `pre_agent`
-hook `hide_message`, `vibe --session-id UUID`, lazy loading of the newest
-~256 KiB of history, and saved model/token usage in target-runtime session
-listings.
-
 ### Storage & File Naming
 
 | Field   | Value |
