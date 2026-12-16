@@ -952,13 +952,17 @@ fn apply_v24_migration(conn: &Connection) -> Result<()> {
             )?;
         }
         if table_exists(&tx, "file_fingerprints")? {
+            // CROSS JOIN keeps Vibe paths in the outer loop so each descendant
+            // lookup uses the file_path index. '0' immediately follows '/'.
             tx.execute(
                 "DELETE FROM file_fingerprints
-                 WHERE EXISTS (
-                     SELECT 1 FROM temp.v24_vibe_sessions v
-                     WHERE file_fingerprints.file_path = v.file_path
-                        OR (file_fingerprints.file_path >= v.file_path || '/'
-                            AND file_fingerprints.file_path < v.file_path || '0')
+                 WHERE file_path IN (
+                     SELECT file_path FROM temp.v24_vibe_sessions
+                     UNION ALL
+                     SELECT f.file_path FROM temp.v24_vibe_sessions v
+                     CROSS JOIN file_fingerprints f
+                     WHERE f.file_path >= v.file_path || '/'
+                       AND f.file_path < v.file_path || '0'
                  )",
                 [],
             )?;
@@ -1153,6 +1157,8 @@ mod tests {
                  ('vibe-root', 'c1', 'system', 'ctx', 1, 0), ('claude', 'c2', 'system', 'ctx', 1, 0);
              INSERT INTO file_fingerprints (file_path, mtime_ns, size) VALUES
                  ('/v/unified/vibe-root', 1, 1),
+                 ('/v/unified/vibe-root/subdir/messages.jsonl', 1, 1),
+                 ('/v/unified/vibe-root.jsonl', 1, 1),
                  ('/v/session_20261020_100000_bbbbbbbb/messages.jsonl', 1, 1),
                  ('/v/session_20261020_100000_bbbbbbbb0', 1, 1),
                  ('/c/claude.jsonl', 1, 1),
@@ -1217,7 +1223,8 @@ mod tests {
             [
                 "/c/claude.jsonl",
                 "/k/session/wire.jsonl",
-                "/v/session_20261020_100000_bbbbbbbb0"
+                "/v/session_20261020_100000_bbbbbbbb0",
+                "/v/unified/vibe-root.jsonl"
             ]
         );
         // Only the project left without any session is dropped.
@@ -1237,7 +1244,7 @@ mod tests {
         )
         .unwrap();
         initialize_database(&conn).unwrap();
-        assert_eq!(count(&conn, "SELECT count(*) FROM file_fingerprints"), 4);
+        assert_eq!(count(&conn, "SELECT count(*) FROM file_fingerprints"), 5);
     }
 
     #[test]
