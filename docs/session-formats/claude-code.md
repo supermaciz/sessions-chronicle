@@ -657,6 +657,15 @@ failing when the session's saved name in its file is not text; v2.1.337 fixes
 cloud sessions losing messages since the last compaction. The JSONL shape of
 Code Mode tool calls is still not captured.
 
+Added by the 2026-12-14 format-watch pass (changelog v2.1.345–v2.1.346, npm
+latest/next 2.1.346, stable still 2.1.332, Agent SDK 0.3.346; no fresh local
+capture). No documented path, file-naming or JSONL field change. Notable:
+v2.1.345/v2.1.346 make `claude purge` exit with status 1 when a
+`~/.claude/projects` folder is a symlink or unreadable; v2.1.346 fixes "Summarize from here" in
+`/rewind` losing part of the conversation, and saves background MCP tool
+results over 50,000 characters to a file. The JSONL shape of Code Mode tool
+calls is still not captured.
+
 ### Meta Flag
 
 - `isMeta: true` → Skip for title extraction (system-generated)

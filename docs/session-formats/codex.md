@@ -117,6 +117,20 @@ a `guardian` payload. `MultiAgentVersion` (the `multi_agent_version` field of
 `model` on the compaction record and `image_metadata`. The parser reads none of
 these.
 
+**Format watch 2026-12-14: stable `rust-v0.177.4`**
+([release](https://github.com/openai/codex/releases/tag/rust-v0.177.4), 2026-12-12;
+0.176.1 and 0.177.0–0.177.3 on 2026-12-11; npm latest 0.177.4, alpha
+0.178.0-alpha.5; `main` `8b7448bd1`). `rollout_payload.rs` is unchanged (still
+13 `RolloutItem` variants); paths and naming unchanged; `TurnContextItem`
+still requires `cwd`, `approval_policy`, `permission_profile` and `model`.
+`policy.rs` now also bounds persisted MCP tool calls: arguments over 256 KiB
+are written as `null` and MCP error messages over 64 KiB are truncated with a
+marker. Optional additions: `client_turn_id` on `task_started`,
+`task_complete` and `turn_aborted`, `spawn_environment_ids` in thread
+settings, audio-transcript and `guardian_mcp_handoff` fields on response items.
+The cold-rollout compression worker only changes its locking. The parser reads
+none of these fields and does not read MCP `item_completed` arguments.
+
 **Desktop/import watch: 2026-10-04; documented 2026-10-11.** The focused
 check below does not refresh the protocol comparison above.
 

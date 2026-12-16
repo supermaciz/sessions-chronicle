@@ -154,6 +154,23 @@ Confirmed on 2026-10-14 from upstream `dev`
 > removed from step events and assistant messages (#67833); the reader does not
 > use it. The `$opencode_experimental_cwd` key is still in
 > `session/cwd-store.ts`.
+>
+> **Format watch 2026-12-14 (tags v2.4.6,
+> [v2.5.0](https://github.com/anomalyco/opencode/releases/tag/v2.5.0) and
+> [v2.5.1](https://github.com/anomalyco/opencode/releases/tag/v2.5.1), 2026-12-09;
+> `dev` `5bf2886b25`; npm `opencode-ai` latest still 1.19.6):** `session_v2`,
+> `session_message` and `session_part` are unchanged. v2.5.1 ships the Code
+> Mode REPL migrations (`20261206024613_codemode_repl`,
+> `20261206082423_codemode_repl_metadata`; the `codemode_repl` flag still
+> requires `full_codemode` but is no longer opt-in only), the artifact tables
+> (`20261125001949_artifact`, `20261125002931_artifact-provider`) and
+> `env_secret` (`20261209143635_add_env_secret`). `dev` only: `blob_ref_v2`
+> (`session_id`, `message_id`, `blob_id` → `blob_v2.id`, `seq`;
+> `20261209191917_session_media_blobs`) links message media refs to `blob_v2`,
+> the old tables become `LegacyBlobTable` / `LegacyBlobRefTable`, and
+> `automation.timeout` is added. Assistant messages and completed compactions
+> gain an optional `credentialID`. The reader reads none of these tables or
+> fields.
 
 ### Schema
 
