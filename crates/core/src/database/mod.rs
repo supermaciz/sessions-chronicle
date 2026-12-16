@@ -80,7 +80,15 @@ pub struct MatchPosition {
 
 fn session_from_row(row: &Row) -> rusqlite::Result<Session> {
     let tool_value: String = row.get("tool")?;
-    let tool = AiAssistant::from_storage(&tool_value).unwrap_or(AiAssistant::ClaudeCode);
+    // Queries filter on known assistants, so an unknown value here is a bug:
+    // fail rather than show (and resume) the session as another assistant's.
+    let tool = AiAssistant::from_storage(&tool_value).ok_or_else(|| {
+        rusqlite::Error::FromSqlConversionFailure(
+            0,
+            rusqlite::types::Type::Text,
+            format!("unknown AI assistant {tool_value:?}").into(),
+        )
+    })?;
     let start_time: i64 = row.get("start_time")?;
     let last_updated: i64 = row.get("last_updated")?;
     let pinned_at: Option<i64> = row.get("pinned_at")?;
@@ -171,18 +179,23 @@ fn date_filter_sql_clause(date_filter: &DateFilter, session_prefix: &str) -> (St
 }
 
 /// Build the SQL fragment restricting rows to the selected AI assistants, plus
-/// the storage strings to bind for its `IN (...)` placeholders. Returns an empty
-/// clause (and no values) when every assistant is selected, so the query needs
-/// no `tool` filter at all. `prefix` qualifies the column (for example `"s."`).
+/// the storage strings to bind for its `IN (...)` placeholders. `prefix`
+/// qualifies the column (for example `"s."`).
+///
+/// The filter applies even when every assistant is selected, because the
+/// database can still hold sessions of assistants that are no longer supported.
+/// In that case the unary `+` keeps SQLite from using a `tool` index, so named
+/// orders still read from their own index instead of sorting every row.
 fn tool_filter_sql_clause(tools: &[AiAssistant], prefix: &str) -> (String, Vec<String>) {
-    if tools.len() == AiAssistant::ALL.len() {
-        return (String::new(), Vec::new());
-    }
-
+    let index_hint = if tools.len() == AiAssistant::ALL.len() {
+        "+"
+    } else {
+        ""
+    };
     let placeholders = vec!["?"; tools.len()].join(",");
     let tool_strings = tools.iter().map(|tool| tool.to_storage()).collect();
     (
-        format!(" AND {prefix}tool IN ({placeholders})"),
+        format!(" AND {index_hint}{prefix}tool IN ({placeholders})"),
         tool_strings,
     )
 }
@@ -945,7 +958,8 @@ pub fn has_unassigned_sessions(db_path: &Path) -> Result<bool> {
     Ok(exists != 0)
 }
 
-/// Load a single session by ID (may be a subagent session).
+/// Load a single session by ID (may be a subagent session). Sessions of
+/// assistants that are no longer supported are reported as missing.
 pub fn load_session(db_path: &Path, session_id: &str) -> Result<Option<Session>> {
     let start = std::time::Instant::now();
     if !db_path.exists() {
@@ -954,18 +968,21 @@ pub fn load_session(db_path: &Path, session_id: &str) -> Result<Option<Session>>
 
     let db = open_connection(db_path)?;
 
-    let mut stmt = db.prepare(
+    let (tool_clause, tool_strings) = tool_filter_sql_clause(AiAssistant::ALL, "");
+    let mut stmt = db.prepare(&format!(
         "SELECT id, tool, project_path, project_id, start_time, message_count, file_path,
                 last_updated, pinned_at, first_prompt, parent_session_id, is_subagent,
                 input_tokens, output_tokens, cache_read_tokens,
                 cache_write_tokens, reasoning_tokens,
                 edit_count, read_count, command_count, ending_status
          FROM sessions
-         WHERE id = ?1",
-    )?;
+         WHERE id = ?{tool_clause}"
+    ))?;
+    let mut params: Vec<&dyn ToSql> = vec![&session_id];
+    append_filter_params(&mut params, &tool_strings, &None, &[]);
 
     let mut rows = stmt
-        .query([session_id])
+        .query(params.as_slice())
         .context("Failed to query session")?;
 
     let result = if let Some(row) = rows.next()? {
@@ -1497,5 +1514,103 @@ mod sorting_tests {
             search_sort_sql_clause(SortOrder::MostMessages),
             "ORDER BY s.message_count DESC, s.id DESC"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A database whose v24 purge never ran: one removed-assistant session
+    /// alongside one supported session, both matching `needle`.
+    fn database_with_removed_assistant() -> (tempfile::TempDir, std::path::PathBuf) {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let db_path = temp_dir.path().join("sessions.db");
+        let db = open_connection(&db_path).unwrap();
+        schema::initialize_database(&db).unwrap();
+        db.execute_batch(
+            "INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated)
+             VALUES ('legacy', 'mistral_vibe', 1, 1, '/v/legacy', 2),
+                    ('kept', 'claude_code', 1, 1, '/c/kept.jsonl', 2);
+             INSERT INTO messages (session_id, message_index, role, content, timestamp)
+             VALUES ('legacy', 0, 'user', 'needle', 1),
+                    ('kept', 0, 'user', 'needle', 1);",
+        )
+        .unwrap();
+        (temp_dir, db_path)
+    }
+
+    #[test]
+    fn session_lists_omit_removed_assistants() {
+        let (_temp_dir, db_path) = database_with_removed_assistant();
+
+        for query in ["", "needle"] {
+            let sessions = search_sessions_for_filter(
+                &db_path,
+                AiAssistant::ALL,
+                &ProjectFilter::AllSessions,
+                query,
+                &DateFilter::AnyTime,
+                None,
+            )
+            .unwrap();
+            let ids: Vec<_> = sessions.iter().map(|session| session.id.as_str()).collect();
+            assert_eq!(ids, ["kept"], "query {query:?}");
+
+            let counts = count_sessions_per_date_preset(
+                &db_path,
+                AiAssistant::ALL,
+                &ProjectFilter::AllSessions,
+                query,
+            )
+            .unwrap();
+            assert_eq!(counts.any_time, 1, "query {query:?}");
+        }
+        assert_eq!(
+            count_all_sessions(&db_path, AiAssistant::ALL, &DateFilter::AnyTime).unwrap(),
+            1
+        );
+    }
+
+    #[test]
+    fn load_session_ignores_removed_assistants() {
+        let (_temp_dir, db_path) = database_with_removed_assistant();
+
+        assert!(load_session(&db_path, "legacy").unwrap().is_none());
+        assert!(load_session(&db_path, "kept").unwrap().is_some());
+    }
+
+    #[test]
+    fn all_assistants_filter_keeps_index_ordered_session_list() {
+        let (_temp_dir, db_path) = database_with_removed_assistant();
+        let db = open_connection(&db_path).unwrap();
+        let (tool_clause, tool_strings) = tool_filter_sql_clause(AiAssistant::ALL, "");
+
+        for sort in [
+            SortOrder::RecentActivity,
+            SortOrder::OldestFirst,
+            SortOrder::NewestFirst,
+            SortOrder::MostMessages,
+        ] {
+            let sort_clause = sort_sql_clause(sort);
+            let details = db
+                .prepare(&format!(
+                    "EXPLAIN QUERY PLAN SELECT {SESSION_SELECT_COLUMNS} FROM sessions
+                     WHERE is_subagent = 0{tool_clause} {sort_clause}"
+                ))
+                .unwrap()
+                .query_map(rusqlite::params_from_iter(&tool_strings), |row| {
+                    row.get::<_, String>(3)
+                })
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap();
+            assert!(
+                details
+                    .iter()
+                    .all(|detail| !detail.contains("USE TEMP B-TREE FOR ORDER BY")),
+                "{sort_clause} used a temporary sort: {details:?}"
+            );
+        }
     }
 }
