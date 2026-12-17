@@ -26,14 +26,17 @@
     <key name="search-provider-show-project" type="b">
       <default>true</default>
       <summary>Show project in system search results</summary>
+      <description>Show the session's project name in GNOME Activities search results.</description>
     </key>
     <key name="search-provider-show-assistant" type="b">
       <default>true</default>
       <summary>Show assistant name in system search results</summary>
+      <description>Show the name of the AI assistant that recorded the session.</description>
     </key>
     <key name="search-provider-show-date" type="b">
       <default>true</default>
       <summary>Show last activity in system search results</summary>
+      <description>Show how long ago the session was last active.</description>
     </key>
     <key name="search-provider-show-excerpts" type="b">
       <default>false</default>

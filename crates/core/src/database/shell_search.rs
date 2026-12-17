@@ -2,7 +2,7 @@ use crate::models::AiAssistant;
 use anyhow::{Context, Result};
 use chrono::{DateTime, TimeZone, Utc};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, ToSql};
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -13,7 +13,9 @@ const MAX_NORMALIZED_CHARS: usize = 256;
 const MAX_TOKENS: usize = 32;
 const MAX_RENDERED_NAME_CHARS: usize = 60;
 const MAX_RENDERED_PROJECT_CHARS: usize = 60;
+const MAX_RENDERED_PROJECT_WITH_EXCERPT_CHARS: usize = 40;
 const MAX_RENDERED_SNIPPET_CHARS: usize = 40;
+const MAX_EXCERPT_CONTEXT_CHARS: usize = 12;
 pub const RESULT_LIMIT: usize = 20;
 
 pub fn build_match_expression(terms: &[String]) -> Option<String> {
@@ -105,7 +107,8 @@ fn collapse_and_truncate(value: &str, limit: usize) -> String {
 }
 
 fn render_excerpt(raw: &str) -> String {
-    let mut chars = Vec::new();
+    let mut chars = VecDeque::new();
+    let has_match = raw.contains('\u{2}');
     let mut first_match = None;
     let mut pending_space = false;
     for ch in raw.chars() {
@@ -120,19 +123,27 @@ fn render_excerpt(raw: &str) -> String {
             c if c.is_whitespace() => pending_space = true,
             c => {
                 if pending_space && !chars.is_empty() {
-                    chars.push(' ');
+                    chars.push_back(' ');
                 }
                 pending_space = false;
-                chars.push(c);
+                chars.push_back(c);
+                if has_match && first_match.is_none() {
+                    // Keep one extra character to check the word boundary at the cut.
+                    let extra = chars.len().saturating_sub(MAX_EXCERPT_CONTEXT_CHARS + 1);
+                    chars.drain(..extra);
+                } else if chars.len() > first_match.unwrap_or(0) + MAX_RENDERED_SNIPPET_CHARS {
+                    // A character beyond the render window is enough to detect truncation.
+                    break;
+                }
             }
         }
     }
-    let mut start = first_match.unwrap_or(0).saturating_sub(12).min(chars.len());
+    let chars = chars.make_contiguous();
+    let first_match = first_match.unwrap_or(0).min(chars.len());
+    let mut start = first_match.saturating_sub(MAX_EXCERPT_CONTEXT_CHARS);
     if start > 0
         && chars[start - 1] != ' '
-        && let Some(offset) = chars[start..first_match.unwrap_or(0).min(chars.len())]
-            .iter()
-            .position(|c| *c == ' ')
+        && let Some(offset) = chars[start..first_match].iter().position(|c| *c == ' ')
     {
         start += offset + 1;
     }
@@ -207,7 +218,7 @@ impl ShellSearchMetadata {
         let mut parts = Vec::new();
         if fields.project {
             let limit = if excerpt.is_some() {
-                40
+                MAX_RENDERED_PROJECT_WITH_EXCERPT_CHARS
             } else {
                 MAX_RENDERED_PROJECT_CHARS
             };
@@ -343,14 +354,36 @@ impl ShellSearchConnection {
                 metadata.matched_snippet = self
                     .connection
                     .query_row(
-                        "SELECT snippet(messages_fts, 0, char(2), char(3), '…', 32)
+                        "SELECT snippet(messages_fts, 0, char(2), char(3), '…', 32),
+                                CASE WHEN instr(m.content, char(2)) > 0
+                                     THEN snippet(messages_fts, 0, char(3), char(3), '…', 32)
+                                END
                          FROM messages_fts
                          JOIN messages m ON m.id = messages_fts.rowid
                          WHERE messages_fts MATCH ?1 AND m.session_id = ?2
                          ORDER BY messages_fts.rank ASC, m.message_index ASC
                          LIMIT 1",
                         rusqlite::params![expression, &metadata.id],
-                        |row| row.get(0),
+                        |row| {
+                            let mut snippet: String = row.get(0)?;
+                            if let Some(alternate) = row.get::<_, Option<String>>(1)? {
+                                // The two FTS windows differ only in their generated
+                                // opening markers. Literal markers appear in both.
+                                let first_match = snippet
+                                    .bytes()
+                                    .zip(alternate.bytes())
+                                    .position(|(marked, other)| marked != other)
+                                    .unwrap_or(snippet.len());
+                                // The renderer strips the remaining markers.
+                                let mut offset = 0;
+                                snippet.retain(|ch| {
+                                    let keep = ch != '\u{2}' || offset >= first_match;
+                                    offset += ch.len_utf8();
+                                    keep
+                                });
+                            }
+                            Ok(snippet)
+                        },
                     )
                     .optional()
                     .context("Failed to load shell search metadata snippet")?;

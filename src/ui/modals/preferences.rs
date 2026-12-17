@@ -11,6 +11,7 @@ use gtk::prelude::{
     AccessibleExtManual, ButtonExt, DisplayExt, SettingsExt, SettingsExtManual, WidgetExt,
 };
 use relm4::{ComponentParts, ComponentSender, SimpleComponent, adw, gtk};
+use sessions_chronicle_core::database::shell_search::ShellSearchFields;
 use sessions_chronicle_core::skills::{SKILLS, Skill};
 
 use crate::config::APP_ID;
@@ -232,16 +233,23 @@ fn build_system_search_group(
             .subtitle("May reveal private session content")
             .build(),
     ];
-    for (key, row) in [
-        "search-provider-show-project",
-        "search-provider-show-assistant",
-        "search-provider-show-date",
-        "search-provider-show-excerpts",
+    let schema = settings.settings_schema().expect("GSettings has a schema");
+    let defaults = ShellSearchFields::default();
+    for ((key, default), row) in [
+        ("search-provider-show-project", defaults.project),
+        ("search-provider-show-assistant", defaults.assistant),
+        ("search-provider-show-date", defaults.date),
+        ("search-provider-show-excerpts", defaults.excerpts),
     ]
     .into_iter()
     .zip(&rows)
     {
-        settings.bind(key, row, "active").build();
+        if schema.has_key(key) {
+            settings.bind(key, row, "active").build();
+        } else {
+            row.set_active(default);
+            row.set_sensitive(false);
+        }
         group.add(row);
     }
 
@@ -347,6 +355,8 @@ fn build_agent_skills_group(
 
 #[cfg(test)]
 mod tests {
+    use std::{fs, process::Command};
+
     use super::*;
     use adw::prelude::PreferencesRowExt;
     use gtk::prelude::ListBoxRowExt;
@@ -434,13 +444,65 @@ mod tests {
 
     #[gtk::test]
     fn system_search_rows_match_schema_and_design() {
-        if gio::SettingsSchemaSource::default()
-            .and_then(|source| source.lookup(APP_ID, true))
-            .is_none()
-        {
-            return;
-        }
+        let schema = compile_schema(include_str!(
+            "../../../data/dev.maciz.sessionschronicle.gschema.xml.in"
+        ));
+        assert_system_search_rows(&schema, [true; 4]);
+    }
 
+    #[gtk::test]
+    fn system_search_rows_support_previous_and_partial_schemas() {
+        for (fields, present) in [
+            (
+                [("excerpts", false)].as_slice(),
+                [false, false, false, true],
+            ),
+            (
+                [("assistant", true), ("excerpts", false)].as_slice(),
+                [false, true, false, true],
+            ),
+            ([("date", true)].as_slice(), [false, false, true, false]),
+        ] {
+            let keys = fields
+                .iter()
+                .map(|(key, default)| {
+                    format!(
+                        r#"<key name="search-provider-show-{key}" type="b"><default>{default}</default></key>"#
+                    )
+                })
+                .collect::<String>();
+            let schema = compile_schema(&format!(
+                r#"<schemalist><schema id="@app-id@" path="/dev/maciz/sessionschronicle/">{keys}</schema></schemalist>"#
+            ));
+            assert_system_search_rows(&schema, present);
+        }
+    }
+
+    fn compile_schema(xml: &str) -> gio::SettingsSchema {
+        let directory = tempfile::tempdir().unwrap();
+        fs::write(
+            directory.path().join("app.gschema.xml"),
+            xml.replace("@app-id@", APP_ID)
+                .replace("@gettext-package@", crate::config::GETTEXT_PACKAGE),
+        )
+        .unwrap();
+        let output = Command::new("glib-compile-schemas")
+            .arg("--strict")
+            .arg(directory.path())
+            .output()
+            .expect("run glib-compile-schemas");
+        assert!(
+            output.status.success(),
+            "glib-compile-schemas: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        gio::SettingsSchemaSource::from_directory(directory.path(), None, false)
+            .unwrap()
+            .lookup(APP_ID, false)
+            .expect("compiled application schema")
+    }
+
+    fn assert_system_search_rows(schema: &gio::SettingsSchema, present: [bool; 4]) {
         let keys = [
             "search-provider-show-project",
             "search-provider-show-assistant",
@@ -448,11 +510,9 @@ mod tests {
             "search-provider-show-excerpts",
         ];
         let defaults = [true, true, true, false];
-        let settings = gio::Settings::new(APP_ID);
-        settings.delay();
-        for key in keys {
-            settings.reset(key);
-        }
+        assert_eq!(keys.map(|key| schema.has_key(key)), present);
+        let backend = gio::memory_settings_backend_new();
+        let settings = gio::Settings::new_full(schema, Some(&backend), None);
 
         let (group, rows, signpost) = build_system_search_group(&settings);
 
@@ -482,6 +542,10 @@ mod tests {
         assert_eq!(rows.each_ref().map(|r| r.is_active()), defaults);
 
         for i in 0..keys.len() {
+            assert_eq!(rows[i].is_sensitive(), present[i], "{}", keys[i]);
+            if !present[i] {
+                continue;
+            }
             rows[i].set_active(!defaults[i]);
             assert_eq!(settings.boolean(keys[i]), !defaults[i]);
             assert_eq!(
@@ -491,6 +555,5 @@ mod tests {
             settings.set_boolean(keys[i], defaults[i]).unwrap();
             assert_eq!(rows[i].is_active(), defaults[i]);
         }
-        settings.revert();
     }
 }
