@@ -1,7 +1,8 @@
 # GNOME Activities search — choosing what a result shows — Exploration
 
 **Date**: 2026-12-10  
-**Status**: **Proposed**. The recommendation is in [Recommendation](#recommendation) and waits for sign-off. One decision is left to the maintainer (see [Decision needed](#decision-needed)).  
+**Status**: **Decided** on 2026-12-17. See the [decision](#decision) for the chosen field order. The mockups illustrate the original proposals.
+
 **Issue**: none yet  
 **Builds on**: [`2026-08-01-gnome-search-configurability-exploration.md`](2026-08-01-gnome-search-configurability-exploration.md) · [`2026-08-03-gnome-search-provider-design.md`](../superpowers/specs/2026-08-03-gnome-search-provider-design.md)  
 **Mockups**: [`docs/mockups/shell-result-fields/`](../mockups/shell-result-fields/)
@@ -33,7 +34,7 @@ The maintainer wants the overview content to be configurable. In particular, the
   - Excerpts are a privacy opt-in, default `false`.
   - Settings change rendering only, never matching.
   - We truncate on our side.
-  - Results must stay distinguishable from one another.
+  - Give users enough context to recognize a session. The [August exploration](2026-08-01-gnome-search-configurability-exploration.md) already noted that repeated prompts can look identical within a project and day.
 - **Reading a missing GSettings key aborts the provider process.** `crates/search-provider/tests/private_bus.rs` installs a schema that contains only the excerpts key. Every new key must be guarded with `has_key` individually.
 
 ## Where the three proposals agree
@@ -56,7 +57,7 @@ They diverge on **whether the date is a switch**, **how tight the budgets are**,
 
 - **Switches:** Assistant · Project · Last activity · Matching text.
 - **Description:** `join(" · ", enabled fields)` in that order, with the excerpt last.
-- **Three new keys:** `search-provider-show-assistant`, `-show-project` and `-show-date`, all `b` and default `true`. Output for a user who never touches them is byte-identical to today.
+- **Three new keys:** `search-provider-show-assistant`, `-show-project` and `-show-date`, all `b` and default `true`. The current field order stays the same.
 - **Everything off:** the description is empty and Shell shows only the title. This is a valid native state, so there is no "keep at least one on" guard.
 - **Row order mirrors output order.** The settings list itself explains the composition rule, so no preview is needed.
 - **The excerpt row is retitled *Matching text*** to match its noun-only siblings, with a privacy subtitle.
@@ -76,7 +77,7 @@ GSettings: 3 new `b` keys (+ 1 shipped). Complexity: **Small**.
 
 The shape is the same as the UI Designer's, with three changes:
 
-- **No Date switch.** It fails the knob test: no one deliberately chooses to lose it, and turning it off breaks a settled guarantee. First prompts repeat ("continue", "/init", "fix the tests"), and two such rows with no date are identical. The date is always shown, so the all-off case becomes `3 days ago` rather than an empty description.
+- **No Date switch.** Keeping the date helps distinguish repeated prompts from different days. With all switches off, the description still reads e.g. `3 days ago`.
 - **Tighter budgets, anchored excerpt.**
   - The project is capped at 24 chars.
   - The excerpt is capped at 40 chars and starts no more than about 12 chars before the first match. `snippet()` is called with private markers to find the match, and the markers are stripped afterwards because Shell does its own bolding.
@@ -103,7 +104,7 @@ Both proposals above keep every new field in the description, the slot Shell cut
 Settings:
 
 - *Show project before the title*: default on.
-- *Show assistant name*: default **off**. It exists only for Orca, which skips the icon.
+- *Show assistant name*: default **off**. Orca users need to enable it to hear the assistant name.
 - *Show matching text*: the shipped key.
 
 Honest costs:
@@ -131,9 +132,9 @@ GSettings: 2 new `b` keys (+ 1 shipped). Complexity: **Small–Medium**.
 | Switches (new + shipped) | 3 + 1 | 2 + 1 | 2 + 1 |
 | Date switch | **yes** | no, always shown | no, always shown |
 | All-off result | title only | title + date | title + date |
-| Results always distinguishable | no (date off + repeated prompts) | **yes** | **yes** |
-| Default output vs today | identical | identical | **changes** |
-| Project survives ellipsis | usually (it comes before the excerpt) | usually | **always** (title) |
+| Repeated prompts | Can lose all context | Date helps across days | Date helps across days |
+| Default output vs today | Project capped at 40 instead of 60 | Project capped at 24 instead of 60 | Project moves to title, assistant name hidden |
+| Project position | After assistant in description | After assistant in description | First in title |
 | Excerpt budget | ≤100, 12-token window | ≤40, anchored on the match | ≤100, anchored, most width |
 | Orca at the default | today's string | today's string | **loses the assistant name** |
 | Follows GNOME convention | yes | yes | no (context in the title) |
@@ -142,40 +143,52 @@ GSettings: 2 new `b` keys (+ 1 shipped). Complexity: **Small–Medium**.
 
 ---
 
-## Recommendation
+## Decision
 
-**Adopt Mii Beta's proposal, with the UI Designer's implementation details. Keep the creative layout as the fallback if measurements call for it.**
+**Use four independent switches and put the project first.** Keep the first prompt as the title. In *System Search*, list the switches in the same order as the fields in the description.
 
-1. **Excerpts append instead of replacing.** All three proposals agree, and this alone fixes the reported problem for users who enable excerpts. The shipped key stays untouched.
-2. **Two new switches: *Show assistant name* and *Show project*.** Both are `b` keys defaulting to `true`, so the default output is byte-identical to today. This delivers exactly what was asked: the project can be shown, and the assistant is optional.
-3. **The date stays, without a switch.** This is where the recommendation departs from your slight preference for one switch per element. The UI Designer keeps the switch for symmetry. Mii Beta's argument is stronger: turning the date off produces identical rows for repeated prompts, which breaks a guarantee the August exploration settled. The group description states the fixed parts (*"Each result shows the session's first prompt and when it was last active"*), so the missing switch does not look like an oversight. **This is the one decision left to you** (see [Decision needed](#decision-needed)).
-4. **Anchor the excerpt on the match.** Use Mii Beta's marker-based `snippet()` anchoring, and cap the excerpt at about 40 chars. It is the only way the bolded term reliably survives Shell's end-ellipsis, and a smaller snippet window also makes `snippet()` cheaper.
-5. **Guard each key individually** with `has_key`, falling back per field (UI Designer). Read the keys on every `GetResultMetas` call so changes apply live.
-6. **The per-assistant icon is a follow-up, not part of this change.** It needs packaging work and a Flatpak export check, and it is worth doing on its own merits. Once it ships, revisit the creative layout only if the screenshot checks below fail.
+| Switch | Default | GSettings key |
+|---|---|---|
+| Project | On | `search-provider-show-project` |
+| Assistant name | On | `search-provider-show-assistant` |
+| Last activity | On | `search-provider-show-date` |
+| Matching text | Off | `search-provider-show-excerpts` (existing) |
 
-**Complexity: Small.** The change touches `shell_search.rs` (a `ResultFields` struct replaces the `show_excerpts: bool`, plus tests), `db_worker.rs`, `interface.rs`, the GSettings schema (2 keys, 1 description) and `preferences.rs` (2 rows, the group description and the excerpt subtitle). No CSS, no new component, no migration.
+Use the subtitle *May reveal private session content* for *Matching text*. With all four switches enabled, a result could read like this.
 
-## Decision needed
+```text
+Continue    sessions-chronicle · Claude Code · 3 days ago · …pagination…
+```
 
-**Should *Last activity* get its own switch?**
+The project comes first because identifying the source of a session is the main problem. When several sessions use the same AI assistant, the project can help distinguish them. This deliberately changes the default order while keeping the same fields visible.
 
-- **Yes (UI Designer):** every element is symmetric and under user control, as you first sketched it. The cost is an all-off state in which repeated prompts become indistinguishable.
-- **No (Mii Beta, recommended):** one switch less, and results can never become identical. The cost is that the date is the one element you cannot hide.
+**Last activity is optional.** Two sessions with the same prompt, project and AI assistant can both say `3 days ago`. Relative dates help distinguish some results but cannot guarantee uniqueness. Hiding the date gives the excerpt more room. Users who turn off every field accept that repeated titles may look identical.
 
-## Open questions
+### Rendering and compatibility
 
-- **Project cap in the description: 24 or 40 chars?** Settle it with the screenshot check below rather than in advance.
-- **Fallback if the excerpt is routinely invisible at 1366 px:** shorten the title to about 48 chars when excerpts are on (both agents), or move to the creative layout? The creative layout keeps the title intact. It is the better fix, but it costs more.
-- **Wording of the excerpt row.** Keep *Show matching text in results* (Mii Beta), or switch to the noun-only *Matching text* (UI Designer)? The choice follows from the date decision: noun-only titles read well only if every row is noun-only.
+- Join enabled, nonempty fields with ` · `. Append matching text only when available. If no fields remain, show the title alone.
+- Keep the 60-character title limit. For a missing or blank prompt, use `Untitled Claude Code session` (substituting the AI assistant's name) or `Untitled session` when *Assistant name* is off.
+- Keep `Unknown project` for missing or blank projects when *Project* is on. Keep the current 60-character project limit when there is no excerpt to display.
+- When displaying an excerpt, try Mii Beta's approach. Use temporary markers in `snippet()` to locate the first match, retain up to 12 characters before it, and strip the markers before returning the result. Start with a 40-character excerpt. This puts the match near the beginning of the excerpt, though Shell may still cut off the entire field.
+- Read each key independently on every `GetResultMetas` call. Check `has_key` and use the defaults above for missing keys. Keep the existing excerpts key and its privacy default. Settings affect rendering only.
+- Defer per-assistant icons to a separate change with Flatpak export checks. Keep the assistant name enabled by default for screen readers.
 
-## Verification (once implemented)
+### Verification before finalizing character limits
 
-- **Unit tests for `render`** across every switch combination × {snippet, no snippet} × {project present, absent, oversized}. Check:
-  - no leading, trailing or doubled ` · `;
-  - no `\n`;
-  - the date is always present (if adopted);
-  - the default reproduces `Claude Code · sessions-chronicle · 3 days ago` exactly.
-- **Anchoring test:** a term at token 30 of a long message must appear within the first ~15 chars of the excerpt.
-- **Schema skew:** a schema containing only `search-provider-show-excerpts` must still answer, with defaults for the new fields and no abort.
-- **D-Bus:** toggle each key with `gsettings set` and diff the `GetResultMetas` output.
-- **Overview screenshots** at 1920 px and 1366 px, at 100% and 200% scale, with a 60-char title and excerpts on. This is the measurement that decides the open questions above.
+Compare real GNOME Shell screenshots at 1920 and 1366 px, at 100% and 200% scale where supported. Use the same 60-character prompt, a long project name and a match late in the message. Compare project limits of 24 and 40 characters for each configuration.
+
+| Enabled fields | What to check |
+|---|---|
+| All four | Can users recognize the project and see the matched term? |
+| Project, Last activity, Matching text | How much space does hiding the assistant name recover? |
+| Project, Matching text | Does hiding the date bring the match into view? |
+
+Choose the longest project limit that keeps the project recognizable and the match visible. If neither works, test a 48-character title with excerpts and compare it with the Creative layout before changing the title.
+
+### Regression tests
+
+- Exercise all 16 switch combinations with and without a snippet, including missing, blank and oversized projects and prompts. Check field order, single-line output and separator placement.
+- Expect `sessions-chronicle · Claude Code · 3 days ago` by default. Check that a 60-character project survives when excerpts are off.
+- Check the title-only result with all switches off and with only *Matching text* enabled when no snippet exists. Verify both untitled fallbacks.
+- Put a match at token 30 of a long message. Check that it starts within the first 15 characters of the excerpt and that no temporary markers remain.
+- On the private D-Bus, test a schema with only the existing excerpts key and one with a subset of the new keys. Toggle each available key and verify that metadata updates without a restart and result IDs stay unchanged.
