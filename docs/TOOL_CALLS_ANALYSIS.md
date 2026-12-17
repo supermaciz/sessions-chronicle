@@ -1,5 +1,7 @@
 # Tool Calls Analysis (Claude Code, OpenCode, Codex CLI, Mistral Vibe)
 
+> Historical analysis. Mistral Vibe support was removed from Sessions Chronicle in December 2026; its sections are kept for reference only.
+
 Analysis of tool call formats to enable richer Tool Inspector rendering than raw JSON.
 
 ## Goal

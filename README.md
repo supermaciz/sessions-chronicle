@@ -26,7 +26,7 @@ and pick up where you left off.
 - Per-session token breakdowns in detail view
 - Assistant status dots, issue banner, empty-state diagnostics, and detailed indexing status dialog
 - Launch sessions directly from the app in your terminal
-- Supports 5 AI assistants — Claude Code, OpenCode, Codex, Mistral Vibe, and Kimi Code
+- Supports 4 AI assistants — Claude Code, OpenCode, Codex, and Kimi Code
 - View most-used assistants, most-active days, and more
 
 The GNOME search provider is off by default: enable Sessions Chronicle in

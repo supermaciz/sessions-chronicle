@@ -7,7 +7,6 @@ Per-assistant format details:
 - [Claude Code](session-formats/claude-code.md)
 - [Codex](session-formats/codex.md)
 - [OpenCode](session-formats/opencode.md)
-- [Mistral Vibe](session-formats/mistral-vibe.md)
 
 ---
 
@@ -26,7 +25,6 @@ trait SessionParser {
 struct ClaudeCodeParser;  // JSONL parser
 struct CodexParser;       // JSONL parser
 struct OpenCodeParser;    // Shared parser core for JSON + SQLite backends
-struct MistralVibeParser; // Directory-based session parser
 
 impl SessionParser for ClaudeCodeParser { /* ... */ }
 impl SessionParser for CodexParser { /* ... */ }
@@ -35,10 +33,6 @@ impl SessionParser for OpenCodeParser {
     // - SQLite backend (`opencode.db`) for current OpenCode sessions
     // - Legacy JSON backend (`storage/`) for compatibility
     // Must handle parent-child session relationships
-}
-impl SessionParser for MistralVibeParser {
-    // Reads `meta.json` + streams `messages.jsonl`
-    // Title and timestamps are stored at session-level (no per-message timestamps)
 }
 ```
 
@@ -54,8 +48,6 @@ fn get_parser(path: &Path) -> Box<dyn SessionParser> {
         Box::new(CodexParser)
     } else if path.starts_with(home.join(".local/share/opencode")) {
         Box::new(OpenCodeParser)
-    } else if path.starts_with(home.join(".vibe/logs/session")) {
-        Box::new(MistralVibeParser)
     } else {
         // Try to detect from file structure
         detect_parser(path)
@@ -72,7 +64,6 @@ fn get_parser(path: &Path) -> Box<dyn SessionParser> {
 | **Claude Code** | First parsed `user` message content (assistant/system/summary are ignored by parser). |
 | **Codex** | First `event_msg.payload.type == "user_message"` event (`payload.message`). |
 | **OpenCode** | Prefer metadata `title` when available (SQLite), otherwise first flattened `text` part attached to a `user` message. |
-| **Mistral Vibe** | First `messages.jsonl` entry where `role == "user"` and `content` is non-empty. |
 
 ---
 
@@ -83,7 +74,6 @@ fn get_parser(path: &Path) -> Box<dyn SessionParser> {
 | **Claude Code** | Track earliest/latest across `type in {user, assistant}` using per-event `timestamp` (ISO-8601). |
 | **Codex** | `start_time` from first-line `session_meta.payload.timestamp`; `last_updated` from max `event.timestamp` seen in `event_msg` lines. |
 | **OpenCode** | Session timestamps from metadata `time.created` + `time.updated` (ms epoch), with per-message `time.created` used for ordering. |
-| **Mistral Vibe** | `start_time` from `meta.json.start_time`; `last_updated` from `meta.json.end_time` (fallback to `start_time`). |
 
 ---
 
@@ -113,14 +103,6 @@ fn extract_opencode_text_part(part: &Value) -> Option<String> {
         return None;
     }
     part.get("text")?.as_str().map(|s| s.to_string())
-}
-
-// Mistral Vibe
-fn extract_vibe_content(event: &Value) -> Option<String> {
-    event.get("content")?
-        .as_str()
-        .map(str::to_string)
-        .filter(|s| !s.trim().is_empty())
 }
 ```
 
@@ -186,14 +168,6 @@ This is critical for sessions with thousands of messages.
   indexes other `tool` parts as tool calls; indexes `subtask` parts as subagent
   records but skips them when the session also contains any `tool == "task"` part
   (dedup); keeps `parentID` sessions as `is_subagent`
-
-**Mistral Vibe:**
-
-- Tool calls appear on assistant messages under `tool_calls[]`
-- Tool outputs are separate messages with `role == "tool"` and `tool_call_id` matching the call id
-- Arguments are stored as JSON-encoded strings (`tool_calls[*].function.arguments`)
-- Current parser behavior: indexes assistant `tool_calls[]` entries and correlates
-  `role == "tool"` outputs by `tool_call_id`; uncorrelated outputs are skipped
 
 ---
 
@@ -282,14 +256,6 @@ Implementation references:
                                         └─────────┘  └──────┘
                                         Project ID   Session ID
                                         (git root commit hash)
-```
-
-**Mistral Vibe:**
-
-```
-~/.vibe/logs/session/session_20260123_174305_64883c86/
-                    └──────────────┬──────────────┘
-                       timestamp + session id prefix
 ```
 
 ---

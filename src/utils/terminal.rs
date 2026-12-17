@@ -160,7 +160,6 @@ pub fn build_resume_command(
         AiAssistant::ClaudeCode => "claude -r \"$2\"".to_string(),
         AiAssistant::OpenCode => "opencode --session \"$2\"".to_string(),
         AiAssistant::Codex => "codex resume \"$2\"".to_string(),
-        AiAssistant::MistralVibe => "vibe --resume \"$2\"".to_string(),
         AiAssistant::KimiCode => "kimi --session \"$2\"".to_string(),
     };
 
@@ -309,26 +308,6 @@ mod tests {
         assert_eq!(cmd[0], "bash");
         assert_eq!(cmd[1], "-lc");
         assert!(cmd[2].contains("codex resume \"$2\""));
-        assert_eq!(cmd[3], "--");
-        assert!(cmd[4].ends_with("test-project"));
-        assert_eq!(cmd[5], "test-session-id");
-    }
-
-    #[test]
-    fn test_build_resume_command_mistral_vibe() {
-        let temp_dir = std::env::temp_dir();
-        let project_dir = temp_dir.join("test-project");
-
-        if !project_dir.exists() {
-            std::fs::create_dir(&project_dir).ok();
-        }
-
-        let cmd = build_resume_command(AiAssistant::MistralVibe, "test-session-id", &project_dir)
-            .unwrap();
-        assert_eq!(cmd.len(), 6);
-        assert_eq!(cmd[0], "bash");
-        assert_eq!(cmd[1], "-lc");
-        assert!(cmd[2].contains("vibe --resume \"$2\""));
         assert_eq!(cmd[3], "--");
         assert!(cmd[4].ends_with("test-project"));
         assert_eq!(cmd[5], "test-session-id");

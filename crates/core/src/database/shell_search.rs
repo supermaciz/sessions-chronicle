@@ -218,8 +218,13 @@ impl ShellSearchConnection {
 
         let mut metadata_by_id = HashMap::with_capacity(rows.len());
         for (id, first_prompt, tool, project_name, last_updated) in rows {
-            let assistant = AiAssistant::from_storage(&tool)
-                .ok_or_else(|| anyhow::anyhow!("Unknown assistant tool in session {id}: {tool}"))?;
+            // A database not yet migrated by the app can still hold rows of a
+            // removed assistant (such as Mistral Vibe); omit them instead of
+            // failing the whole lookup.
+            let Some(assistant) = AiAssistant::from_storage(&tool) else {
+                tracing::debug!("Skipping session {id} with unknown assistant tool {tool}");
+                continue;
+            };
             let last_updated = Utc.timestamp_opt(last_updated, 0).single().ok_or_else(|| {
                 anyhow::anyhow!("Malformed last_updated timestamp for session {id}")
             })?;
@@ -266,9 +271,12 @@ pub fn search_session_ids(
     connection: &ShellSearchConnection,
     match_expression: &str,
 ) -> Result<Vec<String>> {
+    // The provider never migrates the database, so it can still hold sessions
+    // of removed assistants. Filter them here, before they use result slots.
+    let (tool_clause, tool_strings) = super::tool_filter_sql_clause(AiAssistant::ALL, "s.");
     let mut statement = connection
         .connection
-        .prepare(
+        .prepare(&format!(
             "WITH ranked_messages AS MATERIALIZED (
              SELECT s.id AS session_id,
                     s.last_updated,
@@ -276,8 +284,8 @@ pub fn search_session_ids(
              FROM messages_fts
              JOIN messages m ON m.id = messages_fts.rowid
              JOIN sessions s ON s.id = m.session_id
-             WHERE messages_fts MATCH ?1
-               AND s.is_subagent = 0
+             WHERE messages_fts MATCH ?
+               AND s.is_subagent = 0{tool_clause}
          )
          SELECT session_id,
                 MIN(message_rank) AS session_rank,
@@ -285,14 +293,15 @@ pub fn search_session_ids(
          FROM ranked_messages
          GROUP BY session_id
          ORDER BY session_rank ASC, session_last_updated DESC, session_id ASC
-         LIMIT ?2",
-        )
+         LIMIT ?"
+        ))
         .context("Failed to prepare ranked shell search query")?;
     let result_limit = RESULT_LIMIT as i64;
+    let mut params: Vec<&dyn ToSql> = vec![&match_expression];
+    super::append_filter_params(&mut params, &tool_strings, &None, &[]);
+    params.push(&result_limit);
     let rows = statement
-        .query_map([&match_expression as &dyn ToSql, &result_limit], |row| {
-            row.get(0)
-        })
+        .query_map(params.as_slice(), |row| row.get(0))
         .context("Failed to execute ranked shell search query")?;
     rows.collect::<rusqlite::Result<Vec<String>>>()
         .context("Failed to read ranked shell search results")
@@ -525,6 +534,72 @@ mod tests {
         assert!(
             genuine_meta[0].as_ref().unwrap().matched_snippet.is_some(),
             "genuine term must produce a GNOME snippet"
+        );
+    }
+
+    #[test]
+    fn metadata_omits_sessions_of_removed_assistants() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let database_path = temp_dir.path().join("sessions.db");
+        {
+            let connection = Connection::open(&database_path).unwrap();
+            crate::database::schema::initialize_database(&connection).unwrap();
+            connection
+                .execute_batch(
+                    "INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated, first_prompt)
+                     VALUES ('legacy', 'mistral_vibe', 1, 1, '/v/legacy', 2, 'old prompt'),
+                            ('kept', 'claude_code', 1, 1, '/c/kept.jsonl', 2, 'new prompt');",
+                )
+                .unwrap();
+        }
+
+        let (connection, _interrupt) = ShellSearchConnection::open_read_only(&database_path)
+            .unwrap()
+            .unwrap();
+        let metadata = connection
+            .load_metadata(&["legacy".to_string(), "kept".to_string()], false, None)
+            .unwrap();
+
+        assert!(metadata[0].is_none());
+        assert!(metadata[1].is_some());
+    }
+
+    #[test]
+    fn search_gives_no_result_slots_to_removed_assistants() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let database_path = temp_dir.path().join("sessions.db");
+        {
+            let connection = Connection::open(&database_path).unwrap();
+            crate::database::schema::initialize_database(&connection).unwrap();
+            // Enough newer legacy matches to fill every result slot on their own.
+            let legacy =
+                (0..RESULT_LIMIT).map(|index| (format!("legacy-{index}"), "mistral_vibe", 9));
+            for (id, tool, last_updated) in legacy.chain([("kept".to_string(), "claude_code", 2)]) {
+                connection
+                    .execute(
+                        "INSERT INTO sessions (id, tool, start_time, message_count, file_path, last_updated)
+                         VALUES (?1, ?2, 1, 1, ?1, ?3)",
+                        rusqlite::params![id, tool, last_updated],
+                    )
+                    .unwrap();
+                connection
+                    .execute(
+                        "INSERT INTO messages (session_id, message_index, role, content, timestamp)
+                         VALUES (?1, 0, 'user', 'needle', 1)",
+                        [&id],
+                    )
+                    .unwrap();
+            }
+        }
+
+        let (connection, _interrupt) = ShellSearchConnection::open_read_only(&database_path)
+            .unwrap()
+            .unwrap();
+        let expression = build_match_expression(&["needle".to_string()]).unwrap();
+
+        assert_eq!(
+            search_session_ids(&connection, &expression).unwrap(),
+            ["kept"]
         );
     }
 

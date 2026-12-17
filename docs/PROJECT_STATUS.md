@@ -7,7 +7,7 @@ Branch snapshot: `main` (`v0.10.0`)
 
 Sessions Chronicle is a GNOME desktop app that indexes local AI coding assistant sessions and provides:
 
-- Cross-assistant session browsing and filtering (Claude Code, OpenCode, Codex, Mistral Vibe, Kimi Code)
+- Cross-assistant session browsing and filtering (Claude Code, OpenCode, Codex, Kimi Code)
 - Project sidebar filtering with cross-filtered session queries
 - Full-text search via SQLite FTS5 with in-transcript highlighting and pagination-aware navigation
 - Session detail views with markdown rendering, inline tool calls, and subagent inspection
@@ -27,7 +27,8 @@ Sessions Chronicle is a GNOME desktop app that indexes local AI coding assistant
 - Date filter pill in the session list (Today / Yesterday / custom range) alongside assistant and project filters
 - Streamlined sidebar split into two unlabeled filter blocks (assistants + pins, projects)
 - Session summary moved into a header-bar popover (`speaker-notes` button) instead of an inline header block
-- Mistral Vibe legacy sessions plus read-only Unified store support (store minors 9 and 10: Vibe 3.0.0–3.0.2 and Vibe ≥ 3.0.3), including child-session navigation; refreshed Codex subagent parsing (`collab_resume_end` + response-item subagents)
+- Mistral Vibe support removed after v0.13.0 (its session store broke the reader four times in about six weeks); schema v24 purges previously indexed Vibe sessions
+- Refreshed Codex subagent parsing (`collab_resume_end` + response-item subagents)
 - Expanded tool call classification: Plan, Skill, and UserInput categories plus snake_case and assistant-specific tool name variants
 - Current Kimi Code sessions are indexed from `$KIMI_CODE_HOME` (default `~/.kimi-code`) when visible in the Flatpak sandbox; legacy `~/.kimi` sessions are not parsed
 - Session list sorting via a dedicated sort pill (recent activity, oldest/newest first, most messages)
@@ -40,7 +41,7 @@ Sessions Chronicle is a GNOME desktop app that indexes local AI coding assistant
 
 ## Terminology
 
-- `AI assistant` refers to a session source such as Claude Code, OpenCode, Codex, Mistral Vibe, or Kimi Code.
+- `AI assistant` refers to a session source such as Claude Code, OpenCode, Codex, or Kimi Code.
 - `tool call` refers to an action invoked within a transcript.
 - `tool` may still appear as a literal historical storage or schema name, such as the `sessions.tool` column.
 
@@ -123,7 +124,7 @@ sessions-chronicle/
 |  |- core/                     # sessions-chronicle-core library
 |  |  `- src/
 |  |     |- database/           # schema, search, indexing, analytics queries
-|  |     |- parsers/            # per-assistant parsers (Claude Code, Codex, OpenCode, Mistral Vibe, Kimi Code)
+|  |     |- parsers/            # per-assistant parsers (Claude Code, Codex, OpenCode, Kimi Code)
 |  |     |- models/             # sessions/messages/tool calls/subagents/token usage
 |  |     |- session_sources.rs  # source path resolution + --sessions-dir behavior
 |  |     `- project_resolver.rs # git-root and worktree-aware project detection
@@ -163,7 +164,7 @@ sessions-chronicle/
 
 ## Database Snapshot
 
-Current migration level is `PRAGMA user_version = 20`.
+Current migration level is `PRAGMA user_version = 24`.
 
 Migrations since v8:
 
@@ -179,6 +180,10 @@ Migrations since v8:
 - v18 — `sessions.agent_path` (nullable full Codex task path); `subagents.agent_name` now carries Codex spawn task names; clears `file_fingerprints`
 - v19 — typed transcript context: `context_entries` table and nullable `transcript_items.context_id`; OpenCode source-generation tables (`opencode_session_sources`, `opencode_source_fingerprints`); only OpenCode-owned fingerprint rows are removed so OpenCode sources are re-read
 - v20 — `opencode_source_sessions` records the session IDs each OpenCode SQLite source exposed at its last committed fingerprint, so unchanged sources are no longer opened on incremental runs
+- v21 — `vibe_unified_signatures` stored Unified Mistral Vibe freshness inputs (dropped in v24)
+- v22 — clears Kimi Code bundle fingerprints so subagents, swarms and usage are re-parsed
+- v23 — `tool_calls.model` and `subagents.source_model` (assistant attribution); clears `file_fingerprints`
+- v24 — Mistral Vibe support removed: purges every `mistral_vibe` session with its messages (and FTS entries), transcript items, reasoning attachments, context entries, tool calls, subagent rows, file fingerprints and now-empty projects; drops `vibe_unified_signatures`
 
 ### Core Tables
 
