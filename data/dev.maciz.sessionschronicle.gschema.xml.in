@@ -23,10 +23,22 @@
       <summary>Session list sort order</summary>
       <description>Named reading order for the session list. Accepted values: recent-activity, oldest-first, newest-first, most-messages.</description>
     </key>
+    <key name="search-provider-show-project" type="b">
+      <default>true</default>
+      <summary>Show project in system search results</summary>
+    </key>
+    <key name="search-provider-show-assistant" type="b">
+      <default>true</default>
+      <summary>Show assistant name in system search results</summary>
+    </key>
+    <key name="search-provider-show-date" type="b">
+      <default>true</default>
+      <summary>Show last activity in system search results</summary>
+    </key>
     <key name="search-provider-show-excerpts" type="b">
       <default>false</default>
       <summary>Show matching transcript text in system search results</summary>
-      <description>When enabled, GNOME Activities search results include an excerpt of the matching transcript text. When disabled, results show only the session's first prompt, assistant, project, and time.</description>
+      <description>When enabled, matching transcript text is appended to GNOME Activities search results and may reveal private session content.</description>
     </key>
   </schema>
 </schemalist>

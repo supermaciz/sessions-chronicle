@@ -217,19 +217,33 @@ impl SimpleComponent for PreferencesDialog {
 
 fn build_system_search_group(
     settings: &gio::Settings,
-) -> (adw::PreferencesGroup, adw::SwitchRow, adw::ActionRow) {
+) -> (adw::PreferencesGroup, [adw::SwitchRow; 4], adw::ActionRow) {
     let group = adw::PreferencesGroup::builder()
         .title("System Search")
+        .description("Details shown in Activities search results")
         .build();
 
-    let excerpt_switch = adw::SwitchRow::builder()
-        .title("Show matching text in results")
-        .subtitle("Transcript excerpts appear in the Activities overview.")
-        .build();
-
-    settings
-        .bind("search-provider-show-excerpts", &excerpt_switch, "active")
-        .build();
+    let rows = [
+        adw::SwitchRow::builder().title("Project").build(),
+        adw::SwitchRow::builder().title("Assistant name").build(),
+        adw::SwitchRow::builder().title("Last activity").build(),
+        adw::SwitchRow::builder()
+            .title("Matching text")
+            .subtitle("May reveal private session content")
+            .build(),
+    ];
+    for (key, row) in [
+        "search-provider-show-project",
+        "search-provider-show-assistant",
+        "search-provider-show-date",
+        "search-provider-show-excerpts",
+    ]
+    .into_iter()
+    .zip(&rows)
+    {
+        settings.bind(key, row, "active").build();
+        group.add(row);
+    }
 
     let signpost = adw::ActionRow::builder()
         .title("Turn system search on or off in Settings")
@@ -237,10 +251,9 @@ fn build_system_search_group(
         .activatable(false)
         .build();
 
-    group.add(&excerpt_switch);
     group.add(&signpost);
 
-    (group, excerpt_switch, signpost)
+    (group, rows, signpost)
 }
 
 fn build_agent_skills_group(
@@ -419,36 +432,65 @@ mod tests {
         );
     }
 
-    fn schema_has_key(key: &str) -> bool {
-        gio::SettingsSchemaSource::default()
-            .and_then(|source| source.lookup(APP_ID, true))
-            .is_some_and(|schema| schema.has_key(key))
-    }
-
     #[gtk::test]
     fn system_search_rows_match_schema_and_design() {
-        if !schema_has_key("search-provider-show-excerpts") {
+        if gio::SettingsSchemaSource::default()
+            .and_then(|source| source.lookup(APP_ID, true))
+            .is_none()
+        {
             return;
         }
 
+        let keys = [
+            "search-provider-show-project",
+            "search-provider-show-assistant",
+            "search-provider-show-date",
+            "search-provider-show-excerpts",
+        ];
+        let defaults = [true, true, true, false];
         let settings = gio::Settings::new(APP_ID);
         settings.delay();
-        let _ = settings.set_boolean("search-provider-show-excerpts", false);
+        for key in keys {
+            settings.reset(key);
+        }
 
-        let (group, switch, signpost) = build_system_search_group(&settings);
+        let (group, rows, signpost) = build_system_search_group(&settings);
 
         assert_eq!(group.title().as_str(), "System Search");
-        assert_eq!(switch.title().as_str(), "Show matching text in results");
         assert_eq!(
-            switch.subtitle().as_deref(),
-            Some("Transcript excerpts appear in the Activities overview.")
+            group.description().as_deref(),
+            Some("Details shown in Activities search results")
         );
-        assert!(!switch.is_active());
+        assert_eq!(
+            rows.each_ref().map(|r| r.title().to_string()),
+            [
+                "Project",
+                "Assistant name",
+                "Last activity",
+                "Matching text"
+            ]
+        );
+        assert_eq!(
+            rows[3].subtitle().as_deref(),
+            Some("May reveal private session content")
+        );
+        assert_eq!(
+            signpost.title().as_str(),
+            "Turn system search on or off in Settings"
+        );
         assert!(!signpost.is_activatable());
+        assert_eq!(rows.each_ref().map(|r| r.is_active()), defaults);
 
-        switch.set_active(true);
-        assert!(settings.boolean("search-provider-show-excerpts"));
-
+        for i in 0..keys.len() {
+            rows[i].set_active(!defaults[i]);
+            assert_eq!(settings.boolean(keys[i]), !defaults[i]);
+            assert_eq!(
+                rows.each_ref().map(|r| r.is_active()),
+                std::array::from_fn(|j| defaults[j] ^ (i == j))
+            );
+            settings.set_boolean(keys[i], defaults[i]).unwrap();
+            assert_eq!(rows[i].is_active(), defaults[i]);
+        }
         settings.revert();
     }
 }
