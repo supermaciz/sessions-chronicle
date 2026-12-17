@@ -13,7 +13,7 @@ const MAX_NORMALIZED_CHARS: usize = 256;
 const MAX_TOKENS: usize = 32;
 const MAX_RENDERED_NAME_CHARS: usize = 60;
 const MAX_RENDERED_PROJECT_CHARS: usize = 60;
-const MAX_RENDERED_SNIPPET_CHARS: usize = 100;
+const MAX_RENDERED_SNIPPET_CHARS: usize = 40;
 pub const RESULT_LIMIT: usize = 20;
 
 pub fn build_match_expression(terms: &[String]) -> Option<String> {
@@ -45,6 +45,25 @@ pub fn build_match_expression(terms: &[String]) -> Option<String> {
         .collect::<Vec<_>>();
     quoted.last_mut()?.push('*');
     Some(quoted.join(" AND "))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShellSearchFields {
+    pub project: bool,
+    pub assistant: bool,
+    pub date: bool,
+    pub excerpts: bool,
+}
+
+impl Default for ShellSearchFields {
+    fn default() -> Self {
+        Self {
+            project: true,
+            assistant: true,
+            date: true,
+            excerpts: false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,6 +104,63 @@ fn collapse_and_truncate(value: &str, limit: usize) -> String {
     collapsed
 }
 
+fn render_excerpt(raw: &str) -> String {
+    let mut chars = Vec::new();
+    let mut first_match = None;
+    let mut pending_space = false;
+    for ch in raw.chars() {
+        match ch {
+            '\u{2}' => {
+                if first_match.is_none() {
+                    first_match =
+                        Some(chars.len() + usize::from(pending_space && !chars.is_empty()));
+                }
+            }
+            '\u{3}' => {}
+            c if c.is_whitespace() => pending_space = true,
+            c => {
+                if pending_space && !chars.is_empty() {
+                    chars.push(' ');
+                }
+                pending_space = false;
+                chars.push(c);
+            }
+        }
+    }
+    let mut start = first_match.unwrap_or(0).saturating_sub(12).min(chars.len());
+    if start > 0
+        && chars[start - 1] != ' '
+        && let Some(offset) = chars[start..first_match.unwrap_or(0).min(chars.len())]
+            .iter()
+            .position(|c| *c == ' ')
+    {
+        start += offset + 1;
+    }
+    while start < chars.len() && chars[start] == ' ' {
+        start += 1;
+    }
+    let left_cut = start > 0;
+    let left_ellipsis = left_cut && chars.get(start) != Some(&'…');
+    let available = MAX_RENDERED_SNIPPET_CHARS - usize::from(left_ellipsis);
+    let mut end = (start + available).min(chars.len());
+    let right_cut = end < chars.len();
+    if right_cut && chars[end - 1] != '…' {
+        end -= 1;
+    }
+    while end > start && chars[end - 1] == ' ' {
+        end -= 1;
+    }
+    let mut result = String::new();
+    if left_ellipsis {
+        result.push('…');
+    }
+    result.extend(&chars[start..end]);
+    if right_cut && !result.ends_with('…') {
+        result.push('…');
+    }
+    result
+}
+
 fn relative_time(now: DateTime<Utc>, then: DateTime<Utc>) -> String {
     let duration = now
         .signed_duration_since(then)
@@ -104,7 +180,11 @@ fn relative_time(now: DateTime<Utc>, then: DateTime<Utc>) -> String {
 }
 
 impl ShellSearchMetadata {
-    pub fn render(&self, now: DateTime<Utc>, show_excerpts: bool) -> RenderedShellSearchMetadata {
+    pub fn render(
+        &self,
+        now: DateTime<Utc>,
+        fields: ShellSearchFields,
+    ) -> RenderedShellSearchMetadata {
         let prompt = self
             .first_prompt
             .as_deref()
@@ -112,29 +192,46 @@ impl ShellSearchMetadata {
             .filter(|value| !value.is_empty());
         let name = prompt
             .map(|value| collapse_and_truncate(value, MAX_RENDERED_NAME_CHARS))
-            .unwrap_or_else(|| format!("Untitled {} session", self.assistant.display_name()));
-        let project_name = self
-            .project_name
-            .as_deref()
-            .map(|value| collapse_and_truncate(value, MAX_RENDERED_PROJECT_CHARS))
-            .filter(|value| !value.is_empty())
-            .unwrap_or_else(|| "Unknown project".into());
-        let safe_description = format!(
-            "{} · {} · {}",
-            self.assistant.display_name(),
-            project_name,
-            relative_time(now, self.last_updated)
-        );
-        let description = if show_excerpts {
-            self.matched_snippet
-                .as_deref()
-                .map(|value| collapse_and_truncate(value, MAX_RENDERED_SNIPPET_CHARS))
-                .filter(|value| !value.is_empty())
-                .unwrap_or(safe_description)
-        } else {
-            safe_description
-        };
-        RenderedShellSearchMetadata { name, description }
+            .unwrap_or_else(|| {
+                if fields.assistant {
+                    format!("Untitled {} session", self.assistant.display_name())
+                } else {
+                    "Untitled session".into()
+                }
+            });
+        let excerpt = fields
+            .excerpts
+            .then(|| self.matched_snippet.as_deref().map(render_excerpt))
+            .flatten()
+            .filter(|value| !value.is_empty());
+        let mut parts = Vec::new();
+        if fields.project {
+            let limit = if excerpt.is_some() {
+                40
+            } else {
+                MAX_RENDERED_PROJECT_CHARS
+            };
+            parts.push(
+                self.project_name
+                    .as_deref()
+                    .map(|value| collapse_and_truncate(value, limit))
+                    .filter(|value| !value.is_empty())
+                    .unwrap_or_else(|| "Unknown project".into()),
+            );
+        }
+        if fields.assistant {
+            parts.push(self.assistant.display_name().to_owned());
+        }
+        if fields.date {
+            parts.push(relative_time(now, self.last_updated));
+        }
+        if let Some(excerpt) = excerpt {
+            parts.push(excerpt);
+        }
+        RenderedShellSearchMetadata {
+            name,
+            description: parts.join(" · "),
+        }
     }
 }
 
@@ -246,7 +343,7 @@ impl ShellSearchConnection {
                 metadata.matched_snippet = self
                     .connection
                     .query_row(
-                        "SELECT snippet(messages_fts, 0, '', '', '…', 32)
+                        "SELECT snippet(messages_fts, 0, char(2), char(3), '…', 32)
                          FROM messages_fts
                          JOIN messages m ON m.id = messages_fts.rowid
                          WHERE messages_fts MATCH ?1 AND m.session_id = ?2
@@ -354,57 +451,120 @@ mod tests {
         assert!(build_match_expression(&["x".repeat(256)]).is_some());
     }
 
-    #[test]
-    fn rendered_metadata_collapses_and_bounds_user_text() {
-        let metadata = ShellSearchMetadata {
+    fn render_fixture() -> ShellSearchMetadata {
+        ShellSearchMetadata {
             id: "session-1".into(),
             first_prompt: Some(format!("  {}\nnext  ", "é".repeat(70))),
             assistant: AiAssistant::ClaudeCode,
             project_name: Some("sessions-chronicle".into()),
             last_updated: Utc.timestamp_opt(1_700_000_000, 0).unwrap(),
-            matched_snippet: Some(format!("match\n{}", "中".repeat(120))),
-        };
+            matched_snippet: None,
+        }
+    }
+
+    #[test]
+    fn renders_every_field_selection() {
+        let base = [
+            "",
+            "sessions-chronicle",
+            "Claude Code",
+            "sessions-chronicle · Claude Code",
+            "3 days ago",
+            "sessions-chronicle · 3 days ago",
+            "Claude Code · 3 days ago",
+            "sessions-chronicle · Claude Code · 3 days ago",
+        ];
+        for snippet in [None, Some(" \n "), Some("\u{2}\u{3}"), Some("aki\nsecret")] {
+            let mut metadata = render_fixture();
+            metadata.matched_snippet = snippet.map(str::to_owned);
+            let now = metadata.last_updated + chrono::Duration::days(3);
+            assert_eq!(
+                metadata
+                    .render(now, ShellSearchFields::default())
+                    .description,
+                base[7]
+            );
+            for mask in 0u8..16 {
+                let fields = ShellSearchFields {
+                    project: mask & 1 != 0,
+                    assistant: mask & 2 != 0,
+                    date: mask & 4 != 0,
+                    excerpts: mask & 8 != 0,
+                };
+                let mut expected = base[usize::from(mask & 7)].to_owned();
+                if mask & 8 != 0 && metadata.matched_snippet.as_deref() == Some("aki\nsecret") {
+                    if !expected.is_empty() {
+                        expected.push_str(" · ");
+                    }
+                    expected.push_str("aki secret");
+                }
+                assert_eq!(metadata.render(now, fields).description, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn rendered_metadata_collapses_and_bounds_user_text() {
+        let mut metadata = render_fixture();
         let now = metadata.last_updated + chrono::Duration::days(3);
-
-        let hidden = metadata.render(now, false);
-        assert_eq!(hidden.name.chars().count(), 60);
-        assert_eq!(
-            hidden.description,
-            "Claude Code · sessions-chronicle · 3 days ago"
-        );
-        assert!(!hidden.description.contains("match"));
-
-        let multiline_project = ShellSearchMetadata {
-            project_name: Some("project\nwith\tmultiple lines".into()),
-            ..metadata.clone()
+        let defaults = ShellSearchFields::default();
+        let project_and_excerpt = ShellSearchFields {
+            project: true,
+            assistant: false,
+            date: false,
+            excerpts: true,
         };
+        assert_eq!(metadata.render(now, defaults).name, "é".repeat(60));
+        metadata.project_name = Some("project\nwith\tmultiple lines".into());
         assert_eq!(
-            multiline_project.render(now, false).description,
-            "Claude Code · project with multiple lines · 3 days ago"
+            metadata.render(now, defaults).description,
+            "project with multiple lines · Claude Code · 3 days ago"
         );
+        for length in [60, 61] {
+            metadata.project_name = Some("界".repeat(length));
+            for snippet in [None, Some(" \n "), Some("\u{2}\u{3}"), Some("aki\nsecret")] {
+                metadata.matched_snippet = snippet.map(str::to_owned);
+                let visible = snippet == Some("aki\nsecret");
+                assert_eq!(
+                    metadata.render(now, project_and_excerpt).description,
+                    if visible {
+                        format!("{} · aki secret", "界".repeat(40))
+                    } else {
+                        "界".repeat(60)
+                    }
+                );
+            }
+        }
+    }
 
-        let oversized_project = ShellSearchMetadata {
-            project_name: Some("p".repeat(61)),
-            ..metadata.clone()
-        };
+    #[test]
+    fn excerpt_handles_unicode_and_markers() {
+        assert_eq!(render_excerpt("plain\ntext"), "plain text");
+        assert_eq!(render_excerpt(" \u{2}\u{3} \n"), "");
         assert_eq!(
-            oversized_project
-                .render(now, false)
-                .description
-                .chars()
-                .count(),
-            "Claude Code · ".chars().count() + 60 + " · 3 days ago".chars().count()
+            render_excerpt("…before \u{2}hit\u{3} after…"),
+            "…before hit after…"
         );
-        assert!(
-            !oversized_project
-                .render(now, false)
-                .description
-                .contains('\n')
+        assert_eq!(
+            render_excerpt("…longlonglong before \u{2}hit\u{3}"),
+            "…before hit"
         );
-
-        let shown = metadata.render(now, true);
-        assert_eq!(shown.description.chars().count(), 100);
-        assert!(shown.description.starts_with("match "));
+        assert_eq!(
+            render_excerpt("longlonglong before \u{2}hit\u{3}"),
+            "…before hit"
+        );
+        assert_eq!(
+            render_excerpt("a\u{3} \u{2}hit\u{3} \u{2}two\u{3}"),
+            "a hit two"
+        );
+        assert_eq!(
+            render_excerpt(&format!(
+                "{}\u{2}hit\u{3}{}",
+                "界".repeat(20),
+                "é".repeat(50)
+            )),
+            format!("…{}hit{}…", "界".repeat(12), "é".repeat(23))
+        );
     }
 
     #[test]
@@ -436,18 +596,42 @@ mod tests {
 
     #[test]
     fn missing_prompt_has_human_readable_assistant_fallback() {
-        let metadata = ShellSearchMetadata {
-            id: "opaque-id".into(),
-            first_prompt: None,
-            assistant: AiAssistant::OpenCode,
-            project_name: None,
-            last_updated: Utc::now(),
-            matched_snippet: None,
-        };
-        assert_eq!(
-            metadata.render(metadata.last_updated, false).name,
-            "Untitled OpenCode session"
-        );
+        for prompt in [None, Some("  \n ")] {
+            for project in [None, Some("  \n ")] {
+                let metadata = ShellSearchMetadata {
+                    id: "opaque-id".into(),
+                    first_prompt: prompt.map(str::to_owned),
+                    assistant: AiAssistant::OpenCode,
+                    project_name: project.map(str::to_owned),
+                    last_updated: Utc::now(),
+                    matched_snippet: None,
+                };
+                let now = metadata.last_updated;
+                let defaults = ShellSearchFields::default();
+                let without_assistant = ShellSearchFields {
+                    assistant: false,
+                    ..defaults
+                };
+                let project_only = ShellSearchFields {
+                    project: true,
+                    assistant: false,
+                    date: false,
+                    excerpts: false,
+                };
+                assert_eq!(
+                    metadata.render(now, defaults).name,
+                    "Untitled OpenCode session"
+                );
+                assert_eq!(
+                    metadata.render(now, without_assistant).name,
+                    "Untitled session"
+                );
+                assert_eq!(
+                    metadata.render(now, project_only).description,
+                    "Unknown project"
+                );
+            }
+        }
     }
 
     #[test]
@@ -535,6 +719,58 @@ mod tests {
             genuine_meta[0].as_ref().unwrap().matched_snippet.is_some(),
             "genuine term must produce a GNOME snippet"
         );
+    }
+
+    #[test]
+    fn late_match_survives_fts_rendering() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let database_path = temp_dir.path().join("sessions.db");
+        {
+            let connection = Connection::open(&database_path).unwrap();
+            crate::database::schema::initialize_database(&connection).unwrap();
+            connection.execute("INSERT INTO sessions (id, tool, project_path, start_time, message_count, file_path, last_updated, first_prompt) VALUES ('ses_v2', 'opencode', NULL, 1, 1, '/tmp/ses_v2.db', 2, 'real prompt')", []).unwrap();
+            let content = format!("{}pagination {}", "word ".repeat(29), "tail ".repeat(30));
+            connection.execute("INSERT INTO messages (session_id, message_index, role, content, timestamp, model) VALUES ('ses_v2', 0, 'user', ?1, 1, NULL)", [&content]).unwrap();
+        }
+        let (db, _) = ShellSearchConnection::open_read_only(&database_path)
+            .unwrap()
+            .unwrap();
+        let ids = ["ses_v2".to_string()];
+        let metadata = db
+            .load_metadata(&ids, true, Some("pagination"))
+            .unwrap()
+            .remove(0)
+            .unwrap();
+        let raw = metadata.matched_snippet.as_ref().unwrap();
+        assert!(raw.contains("\u{2}pagination\u{3}"));
+        assert!(
+            db.load_metadata(&ids, false, Some("pagination")).unwrap()[0]
+                .as_ref()
+                .unwrap()
+                .matched_snippet
+                .is_none()
+        );
+        assert!(
+            db.load_metadata(&ids, true, None).unwrap()[0]
+                .as_ref()
+                .unwrap()
+                .matched_snippet
+                .is_none()
+        );
+        let rendered = metadata.render(
+            Utc::now(),
+            ShellSearchFields {
+                project: false,
+                assistant: false,
+                date: false,
+                excerpts: true,
+            },
+        );
+        let text = rendered.description.as_str();
+        assert!(text.split_once("pagination").unwrap().0.chars().count() < 15);
+        assert!(text.starts_with('…') && text.ends_with('…'));
+        assert!(!text.is_empty() && text.chars().count() <= 40);
+        assert!(!text.contains(['\u{2}', '\u{3}']));
     }
 
     #[test]
