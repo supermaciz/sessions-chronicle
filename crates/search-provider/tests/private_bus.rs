@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
 use rusqlite::Connection;
@@ -49,7 +49,7 @@ fn seed_database(path: &Path) {
                  id, first_prompt, tool, start_time, message_count, file_path,
                  last_updated, is_subagent
              ) VALUES ('known', 'Private bus prompt', 'claude_code', 1700000000,
-                       1, '/known.jsonl', 1700000000, 0)",
+                       1, '/known.jsonl', 4102444800, 0)",
             [],
         )
         .unwrap();
@@ -63,18 +63,23 @@ fn seed_database(path: &Path) {
         .unwrap();
 }
 
-fn install_settings(temp: &TempDir, show_excerpts: bool) {
+fn install_settings(temp: &TempDir, keys: &[(&str, bool)]) {
     let schema_dir = temp.path().join("schemas");
     fs::create_dir_all(&schema_dir).unwrap();
+    let keys: String = keys
+        .iter()
+        .map(|(suffix, default)| {
+            format!(
+                "    <key name=\"search-provider-show-{suffix}\" type=\"b\"><default>{default}</default></key>\n"
+            )
+        })
+        .collect();
     fs::write(
         schema_dir.join("org.gnome.SessionsChronicle.gschema.xml"),
         format!(
             r#"<schemalist>
   <schema id="dev.maciz.sessionschronicle.Devel" path="/dev/maciz/sessionschronicle/Devel/">
-    <key name="search-provider-show-excerpts" type="b">
-      <default>{show_excerpts}</default>
-    </key>
-  </schema>
+{keys}  </schema>
 </schemalist>
 "#
         ),
@@ -87,17 +92,50 @@ fn install_settings(temp: &TempDir, show_excerpts: bool) {
         .success()
         .then_some(())
         .expect("glib-compile-schemas");
+}
 
+fn write_settings(temp: &TempDir, values: &[(&str, bool)]) {
     let config_dir = temp.path().join("config").join("glib-2.0").join("settings");
     fs::create_dir_all(&config_dir).unwrap();
-    fs::write(
-        config_dir.join("keyfile"),
-        format!(
-            "[{}]\nsearch-provider-show-excerpts={}\n",
-            APP_ID, show_excerpts
-        ),
+    let mut contents = String::from("[dev/maciz/sessionschronicle/Devel]\n");
+    for (suffix, value) in values {
+        contents.push_str(&format!("search-provider-show-{suffix}={value}\n"));
+    }
+    let staged = config_dir.join("keyfile.tmp");
+    fs::write(&staged, contents).unwrap();
+    fs::rename(&staged, config_dir.join("keyfile")).unwrap();
+}
+
+/// Compiles a schema whose keys default to `values` and writes the same values as keyfile
+/// overrides.
+///
+/// Use this only when schema defaults and keyfile overrides are the same. When a test needs
+/// different schema defaults and keyfile overrides, call `install_settings` and `write_settings`
+/// separately.
+fn configure_settings(temp: &TempDir, values: &[(&str, bool)]) {
+    install_settings(temp, values);
+    write_settings(temp, values);
+}
+
+/// Creates a temporary directory holding a seeded `sessions.db`.
+fn seeded_fixture() -> (TempDir, PathBuf) {
+    let temp = tempfile::tempdir().unwrap();
+    let database = temp.path().join("sessions.db");
+    seed_database(&database);
+    (temp, database)
+}
+
+/// Serializes tests that claim the provider's bus name; `None` means no session bus.
+fn private_bus_lock() -> Option<MutexGuard<'static, ()>> {
+    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
+        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+        return None;
+    }
+    Some(
+        BUS_NAME_LOCK
+            .lock()
+            .unwrap_or_else(|error| error.into_inner()),
     )
-    .unwrap();
 }
 
 fn provider(database: &Path, settings: &TempDir) -> Child {
@@ -179,6 +217,49 @@ fn value(meta: &HashMap<String, OwnedValue>, key: &str) -> String {
         .to_string()
 }
 
+/// Searches for the seeded `aki` term and asserts it finds only the `known` session.
+async fn search_known(proxy: &SearchProviderProxy<'_>) -> Vec<String> {
+    let ids = proxy
+        .get_initial_result_set(vec!["aki".into()])
+        .await
+        .unwrap();
+    assert_eq!(ids, ["known"]);
+    ids
+}
+
+async fn wait_for_description(
+    proxy: &SearchProviderProxy<'_>,
+    ids: &[String],
+    expected: &str,
+) -> String {
+    let mut last_description = None;
+    futures_lite::future::or(
+        async {
+            loop {
+                let metas = proxy.get_result_metas(ids.to_vec()).await.unwrap();
+                assert_eq!(metas.len(), 1);
+                assert_eq!(value(&metas[0], "id"), "known");
+                let description = value(&metas[0], "description");
+                if description == expected {
+                    return Some(description);
+                }
+                last_description = Some(description);
+                async_io::Timer::after(Duration::from_millis(25)).await;
+            }
+        },
+        async {
+            async_io::Timer::after(Duration::from_secs(5)).await;
+            None
+        },
+    )
+    .await
+    .unwrap_or_else(|| {
+        panic!(
+            "timed out waiting for {expected:?}; last observed description: {last_description:?}"
+        )
+    })
+}
+
 #[derive(Debug)]
 struct ActivationCall {
     action: String,
@@ -248,19 +329,13 @@ async fn mock_application() -> (zbus::Connection, async_channel::Receiver<Activa
 
 #[test]
 fn private_bus_provider_contract_and_fresh_process_metadata() {
-    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
-        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+    let Some(_lock) = private_bus_lock() else {
         return;
-    }
-    let _lock = BUS_NAME_LOCK
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    };
 
     async_io::block_on(async {
-        let temp = tempfile::tempdir().unwrap();
-        let database = temp.path().join("sessions.db");
-        seed_database(&database);
-        install_settings(&temp, false);
+        let (temp, database) = seeded_fixture();
+        configure_settings(&temp, &[("excerpts", false)]);
 
         let child = ChildGuard::new(provider(&database, &temp));
         let provider_proxy = proxy_owned_by(child.pid()).await;
@@ -318,11 +393,7 @@ fn private_bus_provider_contract_and_fresh_process_metadata() {
                 .unwrap()
                 .is_empty()
         );
-        let ids = provider_proxy
-            .get_initial_result_set(vec!["aki".into()])
-            .await
-            .unwrap();
-        assert_eq!(ids, ["known"]);
+        search_known(&provider_proxy).await;
 
         // Narrowing must never subtract from what the same terms return on their own:
         // Shell's previous set is capped, so intersecting with it would permanently drop
@@ -356,56 +427,162 @@ fn private_bus_provider_contract_and_fresh_process_metadata() {
         assert_eq!(value(&hidden[1], "gicon"), APP_ID);
         assert_eq!(value(&hidden[2], "id"), "known");
         assert_eq!(value(&hidden[2], "gicon"), APP_ID);
-        let hidden_description = value(&hidden[0], "description");
+        assert_eq!(value(&hidden[0], "name"), "Private bus prompt");
+        assert_eq!(
+            value(&hidden[0], "description"),
+            "Unknown project · Claude Code · Just now"
+        );
         assert_eq!(value(&hidden[0], "gicon"), APP_ID);
 
         drop(child);
 
-        install_settings(&temp, true);
+        write_settings(&temp, &[("excerpts", true)]);
         let excerpt_child = ChildGuard::new(provider(&database, &temp));
         let excerpt_proxy = proxy_owned_by(excerpt_child.pid()).await;
-        assert_eq!(
-            excerpt_proxy
-                .get_initial_result_set(vec!["aki".into()])
-                .await
-                .unwrap(),
-            ["known"]
-        );
+        search_known(&excerpt_proxy).await;
         let shown = excerpt_proxy
             .get_result_metas(vec!["known".into()])
             .await
             .unwrap();
-        assert_ne!(value(&shown[0], "description"), hidden_description);
+        assert_eq!(
+            value(&shown[0], "description"),
+            "Unknown project · Claude Code · Just now · aki transcript secret"
+        );
 
         drop(excerpt_child);
 
-        install_settings(&temp, true);
         let fresh_child = ChildGuard::new(provider(&database, &temp));
         let fresh_proxy = proxy_owned_by(fresh_child.pid()).await;
         let fresh = fresh_proxy
             .get_result_metas(vec!["known".into()])
             .await
             .unwrap();
-        assert_eq!(value(&fresh[0], "description"), hidden_description);
+        assert_eq!(
+            value(&fresh[0], "description"),
+            "Unknown project · Claude Code · Just now"
+        );
         drop(fresh_child);
     });
 }
 
 #[test]
-fn activation_calls_application_action_with_expected_payloads() {
-    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
-        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+fn keyfile_changes_refresh_metadata_in_place() {
+    let Some(_lock) = private_bus_lock() else {
         return;
-    }
-    let _lock = BUS_NAME_LOCK
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    };
 
     async_io::block_on(async {
-        let temp = tempfile::tempdir().unwrap();
-        let database = temp.path().join("sessions.db");
-        seed_database(&database);
-        install_settings(&temp, false);
+        let (temp, database) = seeded_fixture();
+        let defaults = [
+            ("project", true),
+            ("assistant", true),
+            ("date", true),
+            ("excerpts", false),
+        ];
+        configure_settings(&temp, &defaults);
+
+        let child = ChildGuard::new(provider(&database, &temp));
+        let proxy = proxy_owned_by(child.pid()).await;
+        let ids = search_known(&proxy).await;
+
+        // (project, assistant, date, excerpts, expected)
+        let states = [
+            (
+                true,
+                true,
+                true,
+                false,
+                "Unknown project · Claude Code · Just now",
+            ),
+            (
+                true,
+                true,
+                true,
+                true,
+                "Unknown project · Claude Code · Just now · aki transcript secret",
+            ),
+            (
+                false,
+                true,
+                true,
+                true,
+                "Claude Code · Just now · aki transcript secret",
+            ),
+            (false, false, true, true, "Just now · aki transcript secret"),
+            (false, false, false, true, "aki transcript secret"),
+            (false, false, false, false, ""),
+        ];
+        for (project, assistant, date, excerpts, expected) in states {
+            write_settings(
+                &temp,
+                &[
+                    ("project", project),
+                    ("assistant", assistant),
+                    ("date", date),
+                    ("excerpts", excerpts),
+                ],
+            );
+            assert_eq!(wait_for_description(&proxy, &ids, expected).await, expected);
+        }
+        search_known(&proxy).await;
+        drop(child);
+
+        let excerpts_only = tempfile::tempdir().unwrap();
+        configure_settings(&excerpts_only, &[("excerpts", false)]);
+        let child = ChildGuard::new(provider(&database, &excerpts_only));
+        let proxy = proxy_owned_by(child.pid()).await;
+        let ids = search_known(&proxy).await;
+
+        for (excerpts, expected) in [
+            (false, "Unknown project · Claude Code · Just now"),
+            (
+                true,
+                "Unknown project · Claude Code · Just now · aki transcript secret",
+            ),
+            (false, "Unknown project · Claude Code · Just now"),
+        ] {
+            write_settings(&excerpts_only, &[("excerpts", excerpts)]);
+            assert_eq!(wait_for_description(&proxy, &ids, expected).await, expected);
+        }
+        search_known(&proxy).await;
+        drop(child);
+
+        let project_and_date = tempfile::tempdir().unwrap();
+        configure_settings(&project_and_date, &[("project", true), ("date", true)]);
+        let child = ChildGuard::new(provider(&database, &project_and_date));
+        let proxy = proxy_owned_by(child.pid()).await;
+        let ids = search_known(&proxy).await;
+
+        let mut partial_descriptions = Vec::new();
+        for (project, date, expected) in [
+            (true, true, "Unknown project · Claude Code · Just now"),
+            (false, true, "Claude Code · Just now"),
+            (false, false, "Claude Code"),
+        ] {
+            write_settings(&project_and_date, &[("project", project), ("date", date)]);
+            partial_descriptions.push(wait_for_description(&proxy, &ids, expected).await);
+        }
+        assert_eq!(
+            partial_descriptions,
+            [
+                "Unknown project · Claude Code · Just now",
+                "Claude Code · Just now",
+                "Claude Code"
+            ]
+        );
+        search_known(&proxy).await;
+    });
+}
+
+#[test]
+fn activation_calls_application_action_with_expected_payloads() {
+    let Some(_lock) = private_bus_lock() else {
+        return;
+    };
+
+    async_io::block_on(async {
+        let (temp, database) = seeded_fixture();
+        configure_settings(&temp, &[("excerpts", false)]);
 
         let (_app_connection, receiver) = mock_application().await;
 

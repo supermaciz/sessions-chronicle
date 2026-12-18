@@ -3,12 +3,11 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
+use gio::prelude::SettingsExt;
 use sessions_chronicle_core::database::shell_search::{
-    ShellSearchConnection, ShellSearchInterrupt, ShellSearchMetadata, build_match_expression,
-    search_session_ids,
+    ShellSearchConnection, ShellSearchFields, ShellSearchInterrupt, ShellSearchMetadata,
+    build_match_expression, search_session_ids,
 };
-
-const SHOW_EXCERPTS_KEY: &str = "search-provider-show-excerpts";
 
 #[derive(Debug, Default)]
 pub struct SearchResponse {
@@ -18,8 +17,17 @@ pub struct SearchResponse {
 
 #[derive(Debug, Default)]
 pub struct MetadataResponse {
-    pub show_excerpts: bool,
+    pub fields: ShellSearchFields,
     pub rows: Vec<Option<ShellSearchMetadata>>,
+}
+
+impl MetadataResponse {
+    fn unavailable(identifier_count: usize) -> Self {
+        Self {
+            fields: ShellSearchFields::default(),
+            rows: vec![None; identifier_count],
+        }
+    }
 }
 
 enum DbRequest {
@@ -160,15 +168,11 @@ impl DbWorker {
                 Ordering::AcqRel,
                 Ordering::Acquire,
             );
-            return MetadataResponse {
-                show_excerpts: false,
-                rows: vec![None; identifier_count],
-            };
+            return MetadataResponse::unavailable(identifier_count);
         }
-        let mut response = self.wait_for_reply(operation, receiver).await;
+        let response = self.wait_for_reply(operation, receiver).await;
         if response.rows.len() != identifier_count {
-            response.show_excerpts = false;
-            response.rows = vec![None; identifier_count];
+            return MetadataResponse::unavailable(identifier_count);
         }
         response
     }
@@ -219,9 +223,7 @@ fn run_worker(
     interrupt: Arc<Mutex<Option<ShellSearchInterrupt>>>,
     connection_open_count: Arc<AtomicUsize>,
 ) {
-    use gio::prelude::SettingsExt;
-
-    let settings = excerpt_settings(&app_id);
+    let settings = result_settings(&app_id);
     let mut connection: Option<ShellSearchConnection> = None;
     while let Ok(request) = receiver.recv() {
         match request {
@@ -270,16 +272,10 @@ fn run_worker(
                 reply,
             } => {
                 if active_operation.load(Ordering::Acquire) != operation {
-                    let _ = reply.try_send(MetadataResponse {
-                        show_excerpts: false,
-                        rows: vec![None; identifiers.len()],
-                    });
+                    let _ = reply.try_send(MetadataResponse::unavailable(identifiers.len()));
                     continue;
                 }
-                let show_excerpts = expression.is_some()
-                    && settings
-                        .as_ref()
-                        .is_some_and(|settings| settings.boolean(SHOW_EXCERPTS_KEY));
+                let fields = read_fields(settings.as_ref());
 
                 if connection.is_none() {
                     connection_open_count.fetch_add(1, Ordering::AcqRel);
@@ -290,26 +286,24 @@ fn run_worker(
                             connection = Some(opened);
                         }
                         Ok(None) | Err(_) => {
-                            let _ = reply.try_send(MetadataResponse {
-                                show_excerpts: false,
-                                rows: vec![None; identifiers.len()],
-                            });
+                            let _ =
+                                reply.try_send(MetadataResponse::unavailable(identifiers.len()));
                             continue;
                         }
                     }
                 }
-                let rows = connection
+                let response = match connection
                     .as_ref()
                     .expect("connection opened above")
-                    .load_metadata(&identifiers, show_excerpts, expression.as_deref())
-                    .unwrap_or_else(|error| {
+                    .load_metadata(&identifiers, fields.excerpts, expression.as_deref())
+                {
+                    Ok(rows) => MetadataResponse { fields, rows },
+                    Err(error) => {
                         tracing::debug!(%error, "Shell metadata query failed quietly");
-                        vec![None; identifiers.len()]
-                    });
-                let _ = reply.try_send(MetadataResponse {
-                    show_excerpts,
-                    rows,
-                });
+                        MetadataResponse::unavailable(identifiers.len())
+                    }
+                };
+                let _ = reply.try_send(response);
             }
             #[cfg(test)]
             DbRequest::Block { started, release } => {
@@ -320,33 +314,47 @@ fn run_worker(
     }
 }
 
-/// Resolves the excerpt setting once for the worker thread.
+/// Resolves the result settings schema once for the worker thread.
 ///
 /// `gio::Settings::new` raises a fatal `GLib-GIO-ERROR` when the schema is not installed,
-/// which aborts the whole process rather than the calling thread. The provider is
-/// D-Bus-activated and can therefore start against a broken or partial installation, so the
-/// schema and its key are looked up first and a miss degrades to excerpt-free metadata.
-fn excerpt_settings(app_id: &str) -> Option<gio::Settings> {
+/// so resolve the schema before constructing `Settings`. A missing schema uses the defaults.
+fn result_settings(app_id: &str) -> Option<(gio::SettingsSchema, gio::Settings)> {
     let Some(source) = gio::SettingsSchemaSource::default() else {
-        tracing::warn!("no GSettings schema source; Shell results will omit excerpts");
+        tracing::warn!("no GSettings schema source; using default Shell result fields");
         return None;
     };
     let Some(schema) = source.lookup(app_id, true) else {
         tracing::warn!(
             schema = app_id,
-            "GSettings schema missing; omitting excerpts"
+            "GSettings schema missing; using default Shell result fields"
         );
         return None;
     };
-    if !schema.has_key(SHOW_EXCERPTS_KEY) {
-        tracing::warn!(
-            schema = app_id,
-            key = SHOW_EXCERPTS_KEY,
-            "GSettings key missing; omitting excerpts"
-        );
-        return None;
+    let settings = gio::Settings::new_full(&schema, gio::SettingsBackend::NONE, None);
+    Some((schema, settings))
+}
+
+fn read_fields(settings: Option<&(gio::SettingsSchema, gio::Settings)>) -> ShellSearchFields {
+    let mut fields = ShellSearchFields::default();
+    let Some((schema, settings)) = settings else {
+        return fields;
+    };
+
+    // The keyfile backend (used in Flatpak) reloads via GLib file monitor events.
+    let context = gio::glib::MainContext::default();
+    while context.iteration(false) {}
+
+    for (key, field) in [
+        ("search-provider-show-project", &mut fields.project),
+        ("search-provider-show-assistant", &mut fields.assistant),
+        ("search-provider-show-date", &mut fields.date),
+        ("search-provider-show-excerpts", &mut fields.excerpts),
+    ] {
+        if schema.has_key(key) {
+            *field = settings.boolean(key);
+        }
     }
-    Some(gio::Settings::new(app_id))
+    fields
 }
 
 #[cfg(test)]
@@ -437,8 +445,8 @@ mod tests {
             let response = worker
                 .metadata(vec!["first-session".into()], Some("needle".into()))
                 .await;
-            assert!(!response.show_excerpts);
-            assert!(response.rows[0].is_some());
+            assert_eq!(response.fields, ShellSearchFields::default());
+            assert!(response.rows[0].as_ref().unwrap().matched_snippet.is_none());
         });
     }
 

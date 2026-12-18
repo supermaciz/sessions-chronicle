@@ -1,6 +1,8 @@
 mod support;
 
-use sessions_chronicle_core::database::shell_search::{RESULT_LIMIT, search_session_ids};
+use sessions_chronicle_core::database::shell_search::{
+    RESULT_LIMIT, ShellSearchFields, search_session_ids,
+};
 use support::TempDatabase;
 
 #[test]
@@ -145,6 +147,41 @@ fn metadata_excerpt_on_selects_the_best_matching_message_snippet() {
         snippet.contains("strongest match"),
         "snippet was {snippet:?}"
     );
+}
+
+#[test]
+fn metadata_excerpt_finds_a_late_match_after_literal_markers() {
+    let database = TempDatabase::new();
+    let content = format!("\u{2}{}pagination \u{3}ma\u{2}tch", "ébc ".repeat(25));
+    database.seed_session("session", 100, false, &[&content]);
+
+    let (connection, _interrupt) = database.search_connection();
+    let metadata = connection
+        .load_metadata(&["session".into()], true, Some("pagination"))
+        .unwrap()
+        .remove(0)
+        .unwrap();
+    let excerpt = metadata
+        .render(
+            metadata.last_updated,
+            ShellSearchFields {
+                project: false,
+                assistant: false,
+                date: false,
+                excerpts: true,
+            },
+        )
+        .description;
+
+    let (before_match, _) = excerpt
+        .split_once("pagination")
+        .unwrap_or_else(|| panic!("matching term missing from {excerpt:?}"));
+    assert!(before_match.chars().count() < 15, "excerpt was {excerpt:?}");
+    assert!(
+        excerpt.ends_with("pagination match"),
+        "excerpt was {excerpt:?}"
+    );
+    assert!(!excerpt.contains(['\u{2}', '\u{3}']));
 }
 
 #[test]

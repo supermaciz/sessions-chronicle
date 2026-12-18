@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use sessions_chronicle_core::database::shell_search::ShellSearchMetadata;
+use sessions_chronicle_core::database::shell_search::{ShellSearchFields, ShellSearchMetadata};
 use zbus::zvariant::{OwnedValue, Str};
 
 use crate::activation::activate_application_action;
@@ -59,9 +59,9 @@ impl SearchProvider {
     fn render(
         &self,
         metadata: &ShellSearchMetadata,
-        show_excerpts: bool,
+        fields: ShellSearchFields,
     ) -> HashMap<String, OwnedValue> {
-        let rendered = metadata.render(chrono::Utc::now(), show_excerpts);
+        let rendered = metadata.render(chrono::Utc::now(), fields);
         let mut result = HashMap::new();
         result.insert(
             "id".into(),
@@ -119,7 +119,7 @@ impl SearchProvider {
             .into_iter()
             .zip(identifiers)
             .map(|(row, id)| match row {
-                Some(metadata) => self.render(&metadata, response.show_excerpts),
+                Some(metadata) => self.render(&metadata, response.fields),
                 None => self.unavailable(&id),
             })
             .collect()

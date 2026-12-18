@@ -31,8 +31,11 @@ and pick up where you left off.
 
 The GNOME search provider is off by default: enable Sessions Chronicle in
 **Settings ▸ Search**, then type at least three characters in the Activities
-overview. Results show the session's first prompt; matching transcript excerpts
-stay hidden unless you turn them on in **Preferences ▸ System Search**. See the
+overview. Results show the session's first prompt, project, assistant name, and
+last activity by default. In **Preferences ▸ System Search**, independently choose
+whether to show Project, Assistant name, Last activity, and Matching text.
+Matching text is off by default; enabling it may reveal private session content.
+See the
 [User Guide](https://sessions-chronicle.maciz.dev/guide#gnome-search) for details.
 
 Kimi Code support covers current sessions under `$KIMI_CODE_HOME` (default
