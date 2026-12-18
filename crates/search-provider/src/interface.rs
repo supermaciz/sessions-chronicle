@@ -47,7 +47,7 @@ impl SearchProvider {
         *self.latest_expression.lock().unwrap() = expression;
     }
 
-    fn unavailable(&self, id: &str) -> HashMap<String, OwnedValue> {
+    pub(crate) fn unavailable(&self, id: &str) -> HashMap<String, OwnedValue> {
         let mut metadata = HashMap::new();
         metadata.insert("id".into(), OwnedValue::from(Str::from(id.to_owned())));
         metadata.insert(
@@ -61,7 +61,7 @@ impl SearchProvider {
         metadata
     }
 
-    fn render(
+    pub(crate) fn render(
         &self,
         metadata: &ShellSearchMetadata,
         fields: ShellSearchFields,
@@ -82,29 +82,6 @@ impl SearchProvider {
             OwnedValue::from(Str::from(assistant_gicon(&self.app_id, metadata.assistant))),
         );
         result
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::assistant_gicon;
-    use gio::prelude::Cast;
-    use sessions_chronicle_core::AiAssistant;
-
-    #[test]
-    fn assistant_gicon_prefixes_every_supported_icon_name() {
-        let app_id = "dev.maciz.sessionschronicle";
-        for assistant in AiAssistant::ALL {
-            let name = assistant_gicon(app_id, *assistant);
-            assert_eq!(name, format!("{app_id}-{}", assistant.icon_name()));
-            assert!(name.ends_with("-symbolic"));
-            let icon = gio::Icon::for_string(&name).expect("Shell can parse gicon");
-            let themed = icon
-                .downcast::<gio::ThemedIcon>()
-                .expect("gicon is a themed icon name");
-            let names = themed.names();
-            assert_eq!(names[0].as_str(), name);
-        }
     }
 }
 

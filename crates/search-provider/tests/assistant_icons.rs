@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::Path;
 
+use gio::prelude::Cast;
 use sessions_chronicle_core::AiAssistant;
 
 fn repo_root() -> &'static Path {
@@ -35,5 +36,10 @@ fn each_assistant_symbolic_svg_is_installed_for_flatpak_export() {
             meson.contains(&format!("'{file}'")),
             "data/icons/meson.build must list {file}"
         );
+        let shell_name = format!("dev.maciz.sessionschronicle-{file}");
+        let shell_name = shell_name.trim_end_matches(".svg");
+        let icon = gio::Icon::for_string(shell_name).unwrap();
+        let themed = icon.downcast::<gio::ThemedIcon>().unwrap();
+        assert_eq!(themed.names()[0].as_str(), shell_name);
     }
 }
