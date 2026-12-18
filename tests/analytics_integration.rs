@@ -1,6 +1,5 @@
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use sessions_chronicle::database::SessionIndexer;
 use sessions_chronicle::database::analytics::load_analytics;
@@ -9,32 +8,19 @@ use sessions_chronicle::session_sources::SessionSources;
 
 struct TempDatabase {
     path: PathBuf,
+    _dir: tempfile::TempDir,
 }
 
 impl TempDatabase {
     fn new() -> Self {
-        let mut path = std::env::temp_dir();
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        path.push(format!(
-            "sessions-chronicle-analytics-integration-{}-{}.db",
-            std::process::id(),
-            nanos
-        ));
+        let dir = tempfile::tempdir().expect("Failed to create temp directory");
+        let path = dir.path().join("sessions-chronicle-test.db");
 
         let connection = Connection::open(&path).expect("Failed to open temp database");
         initialize_database(&connection).expect("Failed to initialize database");
         drop(connection);
 
-        Self { path }
-    }
-}
-
-impl Drop for TempDatabase {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
+        Self { path, _dir: dir }
     }
 }
 

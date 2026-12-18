@@ -1296,35 +1296,27 @@ mod tests {
     use relm4::Component;
     use relm4::ComponentController;
     use rusqlite::Connection;
-    use std::{
-        cell::RefCell,
-        path::PathBuf,
-        rc::Rc,
-        time::{Duration, SystemTime, UNIX_EPOCH},
-    };
+    use std::{cell::RefCell, path::PathBuf, rc::Rc, time::Duration};
 
     struct TempDatabase {
         path: PathBuf,
         connection: Connection,
+        _dir: tempfile::TempDir,
     }
 
     impl TempDatabase {
         fn new() -> Self {
-            let mut path = std::env::temp_dir();
-            let nanos = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_nanos();
-            path.push(format!(
-                "sessions-chronicle-session-list-test-{}-{}.db",
-                std::process::id(),
-                nanos
-            ));
+            let dir = tempfile::tempdir().expect("Failed to create temp directory");
+            let path = dir.path().join("sessions-chronicle-test.db");
 
             let connection = Connection::open(&path).expect("Failed to open temp database");
             initialize_database(&connection).expect("Failed to initialize database");
 
-            Self { path, connection }
+            Self {
+                path,
+                connection,
+                _dir: dir,
+            }
         }
 
         fn seed_project_sidebar_fixture(&self) {
@@ -1449,12 +1441,6 @@ mod tests {
                     )
                     .expect("Failed to insert bulk claude session");
             }
-        }
-    }
-
-    impl Drop for TempDatabase {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_file(&self.path);
         }
     }
 
