@@ -2,9 +2,9 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
 use rusqlite::Connection;
@@ -106,6 +106,38 @@ fn write_settings(temp: &TempDir, values: &[(&str, bool)]) {
     fs::rename(&staged, config_dir.join("keyfile")).unwrap();
 }
 
+/// Compiles a schema whose keys default to `values` and writes the same values as keyfile
+/// overrides.
+///
+/// Use this only when schema defaults and keyfile overrides are the same. When a test needs
+/// different schema defaults and keyfile overrides, call `install_settings` and `write_settings`
+/// separately.
+fn configure_settings(temp: &TempDir, values: &[(&str, bool)]) {
+    install_settings(temp, values);
+    write_settings(temp, values);
+}
+
+/// Creates a temporary directory holding a seeded `sessions.db`.
+fn seeded_fixture() -> (TempDir, PathBuf) {
+    let temp = tempfile::tempdir().unwrap();
+    let database = temp.path().join("sessions.db");
+    seed_database(&database);
+    (temp, database)
+}
+
+/// Serializes tests that claim the provider's bus name; `None` means no session bus.
+fn private_bus_lock() -> Option<MutexGuard<'static, ()>> {
+    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
+        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+        return None;
+    }
+    Some(
+        BUS_NAME_LOCK
+            .lock()
+            .unwrap_or_else(|error| error.into_inner()),
+    )
+}
+
 fn provider(database: &Path, settings: &TempDir) -> Child {
     Command::new(env!("CARGO_BIN_EXE_sessions-chronicle-search-provider"))
         .arg("--database")
@@ -183,6 +215,16 @@ fn value(meta: &HashMap<String, OwnedValue>, key: &str) -> String {
         .downcast_ref::<Str>()
         .unwrap()
         .to_string()
+}
+
+/// Searches for the seeded `aki` term and asserts it finds only the `known` session.
+async fn search_known(proxy: &SearchProviderProxy<'_>) -> Vec<String> {
+    let ids = proxy
+        .get_initial_result_set(vec!["aki".into()])
+        .await
+        .unwrap();
+    assert_eq!(ids, ["known"]);
+    ids
 }
 
 async fn wait_for_description(
@@ -287,20 +329,13 @@ async fn mock_application() -> (zbus::Connection, async_channel::Receiver<Activa
 
 #[test]
 fn private_bus_provider_contract_and_fresh_process_metadata() {
-    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
-        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+    let Some(_lock) = private_bus_lock() else {
         return;
-    }
-    let _lock = BUS_NAME_LOCK
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    };
 
     async_io::block_on(async {
-        let temp = tempfile::tempdir().unwrap();
-        let database = temp.path().join("sessions.db");
-        seed_database(&database);
-        install_settings(&temp, &[("excerpts", false)]);
-        write_settings(&temp, &[("excerpts", false)]);
+        let (temp, database) = seeded_fixture();
+        configure_settings(&temp, &[("excerpts", false)]);
 
         let child = ChildGuard::new(provider(&database, &temp));
         let provider_proxy = proxy_owned_by(child.pid()).await;
@@ -358,11 +393,7 @@ fn private_bus_provider_contract_and_fresh_process_metadata() {
                 .unwrap()
                 .is_empty()
         );
-        let ids = provider_proxy
-            .get_initial_result_set(vec!["aki".into()])
-            .await
-            .unwrap();
-        assert_eq!(ids, ["known"]);
+        search_known(&provider_proxy).await;
 
         // Narrowing must never subtract from what the same terms return on their own:
         // Shell's previous set is capped, so intersecting with it would permanently drop
@@ -408,13 +439,7 @@ fn private_bus_provider_contract_and_fresh_process_metadata() {
         write_settings(&temp, &[("excerpts", true)]);
         let excerpt_child = ChildGuard::new(provider(&database, &temp));
         let excerpt_proxy = proxy_owned_by(excerpt_child.pid()).await;
-        assert_eq!(
-            excerpt_proxy
-                .get_initial_result_set(vec!["aki".into()])
-                .await
-                .unwrap(),
-            ["known"]
-        );
+        search_known(&excerpt_proxy).await;
         let shown = excerpt_proxy
             .get_result_metas(vec!["known".into()])
             .await
@@ -442,34 +467,23 @@ fn private_bus_provider_contract_and_fresh_process_metadata() {
 
 #[test]
 fn keyfile_changes_refresh_metadata_in_place() {
-    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
-        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+    let Some(_lock) = private_bus_lock() else {
         return;
-    }
-    let _lock = BUS_NAME_LOCK
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    };
 
     async_io::block_on(async {
-        let temp = tempfile::tempdir().unwrap();
-        let database = temp.path().join("sessions.db");
-        seed_database(&database);
+        let (temp, database) = seeded_fixture();
         let defaults = [
             ("project", true),
             ("assistant", true),
             ("date", true),
             ("excerpts", false),
         ];
-        install_settings(&temp, &defaults);
-        write_settings(&temp, &defaults);
+        configure_settings(&temp, &defaults);
 
         let child = ChildGuard::new(provider(&database, &temp));
         let proxy = proxy_owned_by(child.pid()).await;
-        let ids = proxy
-            .get_initial_result_set(vec!["aki".into()])
-            .await
-            .unwrap();
-        assert_eq!(ids, ["known"]);
+        let ids = search_known(&proxy).await;
 
         // (project, assistant, date, excerpts, expected)
         let states = [
@@ -510,25 +524,14 @@ fn keyfile_changes_refresh_metadata_in_place() {
             );
             assert_eq!(wait_for_description(&proxy, &ids, expected).await, expected);
         }
-        assert_eq!(
-            proxy
-                .get_initial_result_set(vec!["aki".into()])
-                .await
-                .unwrap(),
-            ["known"]
-        );
+        search_known(&proxy).await;
         drop(child);
 
         let excerpts_only = tempfile::tempdir().unwrap();
-        install_settings(&excerpts_only, &[("excerpts", false)]);
-        write_settings(&excerpts_only, &[("excerpts", false)]);
+        configure_settings(&excerpts_only, &[("excerpts", false)]);
         let child = ChildGuard::new(provider(&database, &excerpts_only));
         let proxy = proxy_owned_by(child.pid()).await;
-        let ids = proxy
-            .get_initial_result_set(vec!["aki".into()])
-            .await
-            .unwrap();
-        assert_eq!(ids, ["known"]);
+        let ids = search_known(&proxy).await;
 
         for (excerpts, expected) in [
             (false, "Unknown project · Claude Code · Just now"),
@@ -541,25 +544,14 @@ fn keyfile_changes_refresh_metadata_in_place() {
             write_settings(&excerpts_only, &[("excerpts", excerpts)]);
             assert_eq!(wait_for_description(&proxy, &ids, expected).await, expected);
         }
-        assert_eq!(
-            proxy
-                .get_initial_result_set(vec!["aki".into()])
-                .await
-                .unwrap(),
-            ["known"]
-        );
+        search_known(&proxy).await;
         drop(child);
 
         let project_and_date = tempfile::tempdir().unwrap();
-        install_settings(&project_and_date, &[("project", true), ("date", true)]);
-        write_settings(&project_and_date, &[("project", true), ("date", true)]);
+        configure_settings(&project_and_date, &[("project", true), ("date", true)]);
         let child = ChildGuard::new(provider(&database, &project_and_date));
         let proxy = proxy_owned_by(child.pid()).await;
-        let ids = proxy
-            .get_initial_result_set(vec!["aki".into()])
-            .await
-            .unwrap();
-        assert_eq!(ids, ["known"]);
+        let ids = search_known(&proxy).await;
 
         let mut partial_descriptions = Vec::new();
         for (project, date, expected) in [
@@ -578,32 +570,19 @@ fn keyfile_changes_refresh_metadata_in_place() {
                 "Claude Code"
             ]
         );
-        assert_eq!(
-            proxy
-                .get_initial_result_set(vec!["aki".into()])
-                .await
-                .unwrap(),
-            ["known"]
-        );
+        search_known(&proxy).await;
     });
 }
 
 #[test]
 fn activation_calls_application_action_with_expected_payloads() {
-    if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
-        eprintln!("skipping private-bus test: DBUS_SESSION_BUS_ADDRESS is absent");
+    let Some(_lock) = private_bus_lock() else {
         return;
-    }
-    let _lock = BUS_NAME_LOCK
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    };
 
     async_io::block_on(async {
-        let temp = tempfile::tempdir().unwrap();
-        let database = temp.path().join("sessions.db");
-        seed_database(&database);
-        install_settings(&temp, &[("excerpts", false)]);
-        write_settings(&temp, &[("excerpts", false)]);
+        let (temp, database) = seeded_fixture();
+        configure_settings(&temp, &[("excerpts", false)]);
 
         let (_app_connection, receiver) = mock_application().await;
 
