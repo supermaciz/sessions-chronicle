@@ -49,6 +49,15 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.14.0" date="2026-12-18">
+      <description>
+        <p>Removes Mistral Vibe support and lets you choose which details appear in GNOME Activities search results.</p>
+        <ul>
+          <li>Remove Mistral Vibe support; previously indexed Vibe sessions are purged</li>
+          <li>Choose which details GNOME Activities search results show: project, assistant name, last activity, and matching text</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.13.0" date="2026-12-05">
       <description>
         <p>Lets your AI assistants search your indexed session history.</p>
