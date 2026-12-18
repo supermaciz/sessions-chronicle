@@ -9,7 +9,8 @@ install_data(
   rename: '@0@-symbolic.svg'.format(application_id)
 )
 
-# Symbolic icons used inside the app UI (gtk::Image::from_icon_name).
+# Assistant symbolic icons. The app looks up the plain name. Activities search
+# uses the app-id-prefixed copy, which is the name Flatpak exports.
 tool_symbolic_icons = [
   'claude-code-symbolic.svg',
   'codex-symbolic.svg',
@@ -21,5 +22,10 @@ foreach icon : tool_symbolic_icons
   install_data(
     icon,
     install_dir: iconsdir / 'hicolor' / 'symbolic' / 'apps',
+  )
+  install_data(
+    icon,
+    install_dir: iconsdir / 'hicolor' / 'symbolic' / 'apps',
+    rename: '@0@-@1@'.format(application_id, icon),
   )
 endforeach

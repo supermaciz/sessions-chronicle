@@ -1,12 +1,17 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use sessions_chronicle_core::AiAssistant;
 use sessions_chronicle_core::database::shell_search::{ShellSearchFields, ShellSearchMetadata};
 use zbus::zvariant::{OwnedValue, Str};
 
 use crate::activation::activate_application_action;
 use crate::db_worker::DbWorker;
 use crate::lifecycle::{ActivityTracker, CallGuard};
+
+fn assistant_gicon(app_id: &str, assistant: AiAssistant) -> String {
+    format!("{app_id}-{}", assistant.icon_name())
+}
 
 #[derive(Clone)]
 pub struct SearchProvider {
@@ -74,9 +79,32 @@ impl SearchProvider {
         );
         result.insert(
             "gicon".into(),
-            OwnedValue::from(Str::from(self.app_id.clone())),
+            OwnedValue::from(Str::from(assistant_gicon(&self.app_id, metadata.assistant))),
         );
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::assistant_gicon;
+    use gio::prelude::Cast;
+    use sessions_chronicle_core::AiAssistant;
+
+    #[test]
+    fn assistant_gicon_prefixes_every_supported_icon_name() {
+        let app_id = "dev.maciz.sessionschronicle";
+        for assistant in AiAssistant::ALL {
+            let name = assistant_gicon(app_id, *assistant);
+            assert_eq!(name, format!("{app_id}-{}", assistant.icon_name()));
+            assert!(name.ends_with("-symbolic"));
+            let icon = gio::Icon::for_string(&name).expect("Shell can parse gicon");
+            let themed = icon
+                .downcast::<gio::ThemedIcon>()
+                .expect("gicon is a themed icon name");
+            let names = themed.names();
+            assert_eq!(names[0].as_str(), name);
+        }
     }
 }
 

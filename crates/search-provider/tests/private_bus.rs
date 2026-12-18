@@ -8,6 +8,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
 use rusqlite::Connection;
+use sessions_chronicle_core::AiAssistant;
 use sessions_chronicle_core::database::schema::initialize_database;
 use sessions_chronicle_search_provider::config::{
     APP_ID, application_object_path, bus_name, provider_object_path,
@@ -207,6 +208,10 @@ async fn proxy_owned_by(pid: u32) -> SearchProviderProxy<'static> {
         async_io::Timer::after(Duration::from_millis(10)).await;
     }
     panic!("provider did not acquire {}", bus_name(APP_ID));
+}
+
+fn assistant_gicon(assistant: AiAssistant) -> String {
+    format!("{APP_ID}-{}", assistant.icon_name())
 }
 
 fn value(meta: &HashMap<String, OwnedValue>, key: &str) -> String {
@@ -425,14 +430,24 @@ fn private_bus_provider_contract_and_fresh_process_metadata() {
         assert_eq!(value(&hidden[1], "id"), "missing");
         assert_eq!(value(&hidden[1], "name"), "Session unavailable");
         assert_eq!(value(&hidden[1], "gicon"), APP_ID);
+        assert!(!hidden[1].contains_key("icon"));
+        assert!(!hidden[1].contains_key("icon-data"));
         assert_eq!(value(&hidden[2], "id"), "known");
-        assert_eq!(value(&hidden[2], "gicon"), APP_ID);
+        assert_eq!(
+            value(&hidden[2], "gicon"),
+            assistant_gicon(AiAssistant::ClaudeCode)
+        );
         assert_eq!(value(&hidden[0], "name"), "Private bus prompt");
         assert_eq!(
             value(&hidden[0], "description"),
             "Unknown project · Claude Code · Just now"
         );
-        assert_eq!(value(&hidden[0], "gicon"), APP_ID);
+        assert_eq!(
+            value(&hidden[0], "gicon"),
+            assistant_gicon(AiAssistant::ClaudeCode)
+        );
+        assert!(!hidden[0].contains_key("icon"));
+        assert!(!hidden[0].contains_key("icon-data"));
 
         drop(child);
 
@@ -571,6 +586,75 @@ fn keyfile_changes_refresh_metadata_in_place() {
             ]
         );
         search_known(&proxy).await;
+    });
+}
+
+#[test]
+fn result_metas_carry_each_assistant_symbolic_icon() {
+    let Some(_lock) = private_bus_lock() else {
+        return;
+    };
+
+    async_io::block_on(async {
+        let temp = tempfile::tempdir().unwrap();
+        let database = temp.path().join("sessions.db");
+        let connection = Connection::open(&database).unwrap();
+        initialize_database(&connection).unwrap();
+        for assistant in AiAssistant::ALL {
+            let id = assistant.to_storage();
+            connection
+                .execute(
+                    "INSERT INTO sessions (
+                         id, first_prompt, tool, start_time, message_count, file_path,
+                         last_updated, is_subagent
+                     ) VALUES (?1, ?2, ?3, 1700000000, 1, '/session.jsonl', 4102444800, 0)",
+                    rusqlite::params![id, format!("{id} prompt"), id],
+                )
+                .unwrap();
+        }
+        connection
+            .execute(
+                "INSERT INTO sessions (
+                     id, first_prompt, tool, start_time, message_count, file_path,
+                     last_updated, is_subagent
+                 ) VALUES ('legacy', 'old prompt', 'mistral_vibe', 1700000000,
+                           1, '/legacy.jsonl', 4102444800, 0)",
+                [],
+            )
+            .unwrap();
+        drop(connection);
+
+        configure_settings(&temp, &[("excerpts", false)]);
+        let child = ChildGuard::new(provider(&database, &temp));
+        let proxy = proxy_owned_by(child.pid()).await;
+
+        let mut ids: Vec<String> = AiAssistant::ALL
+            .iter()
+            .map(|assistant| assistant.to_storage())
+            .collect();
+        ids.push("missing".into());
+        ids.push("legacy".into());
+        let metas = proxy.get_result_metas(ids.clone()).await.unwrap();
+        assert_eq!(metas.len(), ids.len());
+
+        for (assistant, meta) in AiAssistant::ALL.iter().zip(&metas) {
+            assert_eq!(value(meta, "id"), assistant.to_storage());
+            assert_eq!(
+                value(meta, "name"),
+                format!("{} prompt", assistant.to_storage())
+            );
+            assert_eq!(value(meta, "gicon"), assistant_gicon(*assistant));
+            assert!(value(meta, "gicon").ends_with("-symbolic"));
+            assert!(!meta.contains_key("icon"));
+            assert!(!meta.contains_key("icon-data"));
+        }
+
+        assert_eq!(value(&metas[ids.len() - 2], "id"), "missing");
+        assert_eq!(value(&metas[ids.len() - 2], "name"), "Session unavailable");
+        assert_eq!(value(&metas[ids.len() - 2], "gicon"), APP_ID);
+        assert_eq!(value(&metas[ids.len() - 1], "id"), "legacy");
+        assert_eq!(value(&metas[ids.len() - 1], "name"), "Session unavailable");
+        assert_eq!(value(&metas[ids.len() - 1], "gicon"), APP_ID);
     });
 }
 
