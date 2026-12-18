@@ -1,34 +1,24 @@
 use rusqlite::Connection;
 use sessions_chronicle::database::{load_reasoning_attachment, schema::initialize_database};
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 struct TempDatabase {
     path: PathBuf,
     connection: Connection,
+    _dir: tempfile::TempDir,
 }
 
 impl TempDatabase {
     fn new() -> Self {
-        let mut path = std::env::temp_dir();
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        path.push(format!(
-            "sessions-chronicle-reasoning-{}-{}.db",
-            std::process::id(),
-            nanos
-        ));
+        let dir = tempfile::tempdir().expect("Failed to create temp directory");
+        let path = dir.path().join("sessions-chronicle-test.db");
         let connection = Connection::open(&path).unwrap();
         initialize_database(&connection).unwrap();
-        Self { path, connection }
-    }
-}
-
-impl Drop for TempDatabase {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
+        Self {
+            path,
+            connection,
+            _dir: dir,
+        }
     }
 }
 

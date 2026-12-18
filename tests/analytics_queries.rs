@@ -1,7 +1,6 @@
 use chrono::{Datelike, NaiveDate};
 use rusqlite::Connection;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use sessions_chronicle::database::analytics::load_analytics;
 use sessions_chronicle::database::schema::initialize_database;
@@ -9,25 +8,22 @@ use sessions_chronicle::database::schema::initialize_database;
 struct TempDatabase {
     path: PathBuf,
     connection: Connection,
+    _dir: tempfile::TempDir,
 }
 
 impl TempDatabase {
     fn new() -> Self {
-        let mut path = std::env::temp_dir();
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        path.push(format!(
-            "sessions-chronicle-test-{}-{}.db",
-            std::process::id(),
-            nanos
-        ));
+        let dir = tempfile::tempdir().expect("Failed to create temp directory");
+        let path = dir.path().join("sessions-chronicle-test.db");
 
         let connection = Connection::open(&path).expect("Failed to open temp database");
         initialize_database(&connection).expect("Failed to initialize database");
 
-        Self { path, connection }
+        Self {
+            path,
+            connection,
+            _dir: dir,
+        }
     }
 
     fn seed_sessions(&self) {
@@ -118,12 +114,6 @@ impl TempDatabase {
     }
 }
 
-impl Drop for TempDatabase {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
-    }
-}
-
 #[test]
 fn overview_counts_exclude_subagents() {
     let db = TempDatabase::new();
@@ -139,16 +129,8 @@ fn overview_counts_exclude_subagents() {
 
 #[test]
 fn missing_database_path_returns_default_analytics() {
-    let mut missing_path = std::env::temp_dir();
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    missing_path.push(format!(
-        "sessions-chronicle-missing-analytics-{}-{}.db",
-        std::process::id(),
-        nanos
-    ));
+    let dir = tempfile::tempdir().expect("Failed to create temp directory");
+    let missing_path = dir.path().join("sessions-chronicle-missing-analytics.db");
 
     let analytics = load_analytics(&missing_path).expect("Failed to load analytics");
 

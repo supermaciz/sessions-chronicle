@@ -1,32 +1,29 @@
 use rusqlite::Connection;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use sessions_chronicle::database::schema::initialize_database;
 
 pub struct TempDatabase {
     pub path: PathBuf,
     pub connection: Connection,
+    _dir: tempfile::TempDir,
 }
 
 impl TempDatabase {
     pub fn new(name_prefix: &str) -> Self {
-        let mut path = std::env::temp_dir();
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        path.push(format!(
-            "sessions-chronicle-{}-{}-{}.db",
-            name_prefix,
-            std::process::id(),
-            nanos
-        ));
+        let dir = tempfile::tempdir().expect("Failed to create temp directory");
+        let path = dir
+            .path()
+            .join(format!("sessions-chronicle-{name_prefix}.db"));
 
         let connection = Connection::open(&path).expect("Failed to open temp database");
         initialize_database(&connection).expect("Failed to initialize database");
 
-        Self { path, connection }
+        Self {
+            path,
+            connection,
+            _dir: dir,
+        }
     }
 
     /// Seed a deterministic two-project dataset for sidebar filtering tests.
@@ -232,11 +229,5 @@ impl TempDatabase {
                 ],
             )
             .expect("Failed to insert message");
-    }
-}
-
-impl Drop for TempDatabase {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
     }
 }

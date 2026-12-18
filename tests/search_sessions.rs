@@ -1,6 +1,5 @@
 use rusqlite::Connection;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use sessions_chronicle::database::schema::initialize_database;
 use sessions_chronicle::database::{
@@ -12,24 +11,21 @@ use sessions_chronicle::models::{AiAssistant, DateFilter, ProjectFilter, SortOrd
 struct TempDatabase {
     path: PathBuf,
     connection: Connection,
+    _dir: tempfile::TempDir,
 }
 
 impl TempDatabase {
     fn new() -> Self {
-        let mut path = std::env::temp_dir();
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        path.push(format!(
-            "sessions-chronicle-test-{}-{}.db",
-            std::process::id(),
-            nanos
-        ));
+        let dir = tempfile::tempdir().expect("Failed to create temp directory");
+        let path = dir.path().join("sessions-chronicle-test.db");
         let connection = Connection::open(&path).expect("Failed to open temp database");
         initialize_database(&connection).expect("Failed to initialize database");
 
-        Self { path, connection }
+        Self {
+            path,
+            connection,
+            _dir: dir,
+        }
     }
 
     fn seed(&self) {
@@ -200,12 +196,6 @@ fn insert_message_item(
             rusqlite::params![session_id, item_index, message_index],
         )
         .expect("Failed to insert message transcript item");
-}
-
-impl Drop for TempDatabase {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
-    }
 }
 
 #[test]
