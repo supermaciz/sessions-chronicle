@@ -9,7 +9,7 @@
 - **App ID + build profiles**: Meson computes `application_id` / `profile` and generates `src/config.rs` (`src/meson.build`). The app is identified as `dev.maciz.sessionschronicle` (and `…Devel` in dev builds).
 - **Desktop entry**: Installed from `data/dev.maciz.sessionschronicle.desktop.in.in` via `data/meson.build`. It carries `DBusActivatable=true`, so GNOME Shell launches the app over D-Bus, and it makes the app show up in the app grid and overview search (as an app).
 - **AppStream (GNOME Software metadata)**: Installed from `data/dev.maciz.sessionschronicle.metainfo.xml.in.in` via `data/meson.build`, with screenshots, homepage URL (`https://sessions-chronicle.maciz.dev`), bugtracker, and full release history.
-- **Icons**: Installed by `data/icons/meson.build` so GNOME Shell has the right app icon (including a symbolic icon).
+- **Icons**: Installed by `data/icons/meson.build`. The app icon is the launcher icon. Each assistant symbolic SVG is also installed as `{application_id}-<name>.svg`, which Flatpak exports, so Activities search can show that icon on the host.
 - **GSettings schema**: Installed from `data/dev.maciz.sessionschronicle.gschema.xml.in` via `data/meson.build`. Used for window size/maximized state (`src/app/mod.rs`) and preferences (`src/ui/modals/preferences.rs`).
 - **Flatpak manifests**: `build-aux/dev.maciz.sessionschronicle.json` (stable) and `build-aux/dev.maciz.sessionschronicle.Devel.json` (development) build on `org.gnome.Platform`.
 

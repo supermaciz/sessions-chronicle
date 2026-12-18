@@ -1,12 +1,17 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use sessions_chronicle_core::AiAssistant;
 use sessions_chronicle_core::database::shell_search::{ShellSearchFields, ShellSearchMetadata};
 use zbus::zvariant::{OwnedValue, Str};
 
 use crate::activation::activate_application_action;
 use crate::db_worker::DbWorker;
 use crate::lifecycle::{ActivityTracker, CallGuard};
+
+fn assistant_gicon(app_id: &str, assistant: AiAssistant) -> String {
+    format!("{app_id}-{}", assistant.icon_name())
+}
 
 #[derive(Clone)]
 pub struct SearchProvider {
@@ -42,7 +47,7 @@ impl SearchProvider {
         *self.latest_expression.lock().unwrap() = expression;
     }
 
-    fn unavailable(&self, id: &str) -> HashMap<String, OwnedValue> {
+    pub(crate) fn unavailable(&self, id: &str) -> HashMap<String, OwnedValue> {
         let mut metadata = HashMap::new();
         metadata.insert("id".into(), OwnedValue::from(Str::from(id.to_owned())));
         metadata.insert(
@@ -56,7 +61,7 @@ impl SearchProvider {
         metadata
     }
 
-    fn render(
+    pub(crate) fn render(
         &self,
         metadata: &ShellSearchMetadata,
         fields: ShellSearchFields,
@@ -74,7 +79,7 @@ impl SearchProvider {
         );
         result.insert(
             "gicon".into(),
-            OwnedValue::from(Str::from(self.app_id.clone())),
+            OwnedValue::from(Str::from(assistant_gicon(&self.app_id, metadata.assistant))),
         );
         result
     }

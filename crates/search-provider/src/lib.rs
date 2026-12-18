@@ -48,6 +48,55 @@ pub async fn run(database_path: PathBuf, app_id: String, idle_timeout: Duration)
 mod tests {
     use super::*;
 
+    use std::sync::Arc;
+
+    use gio::prelude::Cast;
+    use sessions_chronicle_core::AiAssistant;
+    use sessions_chronicle_core::database::shell_search::{ShellSearchFields, ShellSearchMetadata};
+    use zbus::zvariant::Str;
+
+    fn gicon(metadata: &std::collections::HashMap<String, zbus::zvariant::OwnedValue>) -> String {
+        metadata
+            .get("gicon")
+            .unwrap()
+            .downcast_ref::<Str>()
+            .unwrap()
+            .to_string()
+    }
+
+    #[test]
+    fn rendered_results_use_each_assistant_symbolic_icon() {
+        let temp = tempfile::tempdir().unwrap();
+        let app_id = "dev.maciz.sessionschronicle";
+        let provider = SearchProvider::new(
+            Arc::new(db_worker::DbWorker::new(
+                temp.path().join("sessions.db"),
+                app_id.to_string(),
+                Duration::from_secs(1),
+            )),
+            app_id.to_string(),
+            lifecycle::ActivityTracker::new(Duration::from_secs(1)),
+        );
+        for assistant in AiAssistant::ALL {
+            let metadata = ShellSearchMetadata {
+                id: assistant.to_storage(),
+                first_prompt: Some(format!("{} prompt", assistant.to_storage())),
+                assistant: *assistant,
+                project_name: None,
+                last_updated: chrono::Utc::now(),
+                matched_snippet: None,
+            };
+            let rendered = provider.render(&metadata, ShellSearchFields::default());
+            let icon_name = gicon(&rendered);
+            assert_eq!(icon_name, format!("{app_id}-{}", assistant.icon_name()));
+            assert!(icon_name.ends_with("-symbolic"));
+            let icon = gio::Icon::for_string(&icon_name).unwrap();
+            assert!(icon.downcast_ref::<gio::ThemedIcon>().is_some());
+        }
+        let missing = provider.unavailable("missing");
+        assert_eq!(gicon(&missing), app_id);
+    }
+
     #[test]
     fn run_exits_after_configured_idle_timeout() {
         if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none() {
