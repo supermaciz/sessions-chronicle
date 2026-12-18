@@ -1,0 +1,67 @@
+# sessions-chronicle verification snapshot
+# run_id: 20261218T163038
+# binary: /home/mcizo/.local/bin/sessions-chronicle
+# app_id: dev.maciz.sessionschronicle.Devel
+# db_path: /tmp/sessions-chronicle-verify/current/data/dev.maciz.sessionschronicle.Devel/sessions-override.db
+# locale: fr_FR.UTF-8
+# role	name	text
+application	sessions-chronicle	
+  frame		
+                      entry		refactor this code
+                            grouping	Sessions	
+                                              list item	Help me refactor this code	
+                                                    label	Help me refactor this code	Help me refactor this code
+                                                    label	project · 3 messages · 2025-01-10	project · 3 messages · 2025-01-10
+                            list	AI Assistants	
+                              list item	Claude Code	
+                                    check box	Claude Code	
+                                    label	Claude Code	Claude Code
+                              list item	OpenCode	
+                                    check box	OpenCode	
+                                    label	OpenCode	OpenCode
+                              list item	Codex	
+                                    check box	Codex	
+                                    label	Codex	Codex
+                              list item	Kimi Code	
+                                    check box	Kimi Code	
+                                    label	Kimi Code	Kimi Code
+                                list	Projects	
+                                    list item	All Sessions	
+                                          label	All Sessions	All Sessions
+                                          label	24	24
+                                    list item	Pinned	
+                                          label	Pinned	Pinned
+                                          label	0	0
+                                    list item	tmp	
+                                          label	tmp	tmp
+                                          label	/tmp	/tmp
+                                          label	13	13
+                                    list item	home	
+                                          label	home	home
+                                          label	/home	/home
+                                          label	7	7
+                                    list item	beta	
+                                          label	beta	beta
+                                          label	/projects/beta	/projects/beta
+                                          label	1	1
+                                    list item	alpha	
+                                          label	alpha	alpha
+                                          label	/projects/alpha	/projects/alpha
+                                          label	1	1
+                                    list item	Unassigned	
+                                          label	Unassigned	Unassigned
+                                          label	2	2
+                              toggle button	Search sessions	
+                              button	Filter by date (Ctrl+Shift+D)	
+                                toggle button	Filter by date (Ctrl+Shift+D)	
+                              button	Relevance	
+                                toggle button	Relevance	
+                                        label	Relevance	Relevance
+                              page tab	Sessions	
+                                      label	Sessions	Sessions
+                              page tab	Analytics	
+                                      label	Analytics	Analytics
+                              toggle button	Toggle filters pane (F9)	
+                                button	Réduire	
+                                button	Maximiser	
+                                button	Fermer	

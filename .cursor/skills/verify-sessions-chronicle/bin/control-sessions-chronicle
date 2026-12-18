@@ -1,0 +1,925 @@
+#!/usr/bin/env python3
+"""Drive one isolated Sessions Chronicle window over AT-SPI.
+
+The instance uses a private D-Bus session, Xvfb, and an empty XDG data home.
+Session files come from tests/fixtures via --sessions-dir. Cleanup deletes that
+scratch state and the processes this command started. It does not delete proof
+artifacts under this skill directory.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = SKILL_ROOT.parents[2]
+VERIFY_ROOT = Path("/tmp/sessions-chronicle-verify")
+DEFAULT_HOME = VERIFY_ROOT / "current"
+# Keyfile groups are the schema path, not the schema id. Stable and Devel
+# both install this path.
+SETTINGS_GROUP = "dev/maciz/sessionschronicle"
+READY_LOG = "post_indexing_completion"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="control-sessions-chronicle")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    launch = sub.add_parser("launch", help="start an isolated window and wait until it is usable")
+    launch.add_argument("--binary", default=os.environ.get("SESSIONS_CHRONICLE_BIN"))
+    launch.add_argument("--fixtures", default=os.environ.get("SESSIONS_CHRONICLE_FIXTURES"))
+
+    sub.add_parser("doctor", help="report whether the current instance is worth driving")
+    sub.add_parser("cleanup", help="stop the processes this run started and remove scratch state")
+
+    click = sub.add_parser("click", help="activate one accessible")
+    click.add_argument("--role", required=True)
+    click.add_argument("--name", default=None)
+
+    fill = sub.add_parser("fill", help="replace the text of one entry")
+    fill.add_argument("--role", required=True)
+    fill.add_argument("--name", default=None)
+    fill.add_argument("--value", required=True)
+
+    wait = sub.add_parser("wait-for", help="poll until a named accessible appears or disappears")
+    wait.add_argument("--role", required=True)
+    wait.add_argument("--name", required=True)
+    wait.add_argument("--absent", action="store_true")
+    wait.add_argument("--timeout", type=float, default=10.0)
+
+    snap = sub.add_parser("snapshot", help="write the named accessibility tree")
+    snap.add_argument("--path", default="-")
+
+    shot = sub.add_parser("screenshot", help="capture the app window")
+    shot.add_argument("--path", required=True)
+
+    cli = sub.add_parser("cli", help="run the app binary with the isolated environment and no window")
+    cli.add_argument("args", nargs=argparse.REMAINDER)
+
+    sql = sub.add_parser("sql", help="run read-only queries against the isolated index")
+    sql.add_argument("queries", nargs="+")
+
+    args = parser.parse_args()
+    if args.command == "launch":
+        return cmd_launch(args)
+    if args.command == "doctor":
+        return cmd_doctor()
+    if args.command == "cleanup":
+        return cmd_cleanup()
+    if args.command == "click":
+        return cmd_click(args.role, args.name)
+    if args.command == "fill":
+        return cmd_fill(args.role, args.name, args.value)
+    if args.command == "wait-for":
+        return cmd_wait(args.role, args.name, args.absent, args.timeout)
+    if args.command == "snapshot":
+        return cmd_snapshot(args.path)
+    if args.command == "screenshot":
+        return cmd_screenshot(args.path)
+    if args.command == "cli":
+        return cmd_cli(args.args)
+    if args.command == "sql":
+        return cmd_sql(args.queries)
+    parser.error(f"unknown command {args.command}")
+    return 2
+
+
+def checked_home(raw: Path) -> Path:
+    """Return a verify home that resolves strictly inside the scratch root.
+
+    `resolve` collapses `..` and follows symlinks, so a path that only looks
+    like it sits under the root is rejected before any deletion.
+    """
+    root = VERIFY_ROOT.resolve()
+    home = raw.expanduser().resolve()
+    if root not in home.parents:
+        fail(f"refusing {home}: a verify home must resolve inside {root}")
+    return home
+
+
+def is_inside(path: Path, parent: Path) -> bool:
+    try:
+        resolved = path.resolve()
+        resolved.relative_to(parent.resolve())
+    except (OSError, ValueError):
+        return False
+    return resolved != parent.resolve()
+
+
+def home_dir() -> Path:
+    return checked_home(Path(os.environ.get("SC_VERIFY_HOME", str(DEFAULT_HOME))))
+
+
+def state_path() -> Path:
+    return home_dir() / "state.json"
+
+
+def load_state() -> dict:
+    path = state_path()
+    if not path.exists():
+        fail(f"no verification instance at {path}. Run launch first.")
+    return json.loads(path.read_text())
+
+
+def save_state(state: dict) -> None:
+    path = state_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, indent=2) + "\n")
+
+
+def fail(message: str) -> None:
+    print(f"control-sessions-chronicle: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def resolve_binary(explicit: str | None) -> Path:
+    if explicit:
+        binary = Path(explicit)
+    else:
+        installed = Path.home() / ".local/bin/sessions-chronicle"
+        built = REPO_ROOT / "builddir/src/sessions-chronicle"
+        binary = installed if installed.is_file() else built
+    if not binary.is_file() or not os.access(binary, os.X_OK):
+        fail(f"binary is not executable: {binary}")
+    return binary
+
+
+def resolve_fixtures(explicit: str | None) -> Path:
+    fixtures = Path(explicit) if explicit else REPO_ROOT / "tests/fixtures"
+    if not (fixtures / "claude_sessions").is_dir():
+        fail(f"fixture root is missing claude_sessions: {fixtures}")
+    return fixtures
+
+
+def artifact_path(raw: str) -> Path:
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    return SKILL_ROOT / path
+
+
+def isolated_env(home: Path, binary: Path) -> dict[str, str]:
+    data = home / "data"
+    config = home / "config"
+    cache = home / "cache"
+    state_dir = home / "state"
+    for path in (data, config, cache, state_dir, home / "log"):
+        path.mkdir(parents=True, exist_ok=True)
+    key_dir = config / "glib-2.0/settings"
+    key_dir.mkdir(parents=True, exist_ok=True)
+    (key_dir / "keyfile").write_text(
+        f"[{SETTINGS_GROUP}]\n"
+        "window-width=1280\n"
+        "window-height=860\n"
+        "is-maximized=false\n"
+        "sort-order='recent-activity'\n"
+    )
+    env = os.environ.copy()
+    env.update(
+        {
+            "XDG_DATA_HOME": str(data),
+            "XDG_CONFIG_HOME": str(config),
+            "XDG_CACHE_HOME": str(cache),
+            "XDG_STATE_HOME": str(state_dir),
+            "XDG_DATA_DIRS": f"{Path.home()}/.local/share:/usr/local/share:/usr/share",
+            "GSETTINGS_SCHEMA_DIR": f"{Path.home()}/.local/share/glib-2.0/schemas",
+            "GSETTINGS_BACKEND": "keyfile",
+            "GDK_BACKEND": "x11",
+            "GSK_RENDERER": "cairo",
+            "GTK_A11Y": "atspi",
+            "GIO_USE_VFS": "local",
+            "SESSIONS_CHRONICLE_BIN": str(binary),
+        }
+    )
+    return env
+
+
+def print_db_path(binary: Path, env: dict[str, str], fixtures: Path) -> str:
+    result = subprocess.run(
+        [str(binary), "--sessions-dir", str(fixtures), "--print-db-path"],
+        env=env,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        fail(f"--print-db-path failed: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def pid_alive(pid: int | None) -> bool:
+    if not pid or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+def cmd_launch(args: argparse.Namespace) -> int:
+    home = home_dir()
+    existing = home / "state.json"
+    if existing.exists():
+        previous = json.loads(existing.read_text())
+        if pid_alive(previous.get("app_pid")) or pid_alive(previous.get("wrapper_pid")):
+            fail(
+                f"an instance is already running under {home}. "
+                "Cleanup it, or set SC_VERIFY_HOME to a different directory for a second instance."
+            )
+        cmd_cleanup()
+
+    binary = resolve_binary(args.binary)
+    fixtures = resolve_fixtures(args.fixtures)
+    if home.exists():
+        subprocess.run(["rm", "-rf", str(home)], check=False)
+    env = isolated_env(home, binary)
+    db_path = print_db_path(binary, env, fixtures)
+    if not db_path.endswith("sessions-override.db"):
+        fail(f"expected sessions-override.db, got {db_path}")
+    if not is_inside(Path(db_path), home / "data"):
+        fail(f"database path escaped the isolated data home: {db_path}")
+
+    keeper = home / "keeper.sh"
+    log = home / "log"
+    keeper.write_text(
+        f"""#!/bin/bash
+set -u
+echo "$DBUS_SESSION_BUS_ADDRESS" > "{home}/bus"
+echo "$DISPLAY" > "{home}/display"
+/usr/libexec/at-spi-bus-launcher --launch-immediately > "{log}/atspi.log" 2>&1 &
+echo $! > "{home}/atspi.pid"
+sleep 0.5
+/usr/libexec/at-spi2-registryd > "{log}/registryd.log" 2>&1 &
+echo $! > "{home}/registryd.pid"
+sleep 0.4
+"{binary}" --sessions-dir "{fixtures}" > "{log}/app.log" 2>&1 &
+echo $! > "{home}/app.pid"
+wait "$(cat "{home}/app.pid")"
+"""
+    )
+    keeper.chmod(0o755)
+    wrapper = subprocess.Popen(
+        [
+            "dbus-run-session",
+            "--",
+            "xvfb-run",
+            "-a",
+            "-s",
+            "-screen 0 1400x900x24",
+            str(keeper),
+        ],
+        env=env,
+        start_new_session=True,
+    )
+    wrapper_starttime = proc_starttime(wrapper.pid)
+    state = {
+        "run_id": time.strftime("%Y%m%dT%H%M%S"),
+        "wrapper_pid": wrapper.pid,
+        "wrapper_starttime": wrapper_starttime,
+        "app_pid": None,
+        "app_starttime": None,
+        "atspi_pid": None,
+        "atspi_starttime": None,
+        "registryd_pid": None,
+        "registryd_starttime": None,
+        "display": "",
+        "bus": "",
+        "binary": str(binary),
+        "fixtures": str(fixtures),
+        "data_home": str(home / "data"),
+        "config_home": str(home / "config"),
+        "db_path": db_path,
+        "home": str(home),
+        "locale": os.environ.get("LANG", ""),
+        "app_id": Path(db_path).parent.name,
+    }
+    try:
+        save_state(state)
+        deadline = time.time() + 20
+        while time.time() < deadline:
+            if wrapper.poll() is not None:
+                abandon_launch(
+                    home,
+                    f"window process exited before startup (status {wrapper.returncode})",
+                )
+            app_pid = read_ready_pid(home / "app.pid")
+            atspi_pid = read_ready_pid(home / "atspi.pid")
+            registryd_pid = read_ready_pid(home / "registryd.pid")
+            display = read_text(home / "display")
+            bus = read_text(home / "bus")
+            if app_pid and atspi_pid and registryd_pid and display and bus:
+                state.update(
+                    {
+                        "app_pid": app_pid,
+                        "app_starttime": proc_starttime(app_pid),
+                        "atspi_pid": atspi_pid,
+                        "atspi_starttime": proc_starttime(atspi_pid),
+                        "registryd_pid": registryd_pid,
+                        "registryd_starttime": proc_starttime(registryd_pid),
+                        "display": display,
+                        "bus": bus,
+                    }
+                )
+                save_state(state)
+                break
+            time.sleep(0.1)
+        else:
+            abandon_launch(home, "timed out waiting for the app pid")
+        if not wait_until_ready(state, 30):
+            abandon_launch(home, "instance did not become usable")
+    except SystemExit:
+        raise
+    except BaseException:
+        if state_path().exists():
+            cmd_cleanup()
+        else:
+            stop_recorded_group(wrapper.pid, wrapper_starttime)
+        raise
+    print(
+        f"ready pid={state['app_pid']} display={state['display']} "
+        f"db={state['db_path']}"
+    )
+    return 0
+
+
+def abandon_launch(home: Path, message: str) -> None:
+    """Quote the logs, then stop the run. Cleanup deletes the log directory."""
+    app_log = tail(home / "log" / "app.log")
+    registry_log = tail(home / "log" / "registryd.log")
+    if state_path().exists():
+        cmd_cleanup()
+    parts = [message]
+    if app_log:
+        parts.append(f"app log: {app_log}")
+    if registry_log:
+        parts.append(f"registry log: {registry_log}")
+    fail("\n".join(parts))
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ""
+
+
+def read_ready_pid(path: Path) -> int | None:
+    text = read_text(path)
+    if text.isdigit() and int(text) > 0:
+        return int(text)
+    return None
+
+
+def wait_until_ready(state: dict, timeout: float) -> bool:
+    log_path = Path(state["home"]) / "log" / "app.log"
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if not pid_alive(state["app_pid"]):
+            return False
+        logged = log_path.exists() and READY_LOG in log_path.read_text(errors="replace")
+        tree_ready = False
+        if logged:
+            try:
+                desktop = connect(state)
+                tree_ready = find_one(desktop, "page tab", "Sessions") is not None and (
+                    find_one(desktop, "list item", "All Sessions") is not None
+                )
+            except Exception:
+                tree_ready = False
+        if logged and tree_ready and Path(state["db_path"]).exists():
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def cmd_doctor() -> int:
+    state = load_state()
+    alive = pid_alive(state["app_pid"])
+    db_path = Path(state["db_path"])
+    db_ok = db_path.is_file() and is_inside(db_path, Path(state["data_home"]))
+    db_name_ok = db_path.name == "sessions-override.db"
+    sessions = pinned = None
+    if db_ok:
+        with sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) as conn:
+            sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+            pinned = conn.execute(
+                "SELECT COUNT(*) FROM sessions WHERE pinned_at IS NOT NULL"
+            ).fetchone()[0]
+    tab = False
+    app_seen = False
+    error = ""
+    if alive:
+        try:
+            desktop = connect(state)
+            app_seen = find_one(desktop, "application", "sessions-chronicle") is not None
+            tab = find_one(desktop, "page tab", "Sessions") is not None
+        except Exception as exc:
+            error = str(exc)
+    ok = alive and db_ok and db_name_ok and app_seen and tab and (sessions or 0) > 0
+    lines = [
+        f"ok: {'yes' if ok else 'no'}",
+        f"pid: {state['app_pid']}",
+        f"pid_alive: {'yes' if alive else 'no'}",
+        f"binary: {state['binary']}",
+        f"app_id: {state['app_id']}",
+        f"display: {state['display']}",
+        f"data_home: {state['data_home']}",
+        f"db_path: {state['db_path']}",
+        f"db_inside_data_home: {'yes' if db_ok else 'no'}",
+        f"override_db: {'yes' if db_name_ok else 'no'}",
+        f"session_rows: {sessions if sessions is not None else 'missing'}",
+        f"pinned_rows: {pinned if pinned is not None else 'missing'}",
+        f"locale: {state.get('locale', '')}",
+        f"a11y_app: {'yes' if app_seen else 'no'}",
+        f"sessions_tab: {'yes' if tab else 'no'}",
+        f"fixtures: {state['fixtures']}",
+    ]
+    if error:
+        lines.append(f"a11y_error: {error}")
+    print("\n".join(lines))
+    return 0 if ok else 1
+
+
+def cmd_cleanup() -> int:
+    path = state_path()
+    if not path.exists():
+        print(f"nothing to clean at {path}")
+        return 0
+    state = json.loads(path.read_text())
+    home = checked_home(Path(state["home"]))
+    if path.resolve().parent != home:
+        fail(f"refusing to remove {home}: state file is {path}")
+    stop_recorded_group(state.get("wrapper_pid"), state.get("wrapper_starttime"))
+    for name in ("app", "atspi", "registryd"):
+        stop_recorded(state.get(f"{name}_pid"), state.get(f"{name}_starttime"))
+    deadline = time.time() + 3
+    while time.time() < deadline and any(
+        same_process(state.get(f"{name}_pid"), state.get(f"{name}_starttime"))
+        for name in ("app", "wrapper")
+    ):
+        time.sleep(0.1)
+    stop_recorded_group(
+        state.get("wrapper_pid"), state.get("wrapper_starttime"), signal.SIGKILL
+    )
+    for name in ("app", "atspi", "registryd"):
+        stop_recorded(
+            state.get(f"{name}_pid"), state.get(f"{name}_starttime"), signal.SIGKILL
+        )
+    subprocess.run(["rm", "-rf", str(home)], check=False)
+    print(f"removed {home}")
+    return 0
+
+
+def proc_starttime(pid: int | None) -> str | None:
+    """Return field 22 of /proc/pid/stat. A recycled pid has a new value."""
+    if not isinstance(pid, int) or pid <= 0:
+        return None
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text()
+        return stat.rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def same_process(pid: int | None, starttime: str | None) -> bool:
+    if not starttime or not pid_alive(pid):
+        return False
+    return proc_starttime(pid) == str(starttime)
+
+
+def stop_recorded_group(pid: int | None, starttime: str | None, sig: int = signal.SIGTERM) -> None:
+    if not same_process(pid, starttime):
+        return
+    try:
+        os.killpg(pid, sig)
+    except OSError:
+        stop_recorded(pid, starttime, sig)
+
+
+def stop_recorded(pid: int | None, starttime: str | None, sig: int = signal.SIGTERM) -> None:
+    if not same_process(pid, starttime):
+        return
+    try:
+        os.kill(pid, sig)
+    except OSError:
+        pass
+
+
+def cmd_click(role: str, name: str | None) -> int:
+    state = load_state()
+    node = require_match(state, role, name)
+    if not invoke_action(node):
+        pointer_click(state, node)
+        print(f"clicked {role} {displayed_name(node)!r} via pointer")
+        return 0
+    print(f"clicked {role} {displayed_name(node)!r}")
+    return 0
+
+
+def invoke_action(node) -> bool:
+    atspi = Atspi()
+    try:
+        count = atspi.Action.get_n_actions(node)
+    except Exception:
+        return False
+    if count < 1:
+        return False
+    try:
+        return bool(atspi.Action.do_action(node, 0))
+    except Exception:
+        return False
+
+
+def pointer_click(state: dict, node) -> None:
+    """Click the center of a widget that exposes no AT-SPI action.
+
+    SCREEN extents from this GTK build are anchored at 0,0. WINDOW extents plus
+    the X window origin match the pixels xdotool delivers. `scroll_to` is
+    unimplemented here, so a row below the fold is moved with the scroll bar's
+    value interface before the click.
+    """
+    atspi = Atspi()
+    scroll_into_view(node)
+    ext = atspi.Component.get_extents(node, atspi.CoordType.WINDOW)
+    if ext.width <= 0 or ext.height <= 0:
+        fail(f"{displayed_name(node)!r} has no window rectangle")
+    env = os.environ.copy()
+    env["DISPLAY"] = state["display"]
+    window = largest_window(state["app_pid"], env)
+    if window is None:
+        fail(f"no X window for pid {state['app_pid']}")
+    origin = window_geometry(window, env)
+    local_x = ext.x + ext.width // 2
+    local_y = ext.y + ext.height // 2
+    if not (0 <= local_x < origin["width"] and 0 <= local_y < origin["height"]):
+        fail(
+            f"widget center {local_x},{local_y} is outside the {origin['width']}x{origin['height']} window"
+        )
+    screen_x = origin["x"] + local_x
+    screen_y = origin["y"] + local_y
+    result = subprocess.run(
+        ["xdotool", "mousemove", "--sync", str(screen_x), str(screen_y), "click", "1"],
+        env=env,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        fail(f"pointer click failed: {result.stderr.strip()}")
+
+
+def scroll_into_view(node) -> None:
+    atspi = Atspi()
+    pane = ancestor_with_role(node, "scroll pane")
+    bar = vertical_scrollbar(pane) if pane is not None else None
+    if pane is None or bar is None:
+        return
+    ext = atspi.Component.get_extents(node, atspi.CoordType.WINDOW)
+    pane_ext = atspi.Component.get_extents(pane, atspi.CoordType.WINDOW)
+    if pane_ext.height <= 0 or ext.height <= 0:
+        return
+    if pane_ext.y <= ext.y and ext.y + ext.height <= pane_ext.y + pane_ext.height:
+        return
+    desired_y = pane_ext.y + max(0, (pane_ext.height - ext.height) // 2)
+    current = atspi.Value.get_current_value(bar)
+    minimum = atspi.Value.get_minimum_value(bar)
+    maximum = atspi.Value.get_maximum_value(bar)
+    target = min(maximum, max(minimum, current + (ext.y - desired_y)))
+    atspi.Value.set_current_value(bar, target)
+    time.sleep(0.15)
+
+
+def ancestor_with_role(node, role: str):
+    current = node
+    for _ in range(16):
+        try:
+            current = current.get_parent()
+        except Exception:
+            return None
+        if current is None:
+            return None
+        try:
+            if current.get_role_name() == role:
+                return current
+        except Exception:
+            return None
+    return None
+
+
+def vertical_scrollbar(pane):
+    atspi = Atspi()
+    try:
+        count = pane.get_child_count()
+    except Exception:
+        return None
+    chosen = None
+    chosen_span = -1
+    for index in range(count):
+        child = pane.get_child_at_index(index)
+        if child is None:
+            continue
+        try:
+            if child.get_role_name() != "scroll bar":
+                continue
+            ext = atspi.Component.get_extents(child, atspi.CoordType.WINDOW)
+        except Exception:
+            continue
+        if ext.height < ext.width:
+            continue
+        if ext.height > chosen_span:
+            chosen = child
+            chosen_span = ext.height
+    return chosen
+
+
+def cmd_fill(role: str, name: str | None, value: str) -> int:
+    state = load_state()
+    node = require_match(state, role, name)
+    atspi = Atspi()
+    if not atspi.EditableText.set_text_contents(node, value):
+        fail(f"could not set text on {role} {name!r}")
+    current = atspi.Text.get_text(node, 0, -1) or ""
+    if current != value:
+        fail(f"entry text is {current!r}, expected {value!r}")
+    print(f"filled {role} {displayed_name(node)!r}")
+    return 0
+
+
+def cmd_wait(role: str, name: str, absent: bool, timeout: float) -> int:
+    state = load_state()
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        count = len(find_all(connect(state), role, name))
+        if count > 1:
+            fail(
+                f"{count} matches for {role} named {name!r}; "
+                "a duplicate is neither present nor absent"
+            )
+        if absent and count == 0:
+            print(f"absent {role} {name!r}")
+            return 0
+        if not absent and count == 1:
+            print(f"present {role} {name!r}")
+            return 0
+        time.sleep(0.2)
+    fail(f"timed out waiting for {role} {name!r} absent={absent}")
+    return 1
+
+
+def cmd_snapshot(raw_path: str) -> int:
+    state = load_state()
+    desktop = connect(state)
+    body = render_tree(desktop, state)
+    if raw_path == "-":
+        sys.stdout.write(body)
+        return 0
+    path = artifact_path(raw_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body)
+    print(path)
+    return 0
+
+
+def cmd_screenshot(raw_path: str) -> int:
+    state = load_state()
+    path = artifact_path(raw_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env["DISPLAY"] = state["display"]
+    window = largest_window(state["app_pid"], env)
+    if window is None:
+        fail(f"no X window for pid {state['app_pid']}")
+    result = subprocess.run(
+        ["import", "-window", window, str(path)],
+        env=env,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0 or not path.is_file() or path.stat().st_size == 0:
+        fail(f"screenshot failed: {result.stderr.strip()}")
+    print(path)
+    return 0
+
+
+def window_geometry(window: str, env: dict[str, str]) -> dict[str, int]:
+    geo = subprocess.run(
+        ["xdotool", "getwindowgeometry", "--shell", window],
+        env=env,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    values = {"x": 0, "y": 0, "width": 0, "height": 0}
+    for line in geo.stdout.splitlines():
+        if line.startswith("X="):
+            values["x"] = int(line.split("=", 1)[1])
+        elif line.startswith("Y="):
+            values["y"] = int(line.split("=", 1)[1])
+        elif line.startswith("WIDTH="):
+            values["width"] = int(line.split("=", 1)[1])
+        elif line.startswith("HEIGHT="):
+            values["height"] = int(line.split("=", 1)[1])
+    return values
+
+
+def largest_window(pid: int, env: dict[str, str]) -> str | None:
+    result = subprocess.run(
+        ["xdotool", "search", "--pid", str(pid)],
+        env=env,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    ids = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    best = None
+    best_area = -1
+    for window in ids:
+        geo = window_geometry(window, env)
+        area = geo["width"] * geo["height"]
+        if area > best_area:
+            best = window
+            best_area = area
+    return best
+
+
+def cmd_cli(raw_args: list[str]) -> int:
+    args = raw_args
+    if args and args[0] == "--":
+        args = args[1:]
+    if not args:
+        fail(
+            "cli expects arguments after --, for example: "
+            "cli -- --sessions-dir tests/fixtures --print-db-path"
+        )
+    if not cli_is_headless(args):
+        fail(
+            "cli only runs headless commands (--print-db-path, --list-skills, "
+            "--print-skill, --help). A window belongs to launch. Without "
+            "--sessions-dir the app would read the real assistant directories "
+            "and cleanup would not track that process."
+        )
+    state = load_state()
+    env = isolated_env(Path(state["home"]), Path(state["binary"]))
+    env["HOME"] = state["home"]
+    env["DBUS_SESSION_BUS_ADDRESS"] = state["bus"]
+    env["DISPLAY"] = state["display"]
+    result = subprocess.run([state["binary"], *args], env=env, check=False)
+    return result.returncode
+
+
+def cli_is_headless(args: list[str]) -> bool:
+    for arg in args:
+        if arg in {"--print-db-path", "--list-skills", "--help", "-h"}:
+            return True
+        if arg == "--print-skill" or arg.startswith("--print-skill="):
+            return True
+    return False
+
+
+def cmd_sql(queries: list[str]) -> int:
+    state = load_state()
+    db_path = state["db_path"]
+    with sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) as conn:
+        for query in queries:
+            print(f"-- {query}")
+            for row in conn.execute(query):
+                print("\t".join("" if value is None else str(value) for value in row))
+    return 0
+
+
+def connect(state: dict):
+    os.environ["DBUS_SESSION_BUS_ADDRESS"] = state["bus"]
+    os.environ["DISPLAY"] = state["display"]
+    atspi = Atspi()
+    atspi.init()
+    return atspi.get_desktop(0)
+
+
+class Atspi:
+    _module = None
+
+    def __getattr__(self, name: str):
+        if Atspi._module is None:
+            import gi
+
+            gi.require_version("Atspi", "2.0")
+            from gi.repository import Atspi as module
+
+            Atspi._module = module
+        return getattr(Atspi._module, name)
+
+
+def displayed_name(node) -> str:
+    return node.get_name() or ""
+
+
+def find_all(node, role: str, name: str | None, found: list | None = None) -> list:
+    found = found if found is not None else []
+    try:
+        node_role = node.get_role_name()
+        node_name = node.get_name() or ""
+        count = node.get_child_count()
+    except Exception:
+        return found
+    if node_role == role and (name is None or node_name == name):
+        found.append(node)
+    for index in range(count):
+        child = node.get_child_at_index(index)
+        if child is not None:
+            find_all(child, role, name, found)
+    return found
+
+
+def find_one(node, role: str, name: str | None):
+    matches = find_all(node, role, name)
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+def require_match(state: dict, role: str, name: str | None, timeout: float = 5.0):
+    """Return the one accessible with this role and name.
+
+    Widgets such as the search entry appear on the next frame after a toggle.
+    Poll instead of failing on that empty read. More than one match is immediate.
+    """
+    deadline = time.time() + timeout
+    while True:
+        matches = find_all(connect(state), role, name)
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            rendered = ", ".join(repr(displayed_name(match)) for match in matches[:8])
+            fail(f"{len(matches)} matches for {role} named {name!r}: {rendered}")
+        if time.time() >= deadline:
+            fail(f"no {role} named {name!r}")
+        time.sleep(0.15)
+    return None
+
+
+def render_tree(desktop, state: dict) -> str:
+    lines = [
+        "# sessions-chronicle verification snapshot",
+        f"# run_id: {state['run_id']}",
+        f"# binary: {state['binary']}",
+        f"# app_id: {state['app_id']}",
+        f"# db_path: {state['db_path']}",
+        f"# locale: {state.get('locale', '')}",
+        "# role\tname\ttext",
+    ]
+
+    def text_of(node) -> str:
+        try:
+            value = Atspi().Text.get_text(node, 0, 240) or ""
+        except Exception:
+            return ""
+        return value.replace("\n", " ").strip()
+
+    def walk(node, depth: int) -> None:
+        if depth > 40:
+            return
+        try:
+            role = node.get_role_name()
+            name = (node.get_name() or "").replace("\n", " ")
+            count = node.get_child_count()
+        except Exception as exc:
+            lines.append(f"{'  ' * depth}error\t{exc}")
+            return
+        snippet = text_of(node) if role in {"entry", "label", "text"} else ""
+        if name or snippet or role in {"application", "frame", "entry", "page tab"}:
+            lines.append(f"{'  ' * depth}{role}\t{name}\t{snippet}")
+        limit = 40 if role == "list" and count > 40 else count
+        for index in range(limit):
+            child = node.get_child_at_index(index)
+            if child is not None:
+                walk(child, depth + 1)
+        if count > limit:
+            lines.append(f"{'  ' * (depth + 1)}…\t{count - limit} more children")
+
+    for index in range(desktop.get_child_count()):
+        app = desktop.get_child_at_index(index)
+        if app is not None and (app.get_name() or "") == "sessions-chronicle":
+            walk(app, 0)
+    lines.append("")
+    return "\n".join(lines)
+
+
+def tail(path: Path, limit: int = 800) -> str:
+    if not path.exists():
+        return ""
+    text = path.read_text(errors="replace")
+    return text[-limit:]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
