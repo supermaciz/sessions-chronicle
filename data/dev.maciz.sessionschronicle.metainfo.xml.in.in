@@ -49,6 +49,14 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.14.1" date="2026-12-20">
+      <description>
+        <p>Shows which AI assistant each session comes from in GNOME search.</p>
+        <ul>
+          <li>Show each session's AI assistant icon in GNOME Activities search results</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.14.0" date="2026-12-18">
       <description>
         <p>Removes Mistral Vibe support and lets you choose which details appear in GNOME Activities search results.</p>
