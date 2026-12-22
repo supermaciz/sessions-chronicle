@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="676" viewBox="0 0 1440 676" font-family="'Adwaita Sans','Cantarell','Inter',system-ui,sans-serif" role="img"><title>Proposal E: Projects tab</title>
+<rect width="1440" height="676" fill="#f4f4f6"/>
+<text x="30" y="36" font-size="19" fill="#2e2e33" font-weight="700" text-anchor="start">Proposal E: the Projects tab</text>
+<text x="30" y="58" font-size="13" fill="#5a5a60" font-weight="400" text-anchor="start">What the tab opens on. Project names other than the first are invented.</text>
+<rect x="32" y="85" width="1050" height="566" rx="14" fill="#000" opacity="0.08"/>
+<rect x="30" y="80" width="1050" height="566" rx="12" fill="#fafafb" stroke="#cfcfd4"/>
+<rect x="553.0" y="89" width="112" height="34" rx="8" fill="#e3e3e7"/>
+<circle cx="456.0" cy="106" r="6.5" fill="none" stroke="#2e2e33" stroke-width="1.6"/>
+<path d="M456.0 102.5v3.5l2.5 1.5" stroke="#2e2e33" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="469.0" y="111" font-size="14" fill="#2e2e33" font-weight="600" text-anchor="start">Sessions</text>
+<path d="M568.0 100h5l2 2.5h7v9.5h-14z" stroke="#2e2e33" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="590.0" y="111" font-size="14" fill="#2e2e33" font-weight="600" text-anchor="start">Projects</text>
+<circle cx="1052" cy="106" r="12" fill="#e6e6e9"/>
+<path d="M1048 102l8 8m0 -8l-8 8" stroke="#2e2e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1006" y1="102" x2="1019" y2="102" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="1006" y1="106" x2="1019" y2="106" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="1006" y1="110" x2="1019" y2="110" stroke="#2e2e33" stroke-width="1.7"/>
+<text x="122" y="172" font-size="15" fill="#2e2e33" font-weight="700" text-anchor="start">Last 30 days</text>
+<rect x="120" y="186" width="870" height="256" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<text x="138" y="213" font-size="14.5" fill="#2e2e33" font-weight="600" text-anchor="start">sessions-chronicle</text>
+<text x="138" y="233" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Next features from the GitHub reports</text>
+<text x="944" y="213" font-size="12.5" fill="#2e2e33" font-weight="400" text-anchor="end">Today</text>
+<text x="944" y="233" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">904 sessions</text>
+<path d="M964 213l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="250" x2="990" y2="250" stroke="#ececef" stroke-width="1"/>
+<text x="138" y="277" font-size="14.5" fill="#2e2e33" font-weight="600" text-anchor="start">website</text>
+<text x="138" y="297" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix the image size on the landing page</text>
+<text x="944" y="277" font-size="12.5" fill="#2e2e33" font-weight="400" text-anchor="end">Yesterday</text>
+<text x="944" y="297" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">48 sessions</text>
+<path d="M964 277l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="314" x2="990" y2="314" stroke="#ececef" stroke-width="1"/>
+<text x="138" y="341" font-size="14.5" fill="#2e2e33" font-weight="600" text-anchor="start">dotfiles</text>
+<text x="138" y="361" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Move the shell aliases to one file</text>
+<text x="944" y="341" font-size="12.5" fill="#2e2e33" font-weight="400" text-anchor="end">12 Dec</text>
+<text x="944" y="361" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">18 sessions</text>
+<path d="M964 341l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="378" x2="990" y2="378" stroke="#ececef" stroke-width="1"/>
+<text x="138" y="405" font-size="14.5" fill="#2e2e33" font-weight="600" text-anchor="start">weather-cli</text>
+<text x="138" y="425" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Add a forecast command</text>
+<text x="944" y="405" font-size="12.5" fill="#2e2e33" font-weight="400" text-anchor="end">28 Nov</text>
+<text x="944" y="425" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">25 sessions</text>
+<path d="M964 405l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122" y="480" font-size="15" fill="#2e2e33" font-weight="700" text-anchor="start">Earlier</text>
+<rect x="120" y="494" width="870" height="128" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<text x="138" y="521" font-size="14.5" fill="#2e2e33" font-weight="600" text-anchor="start">recipe-box</text>
+<text x="138" y="541" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Import recipes from a web page</text>
+<text x="944" y="521" font-size="12.5" fill="#2e2e33" font-weight="400" text-anchor="end">14 Oct</text>
+<text x="944" y="541" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">29 sessions</text>
+<path d="M964 521l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="558" x2="990" y2="558" stroke="#ececef" stroke-width="1"/>
+<text x="138" y="585" font-size="14.5" fill="#2e2e33" font-weight="600" text-anchor="start">game-jam</text>
+<text x="138" y="605" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Make the second level</text>
+<text x="944" y="585" font-size="12.5" fill="#2e2e33" font-weight="400" text-anchor="end">2 Sep</text>
+<text x="944" y="605" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">3 sessions</text>
+<path d="M964 585l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1098" cy="218" r="10" fill="#c01c28"/>
+<text x="1098" y="222" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<line x1="1072" y1="218" x2="1088" y2="218" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="475" r="10" fill="#c01c28"/>
+<text x="1098" y="479" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<line x1="1072" y1="475" x2="1088" y2="475" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1128" cy="100" r="10" fill="#c01c28"/>
+<text x="1128" y="104" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="1148" y="105" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Each row says where you left off</text>
+<text x="1148" y="123" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">The subtitle is the title of the last</text>
+<text x="1148" y="140" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">session. Projects are ordered by last</text>
+<text x="1148" y="157" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">activity.</text>
+<circle cx="1128" cy="190" r="10" fill="#c01c28"/>
+<text x="1128" y="194" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="1148" y="195" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Old projects step back</text>
+<text x="1148" y="213" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">In the real index, 17 of 53 projects were</text>
+<text x="1148" y="230" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">active in the last 30 days, and 33 have</text>
+<text x="1148" y="247" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">three sessions or fewer.</text>
+</svg>

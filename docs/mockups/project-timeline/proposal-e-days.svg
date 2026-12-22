@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1470" viewBox="0 0 1440 1470" font-family="'Adwaita Sans','Cantarell','Inter',system-ui,sans-serif" role="img"><title>Proposal E: project page, Days</title>
+<rect width="1440" height="1470" fill="#f4f4f6"/>
+<text x="30" y="36" font-size="19" fill="#2e2e33" font-weight="700" text-anchor="start">Proposal E: a page for each project. Days (#92)</text>
+<text x="30" y="58" font-size="13" fill="#5a5a60" font-weight="400" text-anchor="start">Opened from the Projects tab, which replaces Analytics. Quoted replies are illustrative.</text>
+<rect x="32" y="85" width="1050" height="1360" rx="14" fill="#000" opacity="0.08"/>
+<rect x="30" y="80" width="1050" height="1360" rx="12" fill="#fafafb" stroke="#cfcfd4"/>
+<path d="M60 100l-6 6l6 6" stroke="#2e2e33" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="555.0" y="111" font-size="14.5" fill="#2e2e33" font-weight="700" text-anchor="middle">sessions-chronicle</text>
+<circle cx="1052" cy="106" r="12" fill="#e6e6e9"/>
+<path d="M1048 102l8 8m0 -8l-8 8" stroke="#2e2e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1006" y1="102" x2="1019" y2="102" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="1006" y1="106" x2="1019" y2="106" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="1006" y1="110" x2="1019" y2="110" stroke="#2e2e33" stroke-width="1.7"/>
+<text x="122" y="173" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">904 sessions over 230 active days · OpenCode 537, Codex 271, Claude Code 71, Kimi Code 25</text>
+<rect x="806" y="152" width="184" height="34" rx="9" fill="#e9e9ec"/>
+<rect x="809" y="155" width="89" height="28" rx="7" fill="#fff" stroke="#d8d8dc"/>
+<text x="853" y="174" font-size="13.5" fill="#2e2e33" font-weight="600" text-anchor="middle">Days</text>
+<text x="942" y="174" font-size="13.5" fill="#2e2e33" font-weight="600" text-anchor="middle">Files</text>
+<text x="122" y="220" font-size="15" fill="#2e2e33" font-weight="700" text-anchor="start">Today</text>
+<text x="988" y="220" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">1 session</text>
+<rect x="120" y="232" width="870" height="152" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(136 251) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="166" y="255" font-size="14" fill="#2e2e33" font-weight="600" text-anchor="start">Next features from the GitHub reports</text>
+<text x="166" y="273" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">14:28 – 14:32 · 4 messages · 2 prompts</text>
+<rect x="822" y="243" width="80" height="32" rx="8" fill="#3584e4"/>
+<text x="862" y="264" font-size="13" fill="#fff" font-weight="600" text-anchor="middle">Resume</text>
+<rect x="915" y="244" width="30" height="30" rx="7" fill="#e4e4e8"/>
+<path d="M925.5 261l4.5 -4.5l4.5 4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 254l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="166" y="302" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">14:28</text>
+<text x="216" y="302" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Read the four GitHub reports and tell me what to build next</text>
+<text x="166" y="330" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">14:31</text>
+<text x="216" y="330" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">And what is your gut feeling?</text>
+<rect x="164" y="342" width="808" height="28" rx="7" fill="#f3f3f5"/>
+<text x="174" y="361" font-size="12" fill="#77777d" font-weight="600" text-anchor="start">OpenCode</text>
+<text x="242" y="361" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">“The project has reached the point where it must pick a direction.”</text>
+<text x="122" y="422" font-size="15" fill="#2e2e33" font-weight="700" text-anchor="start">Yesterday</text>
+<text x="988" y="422" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">2 sessions</text>
+<rect x="120" y="434" width="870" height="108" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(136 453) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="166" y="457" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Product assessment and reorientation</text>
+<text x="166" y="475" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">16:07 – 16:15 · 21 messages · 3 prompts</text>
+<path d="M925.5 459l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 456l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="488" x2="990" y2="488" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 507) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="166" y="511" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Commit the indexed files</text>
+<text x="166" y="529" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">15:58 – 15:59 · 6 messages · 2 prompts</text>
+<path d="M925.5 513l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 510l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122" y="580" font-size="15" fill="#2e2e33" font-weight="700" text-anchor="start">Friday 18 December</text>
+<text x="988" y="580" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">3 sessions</text>
+<rect x="120" y="592" width="870" height="162" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(136 611) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="166" y="615" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">PR 245 code review</text>
+<text x="166" y="633" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">19:10 – 19:13 · 7 messages · 2 prompts</text>
+<path d="M925.5 617l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 614l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="646" x2="990" y2="646" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 665) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="166" y="669" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Review the latest commit</text>
+<text x="166" y="687" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">16:16 – 16:19 · 4 messages · 1 prompt</text>
+<path d="M925.5 671l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 668l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="700" x2="990" y2="700" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 719) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="166" y="723" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">PR 244 code review</text>
+<text x="166" y="741" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">13:52 · 5 messages · 1 prompt</text>
+<path d="M925.5 725l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 722l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="122" y="792" font-size="15" fill="#2e2e33" font-weight="700" text-anchor="start">Thursday 17 December</text>
+<text x="988" y="792" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">8 sessions</text>
+<rect x="120" y="804" width="870" height="614" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(136 823) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="166" y="827" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME search result fields, subagent plan</text>
+<text x="166" y="845" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:38 – Fri 02:54 · 27 messages · 5 prompts · 16 edits</text>
+<rect x="915" y="816" width="30" height="30" rx="7" fill="#e4e4e8"/>
+<path d="M925.5 833l4.5 -4.5l4.5 4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 826l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="166" y="874" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:38</text>
+<text x="216" y="874" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Run the plan with subagents</text>
+<text x="166" y="902" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">02:06</text>
+<text x="216" y="902" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Push and create the PR</text>
+<text x="166" y="930" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">02:51</text>
+<text x="216" y="930" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Your take on the staged changes</text>
+<text x="166" y="958" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">02:53</text>
+<text x="216" y="958" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Ask a subagent to fix them</text>
+<text x="166" y="986" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">02:54</text>
+<text x="216" y="986" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">commit</text>
+<rect x="164" y="998" width="808" height="28" rx="7" fill="#f3f3f5"/>
+<text x="174" y="1017" font-size="12" fill="#77777d" font-weight="600" text-anchor="start">OpenCode</text>
+<text x="242" y="1017" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">“Committed on the feature branch. The working tree is clean.”</text>
+<line x1="120" y1="1040" x2="990" y2="1040" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1059) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="166" y="1063" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">PR 242 code review</text>
+<text x="166" y="1081" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">Fri 02:16 – 02:51 · 19 messages · 3 prompts · 3 edits</text>
+<path d="M925.5 1065l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1062l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="1094" x2="990" y2="1094" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1113) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="166" y="1117" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME search result fields plan</text>
+<text x="166" y="1135" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:31 – 22:36 · 4 messages · 1 prompt</text>
+<path d="M894 1115l7.5 13h-15z" stroke="#c64600" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="894" y1="1120" x2="894" y2="1123" stroke="#c64600" stroke-width="1.7"/>
+<path d="M925.5 1119l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1116l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="1148" x2="990" y2="1148" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1167) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="166" y="1171" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME Search result fields</text>
+<text x="166" y="1189" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:22 – 22:30 · 11 messages · 3 prompts</text>
+<path d="M925.5 1173l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1170l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="1202" x2="990" y2="1202" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1221) scale(1.0)">
+  <path fill="#3d3d42" d="M 14.8546 6.5474 a 3.9898 3.9898 0 0 0 -0.3438 -3.2739 4.0308 4.0308 0 0 0 -4.3399 -1.9333 A 4.0434 4.0434 0 0 0 3.3205 2.7879 a 3.9898 3.9898 0 0 0 -2.6651 1.9333 4.0308 4.0308 0 0 0 0.4951 4.7311 3.9867 3.9867 0 0 0 0.3407 3.2738 4.034 4.034 0 0 0 4.3431 1.9334 A 3.9898 3.9898 0 0 0 8.8399 16 a 4.0371 4.0371 0 0 0 3.8479 -2.8039 3.9929 3.9929 0 0 0 2.6651 -1.9334 4.0371 4.0371 0 0 0 -0.4983 -4.7153 z m -6.0147 8.4054 a 2.9837 2.9837 0 0 1 -1.9176 -0.6939 l 0.0946 -0.0536 3.1855 -1.8388 a 0.5299 0.5299 0 0 0 0.2618 -0.4542 v -4.4913 l 1.3467 0.7791 a 0.0473 0.0473 0 0 1 0.0253 0.0347 v 3.7217 a 3.0027 3.0027 0 0 1 -2.9963 2.9963 z m -6.4405 -2.7503 a 2.9805 2.9805 0 0 1 -0.3564 -2.0091 l 0.0947 0.0568 3.1887 1.8388 a 0.5141 0.5141 0 0 0 0.5204 0 l 3.8952 -2.2457 v 1.5549 a 0.0536 0.0536 0 0 1 -0.0221 0.041 L 6.4933 13.3001 a 2.9995 2.9995 0 0 1 -4.0939 -1.0976 z M 1.5605 5.2637 a 2.99 2.99 0 0 1 1.577 -1.3152 V 7.7333 a 0.5109 0.5109 0 0 0 0.2586 0.451 l 3.8763 2.2362 -1.3467 0.779 a 0.0505 0.0505 0 0 1 -0.0473 0 l -3.2202 -1.8577 A 3.0027 3.0027 0 0 1 1.5605 5.248 z m 11.0642 2.5705 L 8.7359 5.576 10.0795 4.8 a 0.0505 0.0505 0 0 1 0.0473 0 l 3.2202 1.8609 a 2.9963 2.9963 0 0 1 -0.451 5.4028 v -3.7848 a 0.5267 0.5267 0 0 0 -0.2713 -0.4447 z m 1.3405 -2.0154 l -0.0947 -0.0568 -3.1823 -1.8545 a 0.5173 0.5173 0 0 0 -0.5236 0 L 6.2727 6.1531 V 4.5983 a 0.0441 0.0441 0 0 1 0.0189 -0.041 l 3.2202 -1.8577 a 2.9995 2.9995 0 0 1 4.4535 3.1067 z M 5.5377 8.5753 l -1.3467 -0.7759 a 0.0536 0.0536 0 0 1 -0.0253 -0.0378 V 4.0495 a 2.9995 2.9995 0 0 1 4.9171 -2.3025 l -0.0947 0.0537 L 5.8027 3.6393 a 0.5299 0.5299 0 0 0 -0.2618 0.4542 z m 0.7317 -1.5769 l 1.7347 -0.9999 1.7379 0.9999 v 1.9996 l -1.7316 0.9998 -1.7378 -0.9998 Z"/>
+</g>
+<text x="166" y="1225" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Your take on the last commit</text>
+<text x="166" y="1243" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:29 · 3 messages · 1 prompt</text>
+<path d="M925.5 1227l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1224l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="1256" x2="990" y2="1256" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1275) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="166" y="1279" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME search result fields</text>
+<text x="166" y="1297" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:22 · 3 messages · 1 prompt</text>
+<path d="M894 1277l7.5 13h-15z" stroke="#c64600" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="894" y1="1282" x2="894" y2="1285" stroke="#c64600" stroke-width="1.7"/>
+<path d="M925.5 1281l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1278l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="1310" x2="990" y2="1310" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1329) scale(1.0)">
+  <path fill="#3d3d42" d="M 14.8546 6.5474 a 3.9898 3.9898 0 0 0 -0.3438 -3.2739 4.0308 4.0308 0 0 0 -4.3399 -1.9333 A 4.0434 4.0434 0 0 0 3.3205 2.7879 a 3.9898 3.9898 0 0 0 -2.6651 1.9333 4.0308 4.0308 0 0 0 0.4951 4.7311 3.9867 3.9867 0 0 0 0.3407 3.2738 4.034 4.034 0 0 0 4.3431 1.9334 A 3.9898 3.9898 0 0 0 8.8399 16 a 4.0371 4.0371 0 0 0 3.8479 -2.8039 3.9929 3.9929 0 0 0 2.6651 -1.9334 4.0371 4.0371 0 0 0 -0.4983 -4.7153 z m -6.0147 8.4054 a 2.9837 2.9837 0 0 1 -1.9176 -0.6939 l 0.0946 -0.0536 3.1855 -1.8388 a 0.5299 0.5299 0 0 0 0.2618 -0.4542 v -4.4913 l 1.3467 0.7791 a 0.0473 0.0473 0 0 1 0.0253 0.0347 v 3.7217 a 3.0027 3.0027 0 0 1 -2.9963 2.9963 z m -6.4405 -2.7503 a 2.9805 2.9805 0 0 1 -0.3564 -2.0091 l 0.0947 0.0568 3.1887 1.8388 a 0.5141 0.5141 0 0 0 0.5204 0 l 3.8952 -2.2457 v 1.5549 a 0.0536 0.0536 0 0 1 -0.0221 0.041 L 6.4933 13.3001 a 2.9995 2.9995 0 0 1 -4.0939 -1.0976 z M 1.5605 5.2637 a 2.99 2.99 0 0 1 1.577 -1.3152 V 7.7333 a 0.5109 0.5109 0 0 0 0.2586 0.451 l 3.8763 2.2362 -1.3467 0.779 a 0.0505 0.0505 0 0 1 -0.0473 0 l -3.2202 -1.8577 A 3.0027 3.0027 0 0 1 1.5605 5.248 z m 11.0642 2.5705 L 8.7359 5.576 10.0795 4.8 a 0.0505 0.0505 0 0 1 0.0473 0 l 3.2202 1.8609 a 2.9963 2.9963 0 0 1 -0.451 5.4028 v -3.7848 a 0.5267 0.5267 0 0 0 -0.2713 -0.4447 z m 1.3405 -2.0154 l -0.0947 -0.0568 -3.1823 -1.8545 a 0.5173 0.5173 0 0 0 -0.5236 0 L 6.2727 6.1531 V 4.5983 a 0.0441 0.0441 0 0 1 0.0189 -0.041 l 3.2202 -1.8577 a 2.9995 2.9995 0 0 1 4.4535 3.1067 z M 5.5377 8.5753 l -1.3467 -0.7759 a 0.0536 0.0536 0 0 1 -0.0253 -0.0378 V 4.0495 a 2.9995 2.9995 0 0 1 4.9171 -2.3025 l -0.0947 0.0537 L 5.8027 3.6393 a 0.5299 0.5299 0 0 0 -0.2618 0.4542 z m 0.7317 -1.5769 l 1.7347 -0.9999 1.7379 0.9999 v 1.9996 l -1.7316 0.9998 -1.7378 -0.9998 Z"/>
+</g>
+<text x="166" y="1333" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Your take on the GNOME search exploration</text>
+<text x="166" y="1351" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:10 – 22:19 · 9 messages · 3 prompts</text>
+<path d="M925.5 1335l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1332l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="120" y1="1364" x2="990" y2="1364" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(136 1383) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="166" y="1387" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Update the choosing-code-model skill</text>
+<text x="166" y="1405" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">21:53 – 22:07 · 3 messages this day · started 3 December</text>
+<path d="M925.5 1389l4.5 4.5l4.5 -4.5" stroke="#55555b" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M964 1386l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1098" cy="169" r="10" fill="#c01c28"/>
+<text x="1098" y="173" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<line x1="1072" y1="169" x2="1088" y2="169" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="259" r="10" fill="#c01c28"/>
+<text x="1098" y="263" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<line x1="1072" y1="259" x2="1088" y2="259" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="831" r="10" fill="#c01c28"/>
+<text x="1098" y="835" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<line x1="1072" y1="831" x2="1088" y2="831" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="896" r="10" fill="#c01c28"/>
+<text x="1098" y="900" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<line x1="1072" y1="896" x2="1088" y2="896" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="1012" r="10" fill="#c01c28"/>
+<text x="1098" y="1016" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<line x1="1072" y1="1012" x2="1088" y2="1012" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="1391" r="10" fill="#c01c28"/>
+<text x="1098" y="1395" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">6</text>
+<line x1="1072" y1="1391" x2="1088" y2="1391" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1128" cy="100" r="10" fill="#c01c28"/>
+<text x="1128" y="104" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="1148" y="105" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Facts, not analytics</text>
+<text x="1148" y="123" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">One line with what is reliable (#68). The</text>
+<text x="1148" y="140" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">switch arrives with Files. No total time: a</text>
+<text x="1148" y="157" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">session can stay open for two weeks.</text>
+<circle cx="1128" cy="190" r="10" fill="#c01c28"/>
+<text x="1128" y="194" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="1148" y="195" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">The newest session is open</text>
+<text x="1148" y="213" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">“Where did I leave off?” is answered by the</text>
+<text x="1148" y="230" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">first row: the last exchange, and Resume.</text>
+<circle cx="1128" cy="263" r="10" fill="#c01c28"/>
+<text x="1128" y="267" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="1148" y="268" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Ordered by last message</text>
+<text x="1148" y="286" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">The session you stopped last comes first in</text>
+<text x="1148" y="303" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">its day. Its row opens the transcript; the</text>
+<text x="1148" y="320" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">arrow beside it only unfolds.</text>
+<circle cx="1128" cy="353" r="10" fill="#c01c28"/>
+<text x="1128" y="357" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="1148" y="358" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">A prompt is a link</text>
+<text x="1148" y="376" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">It opens the transcript at that message.</text>
+<circle cx="1128" cy="409" r="10" fill="#c01c28"/>
+<text x="1128" y="413" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<text x="1148" y="414" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">The last reply closes the story</text>
+<text x="1148" y="432" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Prompts say what you asked. The reply says</text>
+<text x="1148" y="449" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">what came of it, word for word.</text>
+<circle cx="1128" cy="482" r="10" fill="#c01c28"/>
+<text x="1128" y="486" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">6</text>
+<text x="1148" y="487" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">One row per day of use</text>
+<text x="1148" y="505" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Started on 3 December, used again on the</text>
+<text x="1148" y="522" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">17th: it appears on both days. Days run from</text>
+<text x="1148" y="539" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">06:00 to 06:00.</text>
+</svg>

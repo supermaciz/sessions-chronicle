@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="940" viewBox="0 0 1440 940" font-family="'Adwaita Sans','Cantarell','Inter',system-ui,sans-serif" role="img"><title>Proposal C: project timeline titled by git commits</title>
+<rect width="1440" height="940" fill="#f4f4f6"/>
+<text x="30" y="36" font-size="19" fill="#2e2e33" font-weight="700" text-anchor="start">Proposal C: Landed. Bursts titled by what git says they produced</text>
+<text x="30" y="58" font-size="13" fill="#5a5a60" font-weight="400" text-anchor="start">Commit subjects are read from the output of git commit already stored in the index. The repository is never opened.</text>
+<rect x="32" y="85" width="1050" height="830" rx="14" fill="#000" opacity="0.08"/>
+<rect x="30" y="80" width="1050" height="830" rx="12" fill="#fafafb" stroke="#cfcfd4"/>
+<path d="M42 80H240V910H42a12 12 0 0 1 -12 -12V92a12 12 0 0 1 12 -12Z" fill="#ebebed"/>
+<circle cx="54" cy="103" r="5.5" fill="none" stroke="#2e2e33" stroke-width="1.8"/>
+<path d="M58 107l4 4" stroke="#2e2e33" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="86" y="98" width="13" height="13" rx="2" fill="none" stroke="#2e2e33" stroke-width="1.6"/>
+<line x1="86" y1="102" x2="99" y2="102" stroke="#2e2e33" stroke-width="1.6"/>
+<text x="660.0" y="109" font-size="14" fill="#2e2e33" font-weight="700" text-anchor="middle">sessions-chronicle</text>
+<circle cx="1054" cy="104" r="12" fill="#e6e6e9"/>
+<path d="M1050 100l8 8m0 -8l-8 8" stroke="#2e2e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1008" y="98" width="15" height="12" rx="2" fill="none" stroke="#2e2e33" stroke-width="1.6"/>
+<line x1="1013" y1="98" x2="1013" y2="110" stroke="#2e2e33" stroke-width="1.6"/>
+<line x1="974" y1="100" x2="987" y2="100" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="974" y1="104" x2="987" y2="104" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="974" y1="108" x2="987" y2="108" stroke="#2e2e33" stroke-width="1.7"/>
+<rect x="48" y="142" width="16" height="16" rx="4" fill="#3584e4"/>
+<path d="M52 150l3 3l5 -6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(76 142) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="102" y="155" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">Claude Code</text>
+<rect x="48" y="175" width="16" height="16" rx="4" fill="#3584e4"/>
+<path d="M52 183l3 3l5 -6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(76 175) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="102" y="188" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">OpenCode</text>
+<rect x="48" y="208" width="16" height="16" rx="4" fill="#3584e4"/>
+<path d="M52 216l3 3l5 -6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(76 208) scale(1.0)">
+  <path fill="#3d3d42" d="M 14.8546 6.5474 a 3.9898 3.9898 0 0 0 -0.3438 -3.2739 4.0308 4.0308 0 0 0 -4.3399 -1.9333 A 4.0434 4.0434 0 0 0 3.3205 2.7879 a 3.9898 3.9898 0 0 0 -2.6651 1.9333 4.0308 4.0308 0 0 0 0.4951 4.7311 3.9867 3.9867 0 0 0 0.3407 3.2738 4.034 4.034 0 0 0 4.3431 1.9334 A 3.9898 3.9898 0 0 0 8.8399 16 a 4.0371 4.0371 0 0 0 3.8479 -2.8039 3.9929 3.9929 0 0 0 2.6651 -1.9334 4.0371 4.0371 0 0 0 -0.4983 -4.7153 z m -6.0147 8.4054 a 2.9837 2.9837 0 0 1 -1.9176 -0.6939 l 0.0946 -0.0536 3.1855 -1.8388 a 0.5299 0.5299 0 0 0 0.2618 -0.4542 v -4.4913 l 1.3467 0.7791 a 0.0473 0.0473 0 0 1 0.0253 0.0347 v 3.7217 a 3.0027 3.0027 0 0 1 -2.9963 2.9963 z m -6.4405 -2.7503 a 2.9805 2.9805 0 0 1 -0.3564 -2.0091 l 0.0947 0.0568 3.1887 1.8388 a 0.5141 0.5141 0 0 0 0.5204 0 l 3.8952 -2.2457 v 1.5549 a 0.0536 0.0536 0 0 1 -0.0221 0.041 L 6.4933 13.3001 a 2.9995 2.9995 0 0 1 -4.0939 -1.0976 z M 1.5605 5.2637 a 2.99 2.99 0 0 1 1.577 -1.3152 V 7.7333 a 0.5109 0.5109 0 0 0 0.2586 0.451 l 3.8763 2.2362 -1.3467 0.779 a 0.0505 0.0505 0 0 1 -0.0473 0 l -3.2202 -1.8577 A 3.0027 3.0027 0 0 1 1.5605 5.248 z m 11.0642 2.5705 L 8.7359 5.576 10.0795 4.8 a 0.0505 0.0505 0 0 1 0.0473 0 l 3.2202 1.8609 a 2.9963 2.9963 0 0 1 -0.451 5.4028 v -3.7848 a 0.5267 0.5267 0 0 0 -0.2713 -0.4447 z m 1.3405 -2.0154 l -0.0947 -0.0568 -3.1823 -1.8545 a 0.5173 0.5173 0 0 0 -0.5236 0 L 6.2727 6.1531 V 4.5983 a 0.0441 0.0441 0 0 1 0.0189 -0.041 l 3.2202 -1.8577 a 2.9995 2.9995 0 0 1 4.4535 3.1067 z M 5.5377 8.5753 l -1.3467 -0.7759 a 0.0536 0.0536 0 0 1 -0.0253 -0.0378 V 4.0495 a 2.9995 2.9995 0 0 1 4.9171 -2.3025 l -0.0947 0.0537 L 5.8027 3.6393 a 0.5299 0.5299 0 0 0 -0.2618 0.4542 z m 0.7317 -1.5769 l 1.7347 -0.9999 1.7379 0.9999 v 1.9996 l -1.7316 0.9998 -1.7378 -0.9998 Z"/>
+</g>
+<text x="102" y="221" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">Codex</text>
+<rect x="48" y="241" width="16" height="16" rx="4" fill="#3584e4"/>
+<path d="M52 249l3 3l5 -6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(76 241) scale(1.0)">
+  <g fill="#3d3d42">
+    <path d="M 3 4 H 5 V 13 H 3 Z M 7.6 4.6 H 10.4 L 5 10 V 7.2 Z M 5 7.2 L 10.8 13 H 8 L 5 10 Z" />
+    <circle cx="13" cy="3.2" r="1.8" />
+  </g>
+</g>
+<text x="102" y="254" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">Kimi Code</text>
+<text x="50" y="311" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">All sessions</text>
+<text x="220" y="311" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">1,102</text>
+<text x="50" y="350" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">Pinned</text>
+<text x="220" y="350" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">6</text>
+<rect x="39" y="366" width="192" height="48" rx="8" fill="#d3d3d8"/>
+<text x="50" y="386" font-size="13.5" fill="#2e2e33" font-weight="600" text-anchor="start">sessions-chronicle</text>
+<text x="50" y="402" font-size="11" fill="#77777d" font-weight="400" text-anchor="start">~/Projects/sessions-chr…</text>
+<text x="220" y="394" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">904</text>
+<text x="50" y="437" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">website</text>
+<text x="50" y="453" font-size="11" fill="#77777d" font-weight="400" text-anchor="start">~/Projects/website</text>
+<text x="220" y="445" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">48</text>
+<text x="50" y="488" font-size="13.5" fill="#2e2e33" font-weight="400" text-anchor="start">dotfiles</text>
+<text x="50" y="504" font-size="11" fill="#77777d" font-weight="400" text-anchor="start">~/dotfiles</text>
+<text x="220" y="496" font-size="12" fill="#77777d" font-weight="400" text-anchor="end">18</text>
+<text x="270" y="152" font-size="15.5" fill="#2e2e33" font-weight="700" text-anchor="start">No commit found</text>
+<text x="1050" y="152" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="end">Today, 14:28 – 14:32</text>
+<rect x="270" y="166" width="780" height="50" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(285 183) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="316" y="187" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Next features from the GitHub reports</text>
+<text x="316" y="204" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">14:28 · 4 messages</text>
+<path d="M1028 186l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270" y="252" font-size="15.5" fill="#2e2e33" font-weight="700" text-anchor="start">main</text>
+<text x="1050" y="252" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="end">Yesterday, 15:58 – 16:15</text>
+<text x="270" y="270" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">1 commit</text>
+<rect x="270" y="282" width="780" height="130" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(285 299) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="316" y="303" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Product assessment and reorientation</text>
+<text x="316" y="320" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">16:07 · 21 messages</text>
+<path d="M1028 302l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="293" y1="320" x2="293" y2="340" stroke="#c9c9cf" stroke-width="2"/>
+<circle cx="293" cy="340" r="4.5" fill="#fff" stroke="#26a269" stroke-width="2.4"/>
+<text x="316" y="344" font-size="12" fill="#77777d" font-weight="400" text-anchor="start" font-family="'Adwaita Mono',monospace">7332ac0</text>
+<text x="376" y="344" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">docs: add December product assessment</text>
+<line x1="270" y1="362" x2="1050" y2="362" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(285 379) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="316" y="383" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Commit the indexed files</text>
+<text x="316" y="400" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">15:58 · 6 messages</text>
+<path d="M1028 382l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270" y="448" font-size="15.5" fill="#2e2e33" font-weight="700" text-anchor="start">feat/gnome-search-result-fields, main</text>
+<text x="1050" y="448" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="end">Thu 17 Dec, 21:53 – 02:54</text>
+<text x="270" y="466" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">6 commits · 8 sessions</text>
+<rect x="270" y="478" width="780" height="382" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(285 495) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="316" y="499" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">PR 242 code review</text>
+<text x="316" y="516" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">02:16 · 19 messages · 3 edits</text>
+<path d="M1028 498l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="270" y1="528" x2="1050" y2="528" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(285 545) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="316" y="549" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME search result fields, subagent plan</text>
+<text x="316" y="566" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:38 – 02:54 · 27 messages · 16 edits</text>
+<path d="M1028 548l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="293" y1="566" x2="293" y2="658" stroke="#c9c9cf" stroke-width="2"/>
+<circle cx="293" cy="586" r="4.5" fill="#fff" stroke="#26a269" stroke-width="2.4"/>
+<text x="316" y="590" font-size="12" fill="#77777d" font-weight="400" text-anchor="start" font-family="'Adwaita Mono',monospace">8e4d8e5</text>
+<text x="376" y="590" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">test: simplify private-bus provider fixtures</text>
+<circle cx="293" cy="610" r="4.5" fill="#fff" stroke="#26a269" stroke-width="2.4"/>
+<text x="316" y="614" font-size="12" fill="#77777d" font-weight="400" text-anchor="start" font-family="'Adwaita Mono',monospace">5012f93</text>
+<text x="376" y="614" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">fix: handle older search schemas and literal excerpt markers</text>
+<circle cx="293" cy="634" r="4.5" fill="#fff" stroke="#26a269" stroke-width="2.4"/>
+<text x="316" y="638" font-size="12" fill="#77777d" font-weight="400" text-anchor="start" font-family="'Adwaita Mono',monospace">dabaeea</text>
+<text x="376" y="638" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">feat: configure GNOME Activities result details in Preferences</text>
+<text x="316" y="662" font-size="12.5" fill="#1c71d8" font-weight="400" text-anchor="start">2 more commits</text>
+<line x1="270" y1="680" x2="1050" y2="680" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(285 697) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="316" y="701" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME search result fields plan</text>
+<text x="316" y="718" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:31 · 4 messages</text>
+<path d="M998 698l7.5 13h-15z" stroke="#c64600" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="998" y1="703" x2="998" y2="706" stroke="#c64600" stroke-width="1.7"/>
+<path d="M1028 700l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="270" y1="730" x2="1050" y2="730" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(285 747) scale(1.0)">
+  <path fill="#3d3d42" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/>
+</g>
+<text x="316" y="751" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME Search result fields</text>
+<text x="316" y="768" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:22 · 11 messages</text>
+<path d="M1028 750l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="270" y1="780" x2="1050" y2="780" stroke="#ececef" stroke-width="1"/>
+<g transform="translate(285 797) scale(1.0)">
+  <path fill="#3d3d42" d="M 14.8546 6.5474 a 3.9898 3.9898 0 0 0 -0.3438 -3.2739 4.0308 4.0308 0 0 0 -4.3399 -1.9333 A 4.0434 4.0434 0 0 0 3.3205 2.7879 a 3.9898 3.9898 0 0 0 -2.6651 1.9333 4.0308 4.0308 0 0 0 0.4951 4.7311 3.9867 3.9867 0 0 0 0.3407 3.2738 4.034 4.034 0 0 0 4.3431 1.9334 A 3.9898 3.9898 0 0 0 8.8399 16 a 4.0371 4.0371 0 0 0 3.8479 -2.8039 3.9929 3.9929 0 0 0 2.6651 -1.9334 4.0371 4.0371 0 0 0 -0.4983 -4.7153 z m -6.0147 8.4054 a 2.9837 2.9837 0 0 1 -1.9176 -0.6939 l 0.0946 -0.0536 3.1855 -1.8388 a 0.5299 0.5299 0 0 0 0.2618 -0.4542 v -4.4913 l 1.3467 0.7791 a 0.0473 0.0473 0 0 1 0.0253 0.0347 v 3.7217 a 3.0027 3.0027 0 0 1 -2.9963 2.9963 z m -6.4405 -2.7503 a 2.9805 2.9805 0 0 1 -0.3564 -2.0091 l 0.0947 0.0568 3.1887 1.8388 a 0.5141 0.5141 0 0 0 0.5204 0 l 3.8952 -2.2457 v 1.5549 a 0.0536 0.0536 0 0 1 -0.0221 0.041 L 6.4933 13.3001 a 2.9995 2.9995 0 0 1 -4.0939 -1.0976 z M 1.5605 5.2637 a 2.99 2.99 0 0 1 1.577 -1.3152 V 7.7333 a 0.5109 0.5109 0 0 0 0.2586 0.451 l 3.8763 2.2362 -1.3467 0.779 a 0.0505 0.0505 0 0 1 -0.0473 0 l -3.2202 -1.8577 A 3.0027 3.0027 0 0 1 1.5605 5.248 z m 11.0642 2.5705 L 8.7359 5.576 10.0795 4.8 a 0.0505 0.0505 0 0 1 0.0473 0 l 3.2202 1.8609 a 2.9963 2.9963 0 0 1 -0.451 5.4028 v -3.7848 a 0.5267 0.5267 0 0 0 -0.2713 -0.4447 z m 1.3405 -2.0154 l -0.0947 -0.0568 -3.1823 -1.8545 a 0.5173 0.5173 0 0 0 -0.5236 0 L 6.2727 6.1531 V 4.5983 a 0.0441 0.0441 0 0 1 0.0189 -0.041 l 3.2202 -1.8577 a 2.9995 2.9995 0 0 1 4.4535 3.1067 z M 5.5377 8.5753 l -1.3467 -0.7759 a 0.0536 0.0536 0 0 1 -0.0253 -0.0378 V 4.0495 a 2.9995 2.9995 0 0 1 4.9171 -2.3025 l -0.0947 0.0537 L 5.8027 3.6393 a 0.5299 0.5299 0 0 0 -0.2618 0.4542 z m 0.7317 -1.5769 l 1.7347 -0.9999 1.7379 0.9999 v 1.9996 l -1.7316 0.9998 -1.7378 -0.9998 Z"/>
+</g>
+<text x="316" y="801" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Your take on the GNOME search exploration</text>
+<text x="316" y="818" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:10 · 9 messages</text>
+<path d="M1028 800l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="293" y1="818" x2="293" y2="838" stroke="#c9c9cf" stroke-width="2"/>
+<circle cx="293" cy="838" r="4.5" fill="#fff" stroke="#26a269" stroke-width="2.4"/>
+<text x="316" y="842" font-size="12" fill="#77777d" font-weight="400" text-anchor="start" font-family="'Adwaita Mono',monospace">25c70fb</text>
+<text x="376" y="842" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">docs: record GNOME search result field decisions</text>
+<text x="660.0" y="882" font-size="12.5" fill="#1c71d8" font-weight="400" text-anchor="middle">Show 3 more sessions</text>
+<circle cx="1098" cy="147" r="10" fill="#c01c28"/>
+<text x="1098" y="151" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<line x1="1072" y1="147" x2="1088" y2="147" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="387" r="10" fill="#c01c28"/>
+<text x="1098" y="391" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<line x1="1072" y1="387" x2="1088" y2="387" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="443" r="10" fill="#c01c28"/>
+<text x="1098" y="447" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<line x1="1072" y1="443" x2="1088" y2="443" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="586" r="10" fill="#c01c28"/>
+<text x="1098" y="590" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<line x1="1072" y1="586" x2="1088" y2="586" stroke="#c01c28" stroke-width="1.2"/>
+<line x1="1072" y1="586" x2="1088" y2="586" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1128" cy="100" r="10" fill="#c01c28"/>
+<text x="1128" y="104" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="1148" y="105" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Absence is stated, not judged</text>
+<text x="1148" y="123" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">The header says no commit was found. It does</text>
+<text x="1148" y="140" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">not say that nothing landed: a quiet commit</text>
+<text x="1148" y="157" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">(git commit -q) prints no hash.</text>
+<circle cx="1128" cy="190" r="10" fill="#c01c28"/>
+<text x="1128" y="194" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="1148" y="195" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">A miss, shown as it is</text>
+<text x="1148" y="213" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">This session did commit, with -q. Its row looks</text>
+<text x="1148" y="230" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">like any other session. No guess from the</text>
+<text x="1148" y="247" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">clock, no lookup in the repository.</text>
+<circle cx="1128" cy="280" r="10" fill="#c01c28"/>
+<text x="1128" y="284" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="1148" y="285" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">The title is the branch</text>
+<text x="1148" y="303" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">git prints [branch hash] subject. Branch names</text>
+<text x="1148" y="320" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">title the burst, so a job spread over three</text>
+<text x="1148" y="337" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">assistants reads as one job.</text>
+<circle cx="1128" cy="370" r="10" fill="#c01c28"/>
+<text x="1128" y="374" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="1148" y="375" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Commits sit under their session</text>
+<text x="1148" y="393" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Commits made by subagents roll up to their</text>
+<text x="1148" y="410" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">parent session. Activating one opens the</text>
+<text x="1148" y="427" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">transcript at the matching tool call.</text>
+<rect x="1118" y="560" width="292" height="172" rx="10" fill="#fff" stroke="#dcdce0"/>
+<text x="1134" y="584" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Coverage on a real project</text>
+<text x="1134" y="608" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Kimi Code</text>
+<text x="1394" y="608" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">11 of 11</text>
+<text x="1134" y="630" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">OpenCode</text>
+<text x="1394" y="630" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">635 of 870</text>
+<text x="1134" y="652" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Codex</text>
+<text x="1394" y="652" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">158 of 230</text>
+<text x="1134" y="674" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Claude Code</text>
+<text x="1394" y="674" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">0 of 67</text>
+<text x="1134" y="702" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="start">git commit calls whose output shows a hash.</text>
+<text x="1134" y="719" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="start">Claude Code used -q in 63 of its 67 calls.</text>
+</svg>

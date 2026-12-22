@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1396" viewBox="0 0 1180 1396" font-family="'Adwaita Sans', Cantarell, Inter, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Project page: days in the sidebar, the selected day in the content area</title>
+<desc id="d">A 1080 pixel wide window. The sidebar lists the days of one project. The content shows the eight sessions of Thursday 17 December in the order they stopped, ending with an expanded row that quotes the last exchange. Below it, a narrow window shows the newest day.</desc>
+<defs><filter id="sh" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity=".18"/></filter>
+<g id="oc"><g fill="#2e3436">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g></g>
+<g id="cx"><path fill="#2e3436" d="M 14.8546 6.5474 a 3.9898 3.9898 0 0 0 -0.3438 -3.2739 4.0308 4.0308 0 0 0 -4.3399 -1.9333 A 4.0434 4.0434 0 0 0 3.3205 2.7879 a 3.9898 3.9898 0 0 0 -2.6651 1.9333 4.0308 4.0308 0 0 0 0.4951 4.7311 3.9867 3.9867 0 0 0 0.3407 3.2738 4.034 4.034 0 0 0 4.3431 1.9334 A 3.9898 3.9898 0 0 0 8.8399 16 a 4.0371 4.0371 0 0 0 3.8479 -2.8039 3.9929 3.9929 0 0 0 2.6651 -1.9334 4.0371 4.0371 0 0 0 -0.4983 -4.7153 z m -6.0147 8.4054 a 2.9837 2.9837 0 0 1 -1.9176 -0.6939 l 0.0946 -0.0536 3.1855 -1.8388 a 0.5299 0.5299 0 0 0 0.2618 -0.4542 v -4.4913 l 1.3467 0.7791 a 0.0473 0.0473 0 0 1 0.0253 0.0347 v 3.7217 a 3.0027 3.0027 0 0 1 -2.9963 2.9963 z m -6.4405 -2.7503 a 2.9805 2.9805 0 0 1 -0.3564 -2.0091 l 0.0947 0.0568 3.1887 1.8388 a 0.5141 0.5141 0 0 0 0.5204 0 l 3.8952 -2.2457 v 1.5549 a 0.0536 0.0536 0 0 1 -0.0221 0.041 L 6.4933 13.3001 a 2.9995 2.9995 0 0 1 -4.0939 -1.0976 z M 1.5605 5.2637 a 2.99 2.99 0 0 1 1.577 -1.3152 V 7.7333 a 0.5109 0.5109 0 0 0 0.2586 0.451 l 3.8763 2.2362 -1.3467 0.779 a 0.0505 0.0505 0 0 1 -0.0473 0 l -3.2202 -1.8577 A 3.0027 3.0027 0 0 1 1.5605 5.248 z m 11.0642 2.5705 L 8.7359 5.576 10.0795 4.8 a 0.0505 0.0505 0 0 1 0.0473 0 l 3.2202 1.8609 a 2.9963 2.9963 0 0 1 -0.451 5.4028 v -3.7848 a 0.5267 0.5267 0 0 0 -0.2713 -0.4447 z m 1.3405 -2.0154 l -0.0947 -0.0568 -3.1823 -1.8545 a 0.5173 0.5173 0 0 0 -0.5236 0 L 6.2727 6.1531 V 4.5983 a 0.0441 0.0441 0 0 1 0.0189 -0.041 l 3.2202 -1.8577 a 2.9995 2.9995 0 0 1 4.4535 3.1067 z M 5.5377 8.5753 l -1.3467 -0.7759 a 0.0536 0.0536 0 0 1 -0.0253 -0.0378 V 4.0495 a 2.9995 2.9995 0 0 1 4.9171 -2.3025 l -0.0947 0.0537 L 5.8027 3.6393 a 0.5299 0.5299 0 0 0 -0.2618 0.4542 z m 0.7317 -1.5769 l 1.7347 -0.9999 1.7379 0.9999 v 1.9996 l -1.7316 0.9998 -1.7378 -0.9998 Z"/></g>
+<g id="cc"><path fill="#2e3436" d="m 3.1429 10.637 3.1449 -1.7647 0.0527 -0.1538 -0.0527 -0.085 h -0.1538 l -0.5262 -0.0324 -1.7971 -0.0486 -1.5583 -0.0647 -1.5097 -0.0809 -0.3805 -0.081 -0.3562 -0.4695 0.0364 -0.2348 0.3198 -0.2145 0.4573 0.0405 1.0119 0.0688 1.5178 0.1052 1.1009 0.0648 1.6312 0.17 h 0.2591 l 0.0364 -0.1053 -0.0891 -0.0647 -0.0688 -0.0648 L 4.6487 6.5571 l -1.7 -1.1253 -0.8904 -0.6476 -0.4817 -0.3279 -0.2429 -0.3076 -0.1052 -0.6719 0.4371 -0.4817 0.5869 0.0405 0.1497 0.0405 0.595 0.4573 1.2709 0.9836 1.6595 1.2224 0.2429 0.2023 0.0971 -0.0688 0.0121 -0.0485 -0.1093 -0.1822 -0.9026 -1.6311 -0.9633 -1.6595 -0.429 -0.688 -0.1133 -0.4129 c -0.0405 -0.17 -0.0688 -0.3116 -0.0688 -0.4857 L 4.1913 0.089 4.4665 0 l 0.6638 0.0891 0.2793 0.2428 0.4128 0.9431 0.6679 1.4855 1.0362 2.0197 0.3035 0.599 0.1619 0.5545 0.0607 0.17 h 0.1053 v -0.0971 l 0.085 -1.1373 0.1579 -1.3965 0.1538 -1.7971 0.0526 -0.5059 0.2509 -0.6071 0.4979 -0.3279 0.3885 0.1862 0.3198 0.4573 -0.0445 0.2955 -0.1902 1.2345 -0.3724 1.9347 -0.2429 1.2953 h 0.1417 l 0.1619 -0.1619 0.6557 -0.8702 1.1009 -1.3762 0.4857 -0.5464 0.5667 -0.6031 0.3643 -0.2874 h 0.6881 l 0.506 0.7529 -0.2267 0.7771 -0.7083 0.8985 -0.5869 0.7609 -0.8419 1.1333 -0.5262 0.9067 0.0486 0.0729 0.1255 -0.0122 1.9023 -0.4047 1.0281 -0.1863 1.2264 -0.2105 0.5545 0.2591 0.0607 0.2631 -0.2185 0.5383 -1.3113 0.3238 -1.5381 0.3076 -2.2909 0.5424 -0.0283 0.0203 0.0324 0.0405 1.0321 0.0971 0.4412 0.0243 h 1.0807 l 2.0117 0.1498 0.5261 0.348 0.3157 0.4251 -0.0527 0.3238 -0.8095 0.4129 -1.0929 -0.2591 -2.55 -0.6071 -0.8742 -0.2186 h -0.1215 v 0.0729 l 0.7286 0.7124 1.3357 1.2061 1.6717 1.5543 0.085 0.3845 -0.2145 0.3036 -0.2267 -0.0324 -1.4693 -1.105 -0.5667 -0.4979 -1.2831 -1.0807 h -0.085 v 0.1133 l 0.2955 0.4331 1.5624 2.3476 0.0809 0.7205 -0.1133 0.2347 -0.4047 0.1417 -0.4453 -0.0809 -0.9147 -1.2831 L 9.5867 11.9727 l -0.7609 -1.2952 -0.0931 0.0527 -0.4493 4.8368 -0.2104 0.2469 -0.4857 0.1862 -0.4047 -0.3076 -0.2145 -0.4979 0.2145 -0.9835 0.2591 -1.2831 0.2105 -1.02 0.1902 -1.2669 0.1133 -0.4209 -0.0081 -0.0283 -0.0931 0.0121 -0.9552 1.3115 -1.4531 1.9631 -1.1495 1.2304 -0.2752 0.1093 -0.4776 -0.2469 0.0445 -0.4412 0.2672 -0.3926 1.5907 -2.0238 0.9593 -1.2547 0.6193 -0.7245 -0.0041 -0.1053 h -0.0364 l -4.2257 2.7443 -0.7529 0.0971 -0.3238 -0.3036 0.0405 -0.4978 0.1538 -0.1619 1.2709 -0.8743 Z"/></g>
+<g id="km"><g fill="#2e3436">
+    <path d="M 3 4 H 5 V 13 H 3 Z M 7.6 4.6 H 10.4 L 5 10 V 7.2 Z M 5 7.2 L 10.8 13 H 8 L 5 10 Z" />
+    <circle cx="13" cy="3.2" r="1.8" />
+  </g></g>
+<clipPath id="w"><rect x="50" y="84" width="1080" height="782" rx="15"/></clipPath><clipPath id="n"><rect x="50" y="966" width="380" height="396" rx="15"/></clipPath></defs>
+<rect width="1180" height="1396" fill="#ffffff"/>
+<text x="50" y="38" font-size="21" font-weight="700" fill="#2e3436" text-anchor="start">Proposal B: the day is the row, the session is a file</text>
+<text x="50" y="62" font-size="13.5" font-weight="400" fill="#6b6f72" text-anchor="start">Thursday selected. Quoted messages are illustrative; the rest is the shared sample, which ends at 10 December.</text>
+<rect x="50" y="84" width="1080" height="782" rx="15" fill="#fafafb" filter="url(#sh)"/><g clip-path="url(#w)">
+<rect x="50" y="84" width="1080" height="782" fill="#fafafb"/><rect x="50" y="131" width="310" height="782" fill="#ebebed"/>
+<line x1="360.5" y1="131" x2="360.5" y2="866" stroke="#d9d9dc" stroke-width="1"/>
+<path d="M11 6.5a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0M10 10L14 14" transform="translate(68 100)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 3.5h12v10.5h-12zM2 6.5h12M5 1.5v2M11 1.5v2" transform="translate(110 100)" fill="none" stroke="#2e3436" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="590" y="105" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="middle">sessions-chronicle</text>
+<text x="590" y="122" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="middle">904 sessions</text>
+<path d="M2 4h12M2 8h12M2 12h12" transform="translate(1008 100)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1036" y="92" width="34" height="32" rx="8" fill="#e4e4e6"/>
+<path d="M2 3h12v10h-12zM6.5 3v10" transform="translate(1045 100)" fill="none" stroke="#2e3436" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1104" cy="108" r="12" fill="#e4e4e6"/>
+<path d="M-3.5-3.5L3.5 3.5M3.5-3.5L-3.5 3.5" transform="translate(1104 108)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 0L0 5L5 10" transform="translate(70 149)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="159" font-size="14" font-weight="600" fill="#2e3436" text-anchor="start">All projects</text>
+<text x="70" y="195" font-size="12.5" font-weight="700" fill="#6b6f72" text-anchor="start">Last 7 days</text>
+<text x="70" y="227" font-size="14" font-weight="700" fill="#2e3436" text-anchor="start">Mon 21 December</text>
+<text x="340" y="227" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">14:28 – 14:32</text>
+<text x="70" y="249" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">Next features from the GitHub reports</text>
+<text x="70" y="270" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">1 session</text>
+<use href="#oc" transform="translate(324 258) scale(0.875)"/>
+<text x="70" y="311" font-size="14" font-weight="700" fill="#2e3436" text-anchor="start">Sun 20 December</text>
+<text x="340" y="311" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">15:58 – 16:15</text>
+<text x="70" y="333" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">Product assessment and reorientation</text>
+<text x="70" y="354" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">2 sessions</text>
+<use href="#oc" transform="translate(324 342) scale(0.875)"/>
+<text x="70" y="395" font-size="14" font-weight="700" fill="#2e3436" text-anchor="start">Fri 18 December</text>
+<text x="340" y="395" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">13:52 – 19:13</text>
+<text x="70" y="417" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">PR 245 code review</text>
+<text x="70" y="438" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">3 sessions</text>
+<use href="#cc" transform="translate(324 426) scale(0.875)"/>
+<rect x="58" y="457" width="294" height="80" rx="9" fill="#bdd3ee"/>
+<text x="70" y="479" font-size="14" font-weight="700" fill="#2e3436" text-anchor="start">Thu 17 December</text>
+<text x="340" y="479" font-size="12.5" font-weight="400" fill="#3d4246" text-anchor="end">21:53 – 02:54</text>
+<text x="70" y="501" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">GNOME search result fields, subage…</text>
+<text x="70" y="522" font-size="12.5" font-weight="400" fill="#3d4246" text-anchor="start">8 sessions</text>
+<use href="#cc" transform="translate(324 510) scale(0.875)"/>
+<use href="#cx" transform="translate(302 510) scale(0.875)"/>
+<use href="#oc" transform="translate(280 510) scale(0.875)"/>
+<text x="70" y="563" font-size="14" font-weight="700" fill="#2e3436" text-anchor="start">Wed 16 December</text>
+<text x="340" y="563" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">19:18 – 20:09</text>
+<text x="70" y="585" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">Code review of diff or PR</text>
+<text x="70" y="606" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">2 sessions</text>
+<use href="#cx" transform="translate(324 594) scale(0.875)"/>
+<use href="#cc" transform="translate(302 594) scale(0.875)"/>
+<text x="70" y="649" font-size="12.5" font-weight="700" fill="#6b6f72" text-anchor="start">December</text>
+<text x="70" y="681" font-size="14" font-weight="700" fill="#2e3436" text-anchor="start">Thu 10 December</text>
+<text x="340" y="681" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">11:31 – 14:09</text>
+<text x="70" y="703" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">Configurable GNOME overview inform…</text>
+<text x="70" y="724" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">2 sessions</text>
+<use href="#cc" transform="translate(324 712) scale(0.875)"/>
+<use href="#cx" transform="translate(302 712) scale(0.875)"/>
+<text x="384" y="168" font-size="21" font-weight="700" fill="#2e3436" text-anchor="start">Thursday 17 December</text>
+<text x="384" y="190" font-size="13.5" font-weight="400" fill="#6b6f72" text-anchor="start">21:53 to 02:54 on Friday  ·  8 sessions</text>
+<rect x="384" y="206" width="722" height="570" rx="12" fill="#fff" stroke="#dedee0"/>
+<text x="470" y="231" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">22:07</text>
+<text x="470" y="249" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="end">from 21:53</text>
+<use href="#oc" transform="translate(486 228) scale(1.0)"/>
+<text x="518" y="231" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">Update the choosing-code-model skill</text>
+<text x="518" y="251" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">“The skill now lists the current models, with one example each.”</text>
+<text x="1068" y="240" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">Started 3 December</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 231)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="266" x2="1106" y2="266" stroke="#e3e3e5" stroke-width="1"/>
+<text x="470" y="291" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">22:19</text>
+<text x="470" y="309" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="end">from 22:10</text>
+<use href="#cx" transform="translate(486 288) scale(1.0)"/>
+<text x="518" y="291" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">Your take on the GNOME search exploration</text>
+<text x="518" y="311" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">“The exploration holds up. I would drop the second result line.”</text>
+<text x="1068" y="300" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">9 messages</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 291)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="326" x2="1106" y2="326" stroke="#e3e3e5" stroke-width="1"/>
+<text x="470" y="361" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">22:22</text>
+<use href="#cc" transform="translate(486 348) scale(1.0)"/>
+<text x="518" y="351" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">GNOME search result fields</text>
+<text x="518" y="371" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">You: “Which fields can a search result show?”</text>
+<text x="1040" y="360" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">3 messages</text>
+<circle cx="1060" cy="356" r="7" fill="#c01c28"/>
+<path d="M0-3.5v4M0 3.4v.1" transform="translate(1060 356)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0L5 5L0 10" transform="translate(1082 351)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="386" x2="1106" y2="386" stroke="#e3e3e5" stroke-width="1"/>
+<text x="470" y="421" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">22:29</text>
+<use href="#cx" transform="translate(486 408) scale(1.0)"/>
+<text x="518" y="411" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">Your take on the last commit</text>
+<text x="518" y="431" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">“The commit does one thing, and its tests cover it.”</text>
+<text x="1068" y="420" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">3 messages</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 411)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="446" x2="1106" y2="446" stroke="#e3e3e5" stroke-width="1"/>
+<text x="470" y="471" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">22:30</text>
+<text x="470" y="489" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="end">from 22:22</text>
+<use href="#cc" transform="translate(486 468) scale(1.0)"/>
+<text x="518" y="471" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">GNOME Search result fields</text>
+<text x="518" y="491" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">“A result has a title, a description and an icon.”</text>
+<text x="1068" y="480" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">11 messages</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 471)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="506" x2="1106" y2="506" stroke="#e3e3e5" stroke-width="1"/>
+<text x="470" y="531" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">22:36</text>
+<text x="470" y="549" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="end">from 22:31</text>
+<use href="#oc" transform="translate(486 528) scale(1.0)"/>
+<text x="518" y="531" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">GNOME search result fields plan</text>
+<text x="518" y="551" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">You: “Write the plan from the exploration.”</text>
+<text x="1040" y="540" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">4 messages</text>
+<circle cx="1060" cy="536" r="7" fill="#c01c28"/>
+<path d="M0-3.5v4M0 3.4v.1" transform="translate(1060 536)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 0L5 5L0 10" transform="translate(1082 531)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="566" x2="1106" y2="566" stroke="#e3e3e5" stroke-width="1"/>
+<text x="470" y="591" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">02:51</text>
+<text x="470" y="609" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="end">from 02:16</text>
+<use href="#cc" transform="translate(486 588) scale(1.0)"/>
+<text x="518" y="591" font-size="14.5" font-weight="400" fill="#2e3436" text-anchor="start">PR 242 code review</text>
+<text x="518" y="611" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">“Three findings, all fixed on the branch.”</text>
+<text x="1068" y="600" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="end">19 messages  ·  3 edits</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 591)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="384" y1="626" x2="1106" y2="626" stroke="#e3e3e5" stroke-width="1"/>
+<path d="M384 626h722v138a12 12 0 0 1-12 12h-698a12 12 0 0 1-12-12z" fill="#eef4fc"/>
+<text x="470" y="651" font-size="14" font-weight="700" fill="#2e3436" text-anchor="end">02:54</text>
+<text x="470" y="669" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="end">from 22:38</text>
+<use href="#oc" transform="translate(486 648) scale(1.0)"/>
+<text x="518" y="651" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">GNOME search result fields, subagent plan</text>
+<text x="518" y="671" font-size="12.5" font-weight="400" fill="#4a5054" text-anchor="start">Stopped here  ·  27 messages  ·  16 edits</text>
+<text x="518" y="702" font-size="12.5" font-weight="700" fill="#4a5054" text-anchor="start">You</text>
+<text x="598" y="702" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">“Run the last task, then the full test suite.”</text>
+<text x="518" y="728" font-size="12.5" font-weight="700" fill="#4a5054" text-anchor="start">OpenCode</text>
+<text x="598" y="728" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">“All tasks are done and the suite passes. The branch is</text>
+<text x="598" y="748" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">ready for a pull request.”</text>
+<rect x="976" y="640" width="84" height="32" rx="8" fill="#3584e4"/>
+<text x="1018" y="661" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Resume</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 651)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="384" y="790" width="722" height="52" rx="12" fill="#fff" stroke="#dedee0"/>
+<text x="400" y="813" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">Previous day</text>
+<text x="400" y="831" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">Wed 16 December  ·  Code review of diff or PR</text>
+<path d="M0 0L5 5L0 10" transform="translate(1082 811)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="50" y="84" width="1080" height="782" rx="15" fill="none" stroke="#cfcfd2"/>
+<line x1="34" y1="159" x2="57" y2="159" stroke="#613583" stroke-width="1.4"/>
+<circle cx="24" cy="159" r="12" fill="#613583"/>
+<text x="24" y="163.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<line x1="34" y1="497" x2="57" y2="497" stroke="#613583" stroke-width="1.4"/>
+<circle cx="24" cy="497" r="12" fill="#613583"/>
+<text x="24" y="501.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<line x1="1112" y1="236" x2="1146" y2="236" stroke="#613583" stroke-width="1.4"/>
+<circle cx="1156" cy="236" r="12" fill="#613583"/>
+<text x="1156" y="240.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<line x1="1112" y1="536" x2="1146" y2="536" stroke="#613583" stroke-width="1.4"/>
+<circle cx="1156" cy="536" r="12" fill="#613583"/>
+<text x="1156" y="540.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<line x1="1112" y1="701" x2="1146" y2="701" stroke="#613583" stroke-width="1.4"/>
+<circle cx="1156" cy="701" r="12" fill="#613583"/>
+<text x="1156" y="705.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="50" y="938" font-size="15" font-weight="700" fill="#2e3436" text-anchor="start">What a project opens on, at 380 px</text>
+<text x="50" y="957" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">The newest day. The day list becomes an overlay.</text>
+<rect x="50" y="966" width="380" height="396" rx="15" fill="#fafafb" stroke="#cfcfd2" filter="url(#sh)"/>
+<path d="M11 6.5a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0M10 10L14 14" transform="translate(66 982)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 3.5h12v10.5h-12zM2 6.5h12M5 1.5v2M11 1.5v2" transform="translate(100 982)" fill="none" stroke="#2e3436" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="240" y="987" font-size="14" font-weight="700" fill="#2e3436" text-anchor="middle">sessions-chronicle</text>
+<text x="240" y="1004" font-size="11.5" font-weight="400" fill="#6b6f72" text-anchor="middle">904 sessions</text>
+<path d="M2 4h12M2 8h12M2 12h12" transform="translate(338 982)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2 3h12v10h-12zM6.5 3v10" transform="translate(368 982)" fill="none" stroke="#2e3436" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="410" cy="990" r="12" fill="#e4e4e6"/>
+<path d="M-3.5-3.5L3.5 3.5M3.5-3.5L-3.5 3.5" transform="translate(410 990)" fill="none" stroke="#2e3436" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="66" y="1046" font-size="19" font-weight="700" fill="#2e3436" text-anchor="start">Monday 21 December</text>
+<text x="66" y="1067" font-size="13" font-weight="400" fill="#6b6f72" text-anchor="start">Today  ·  14:28 to 14:32  ·  1 session</text>
+<rect x="62" y="1082" width="356" height="200" rx="12" fill="#eef4fc" stroke="#dedee0"/>
+<use href="#oc" transform="translate(78 1099) scale(1.0)"/>
+<text x="106" y="1112" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">Next features from the GitHub reports</text>
+<text x="106" y="1132" font-size="12.5" font-weight="400" fill="#4a5054" text-anchor="start">Stopped here at 14:32  ·  4 messages</text>
+<text x="78" y="1160" font-size="12.5" font-weight="700" fill="#4a5054" text-anchor="start">You</text>
+<text x="154" y="1160" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">“Which one should come first?”</text>
+<text x="78" y="1186" font-size="12.5" font-weight="700" fill="#4a5054" text-anchor="start">OpenCode</text>
+<text x="154" y="1186" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">“The project timeline. It is the only</text>
+<text x="154" y="1206" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">one that needs no new parser.”</text>
+<rect x="78" y="1234" width="84" height="32" rx="8" fill="#3584e4"/>
+<text x="120" y="1255" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Resume</text>
+<path d="M0 0L5 5L0 10" transform="translate(396 1108)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="62" y="1296" width="356" height="52" rx="12" fill="#fff" stroke="#dedee0"/>
+<text x="78" y="1319" font-size="12.5" font-weight="400" fill="#6b6f72" text-anchor="start">Previous day</text>
+<text x="78" y="1337" font-size="13.5" font-weight="400" fill="#2e3436" text-anchor="start">Sun 20 December  ·  Product assessment and…</text>
+<path d="M0 0L5 5L0 10" transform="translate(396 1317)" fill="none" stroke="#77767b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="476" cy="950" r="12" fill="#613583"/>
+<text x="476" y="954.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="500" y="955" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">Same sidebar, one level deeper</text>
+<text x="500" y="976" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">Choosing a project replaces the project list with its days. No third pane, and the</text>
+<text x="500" y="995" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">Sessions and Analytics tabs are gone from the header.</text>
+<circle cx="476" cy="1032" r="12" fill="#613583"/>
+<text x="476" y="1036.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="500" y="1037" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">A night of work stays in one row</text>
+<text x="500" y="1058" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">A new group starts after 4 hours without a message, and it belongs to the date on</text>
+<text x="500" y="1077" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">which it began. The row title is the session with the most messages that day.</text>
+<circle cx="476" cy="1114" r="12" fill="#613583"/>
+<text x="476" y="1118.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="500" y="1119" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">A session appears on each day it was used</text>
+<text x="500" y="1140" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">This one began on 3 December. Opening it here lands on the first message of</text>
+<text x="500" y="1159" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">Thursday, not on the first message of the file.</text>
+<circle cx="476" cy="1196" r="12" fill="#613583"/>
+<text x="476" y="1200.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="500" y="1201" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">Error endings show what you had asked</text>
+<text x="500" y="1222" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">When a session broke off, the row quotes your last message instead of the reply.</text>
+<text x="500" y="1241" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">Every other row quotes the assistant’s last message, word for word.</text>
+<circle cx="476" cy="1278" r="12" fill="#613583"/>
+<text x="476" y="1282.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="500" y="1283" font-size="14.5" font-weight="700" fill="#2e3436" text-anchor="start">The last session to stop is always at the bottom</text>
+<text x="500" y="1304" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">Rows are ordered by the time they stopped. The final row is expanded with both</text>
+<text x="500" y="1323" font-size="13" font-weight="400" fill="#4a5054" text-anchor="start">sides of the last exchange, and it is the only one with a Resume button.</text>
+</svg>

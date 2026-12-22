@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" font-family="'Adwaita Sans','Cantarell','Inter',system-ui,sans-serif" role="img"><title>Proposal E: project page, Files</title>
+<rect width="1440" height="920" fill="#f4f4f6"/>
+<text x="30" y="36" font-size="19" fill="#2e2e33" font-weight="700" text-anchor="start">Proposal E: a page for each project. Files (#247), second release</text>
+<text x="30" y="58" font-size="13" fill="#5a5a60" font-weight="400" text-anchor="start">The same list, limited to one file. The lines under a session are tool calls instead of prompts.</text>
+<rect x="32" y="85" width="1050" height="810" rx="14" fill="#000" opacity="0.08"/>
+<rect x="30" y="80" width="1050" height="810" rx="12" fill="#fafafb" stroke="#cfcfd4"/>
+<path d="M60 100l-6 6l6 6" stroke="#2e2e33" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="555.0" y="111" font-size="14.5" fill="#2e2e33" font-weight="700" text-anchor="middle">sessions-chronicle</text>
+<circle cx="1052" cy="106" r="12" fill="#e6e6e9"/>
+<path d="M1048 102l8 8m0 -8l-8 8" stroke="#2e2e33" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1006" y1="102" x2="1019" y2="102" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="1006" y1="106" x2="1019" y2="106" stroke="#2e2e33" stroke-width="1.7"/>
+<line x1="1006" y1="110" x2="1019" y2="110" stroke="#2e2e33" stroke-width="1.7"/>
+<text x="122" y="173" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">904 sessions over 230 active days · OpenCode 537, Codex 271, Claude Code 71, Kimi Code 25</text>
+<rect x="806" y="152" width="184" height="34" rx="9" fill="#e9e9ec"/>
+<rect x="898" y="155" width="89" height="28" rx="7" fill="#fff" stroke="#d8d8dc"/>
+<text x="853" y="174" font-size="13.5" fill="#2e2e33" font-weight="600" text-anchor="middle">Days</text>
+<text x="942" y="174" font-size="13.5" fill="#2e2e33" font-weight="600" text-anchor="middle">Files</text>
+<rect x="120" y="216" width="290" height="34" rx="8" fill="#ebebee"/>
+<circle cx="138" cy="232" r="5" fill="none" stroke="#66666c" stroke-width="1.6"/>
+<path d="M142 236l3.5 3.5" stroke="#66666c" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="154" y="238" font-size="13.5" fill="#77777d" font-weight="400" text-anchor="start">Search files</text>
+<rect x="120" y="264" width="290" height="378" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<text x="136" y="286" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">preferences.rs</text>
+<text x="136" y="304" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">src/ui/modals</text>
+<text x="396" y="286" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">7 sessions</text>
+<rect x="121" y="319" width="288" height="52" rx="0" fill="#d5e4f7"/>
+<line x1="120" y1="318" x2="410" y2="318" stroke="#ececef" stroke-width="1"/>
+<text x="136" y="340" font-size="14" fill="#2e2e33" font-weight="600" text-anchor="start">shell_search.rs</text>
+<text x="136" y="358" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">crates/core/src/database</text>
+<text x="396" y="340" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">3 sessions</text>
+<line x1="120" y1="372" x2="410" y2="372" stroke="#ececef" stroke-width="1"/>
+<text x="136" y="394" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">shell_search.rs</text>
+<text x="136" y="412" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">crates/core/tests</text>
+<text x="396" y="394" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">2 sessions</text>
+<line x1="120" y1="426" x2="410" y2="426" stroke="#ececef" stroke-width="1"/>
+<text x="136" y="448" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">private_bus.rs</text>
+<text x="136" y="466" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">crates/search-provider/tests</text>
+<text x="396" y="448" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">3 sessions</text>
+<line x1="120" y1="480" x2="410" y2="480" stroke="#ececef" stroke-width="1"/>
+<text x="136" y="512" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">README.md</text>
+<text x="136" y="520" font-size="12" fill="#77777d" font-weight="400" text-anchor="start"></text>
+<text x="396" y="512" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">24 sessions</text>
+<line x1="120" y1="534" x2="410" y2="534" stroke="#ececef" stroke-width="1"/>
+<text x="136" y="556" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">db_worker.rs</text>
+<text x="136" y="574" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">crates/search-provider/src</text>
+<text x="396" y="556" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">2 sessions</text>
+<line x1="120" y1="588" x2="410" y2="588" stroke="#ececef" stroke-width="1"/>
+<text x="136" y="610" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">interface.rs</text>
+<text x="136" y="628" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">crates/search-provider/src</text>
+<text x="396" y="610" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="end">2 sessions</text>
+<text x="436" y="231" font-size="17" fill="#2e2e33" font-weight="700" text-anchor="start">shell_search.rs</text>
+<text x="436" y="250" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">crates/core/src/database</text>
+<text x="934" y="231" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="end">Show reads</text>
+<text x="934" y="249" font-size="11" fill="#77777d" font-weight="400" text-anchor="end">Codex reads are missing</text>
+<rect x="946" y="220" width="44" height="24" rx="12" fill="#d3d3d8"/>
+<circle cx="958" cy="232" r="10" fill="#fff"/>
+<text x="436" y="290" font-size="14.5" fill="#2e2e33" font-weight="700" text-anchor="start">Thursday 17 December</text>
+<rect x="434" y="302" width="556" height="205" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(450 321) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="480" y="325" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">GNOME search result fields, subagent plan</text>
+<text x="480" y="343" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:38 – Fri 02:54 · 5 edits to this file</text>
+<path d="M966 324l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="356" x2="974" y2="356" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="375" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:42</text>
+<text x="530" y="375" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="375" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Implement task 1: core rendering</text>
+<path d="M962 367l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="385" x2="974" y2="385" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="404" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:42</text>
+<text x="530" y="404" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="404" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Implement task 1: core rendering</text>
+<path d="M962 396l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="414" x2="974" y2="414" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="433" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:58</text>
+<text x="530" y="433" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="433" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix final review findings</text>
+<path d="M962 425l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="443" x2="974" y2="443" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="462" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:58</text>
+<text x="530" y="462" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="462" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix final review findings</text>
+<path d="M962 454l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="472" x2="974" y2="472" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="491" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">22:58</text>
+<text x="530" y="491" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="491" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix final review findings</text>
+<path d="M962 483l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="436" y="541" font-size="14.5" fill="#2e2e33" font-weight="700" text-anchor="start">Thursday 22 October</text>
+<rect x="434" y="553" width="556" height="89" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(450 572) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="480" y="576" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Execute plan: opencode-v2</text>
+<text x="480" y="594" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">1 edit to this file</text>
+<path d="M966 575l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="607" x2="974" y2="607" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="626" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">12:36</text>
+<text x="530" y="626" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="626" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Implement task 7: acceptance and docs</text>
+<path d="M962 618l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="436" y="676" font-size="14.5" fill="#2e2e33" font-weight="700" text-anchor="start">Tuesday 4 August</text>
+<rect x="434" y="688" width="556" height="176" rx="12" fill="#fff" stroke="#e2e2e6"/>
+<g transform="translate(450 707) scale(1.0)">
+  <g fill="#3d3d42">
+    <path fill-rule="evenodd" d="M 2 1 H 14 V 15 H 2 V 1 Z M 5 4 V 12 H 11 V 4 H 5 Z" />
+    <path opacity="0.5" d="M 5 8 H 11 V 12 H 5 V 8 Z" />
+  </g>
+</g>
+<text x="480" y="711" font-size="14" fill="#2e2e33" font-weight="400" text-anchor="start">Executing the GNOME search provider plan</text>
+<text x="480" y="729" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">27 edits to this file</text>
+<path d="M966 710l5 5l-5 5" stroke="#8b8b90" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="742" x2="974" y2="742" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="761" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">04:35</text>
+<text x="530" y="761" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="761" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix metadata clippy lint</text>
+<path d="M962 753l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="771" x2="974" y2="771" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="790" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">04:31</text>
+<text x="530" y="790" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="790" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix metadata tie ordering</text>
+<path d="M962 782l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="800" x2="974" y2="800" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="819" font-size="12" fill="#77777d" font-weight="400" text-anchor="start">04:31</text>
+<text x="530" y="819" font-size="13" fill="#2e2e33" font-weight="400" text-anchor="start">Edit</text>
+<text x="568" y="819" font-size="12.5" fill="#77777d" font-weight="400" text-anchor="start">Fix metadata tie ordering</text>
+<path d="M962 811l4 4l-4 4" stroke="#a5a5aa" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="480" y1="829" x2="974" y2="829" stroke="#f0f0f2" stroke-width="1"/>
+<text x="480" y="848" font-size="12.5" fill="#1c71d8" font-weight="400" text-anchor="start">Show 24 more edits</text>
+<circle cx="16" cy="345" r="10" fill="#c01c28"/>
+<text x="16" y="349" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<line x1="26" y1="345" x2="116" y2="345" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="232" r="10" fill="#c01c28"/>
+<text x="1098" y="236" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<line x1="1072" y1="232" x2="1088" y2="232" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1098" cy="370" r="10" fill="#c01c28"/>
+<text x="1098" y="374" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<line x1="1072" y1="370" x2="1088" y2="370" stroke="#c01c28" stroke-width="1.2"/>
+<circle cx="1128" cy="100" r="10" fill="#c01c28"/>
+<text x="1128" y="104" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="1148" y="105" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Same name, two files</text>
+<text x="1148" y="123" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">The folder is always shown. A path inside a</text>
+<text x="1148" y="140" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">git worktree counts as the same file.</text>
+<circle cx="1128" cy="173" r="10" fill="#c01c28"/>
+<text x="1128" y="177" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="1148" y="178" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Edits first</text>
+<text x="1148" y="196" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Reads outnumber edits about two to one, so</text>
+<text x="1148" y="213" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">they are off at first. The known gap is</text>
+<text x="1148" y="230" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">written beside the switch.</text>
+<circle cx="1128" cy="263" r="10" fill="#c01c28"/>
+<text x="1128" y="267" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="1148" y="268" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">One line, one tool call</text>
+<text x="1148" y="286" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">It opens that call in the transcript. The</text>
+<text x="1148" y="303" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">grey text is the task of the subagent that</text>
+<text x="1148" y="320" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">made it. The time is that of the message</text>
+<text x="1148" y="337" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">before it, because most OpenCode calls store</text>
+<text x="1148" y="354" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">none.</text>
+<rect x="1118" y="470" width="292" height="166" rx="10" fill="#fff" stroke="#dcdce0"/>
+<text x="1134" y="494" font-size="13.5" fill="#2e2e33" font-weight="700" text-anchor="start">Measured on this project</text>
+<text x="1134" y="520" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Read and edit calls</text>
+<text x="1394" y="520" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">19,381</text>
+<text x="1134" y="544" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Files touched</text>
+<text x="1394" y="544" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">1,290</text>
+<text x="1134" y="568" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Files edited</text>
+<text x="1394" y="568" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">777</text>
+<text x="1134" y="592" font-size="12.5" fill="#4c4c52" font-weight="400" text-anchor="start">Calls with a readable path</text>
+<text x="1394" y="592" font-size="12.5" fill="#2e2e33" font-weight="600" text-anchor="end">over 99%</text>
+<text x="1134" y="622" font-size="11.5" fill="#77777d" font-weight="400" text-anchor="start">No schema change is needed.</text>
+</svg>
