@@ -1,7 +1,7 @@
 # Project timeline — Exploration
 
 **Date**: 2026-12-21  
-**Status**: **Open**. The [recommendation](#recommendation) awaits the maintainer's decision.  
+**Status**: **Exploration complete** (2026-12-22). F is recommended, not yet approved for implementation.  
 **Issues**: [#92](https://github.com/supermaciz/sessions-chronicle/issues/92), also covering [#68](https://github.com/supermaciz/sessions-chronicle/issues/68) and [#247](https://github.com/supermaciz/sessions-chronicle/issues/247)  
 **Builds on**: [competitor analysis, 2026-10-23](2026-10-23-competitor-analysis-project-timeline-exploration.md) · [project views, 2026-03-14](2026-03-14-project-views-exploration.md) · [product assessment, 2026-12-20](../product-assessments/2026-12-20-product-assessment.md)  
 **Mockups**: [`docs/mockups/project-timeline/`](../mockups/project-timeline/)
@@ -10,7 +10,7 @@
 
 ## Summary
 
-**Recommendation: replace the Analytics tab with a Projects tab, where each project has its own page** ([Proposal E](#proposal-e-a-page-for-each-project)).
+**Recommendation: keep one project selector and add Timeline beside Sessions** ([Proposal F](#proposal-f-one-project-two-views)). Reuse E's day view without requiring users to find the same project in a second list.
 
 The first round produced four ways to show a project's history (A to D). The maintainer's feedback was that they mostly rework the main view, and that #68 and #247 should be considered too. Proposal E answers that, and reuses the best parts of the first four:
 
@@ -40,7 +40,7 @@ Two other open issues concern the same place in the app: #68 asks for project-le
 These figures come from the maintainer's own index (schema v24), for this repository's project. They describe one person, so they are evidence rather than rules.
 
 - **Size.** 904 top-level sessions. Median 3 per active day, maximum 19.
-- **One job is spread over several assistants.** Half the sessions (454) show no edits: reviews, opinions, plans. Of the bursts defined below, 121 of 323 mix assistants.
+- **Activity spans assistants.** Of the bursts defined below, 121 of 323 mix assistants. In 454 sessions no edits were detected. Some may be reviews, discussions or plans; incomplete tool call classification may hide edits in others. Neither a shared task nor the absence of edits can be inferred from these counts alone.
 - **A session's dates are not its working time.** 22 sessions span more than 12 hours, and one runs from 3 to 17 December. The median session lasts 11 minutes.
 - **Bursts exist.** Gaps between consecutive messages are rare between 3 and 8 hours. A 4-hour threshold gives 323 bursts.
 - **Midnight is the wrong place to cut a day.** It splits 70 of the 323 bursts. Cutting at 06:00 splits 1.
@@ -55,7 +55,7 @@ These affect any timeline and deserve their own fixes:
 
 ## Where the proposals agree
 
-- **The view belongs to one project.** A to D open it from the sidebar, E from its own tab.
+- **The view belongs to one project.** A to D and F open it from the sidebar, E from its own tab.
 - **A night of work stays on the day it began**, by a 06:00 cut or by the 4-hour rule.
 - **"Where did I leave off?" is answered with content**: the last reply, next to a Resume button.
 - **No charts, no AI-generated summary, no duration** presented as working time.
@@ -65,7 +65,7 @@ These affect any timeline and deserve their own fixes:
 Both designers reached the same conclusion, and I agree. The tab answers none of the three questions, and its only known user hardly opens it.
 
 - Removal deletes about 2,250 lines of app and core code and 1,130 lines of tests.
-- With E, Projects takes its place. With A to D, the header would show the project name, because a view switcher with one page has no purpose.
+- With E, Projects takes its place. With A to D or F, the header shows the selected project instead of a global view switcher.
 - Keep `src/ui/activity_bar.rs`, which the session summary uses.
 - Update the AppStream metadata and screenshot, the website and the docs.
 - Ship it as a separate pull request, so it can be reverted alone.
@@ -187,6 +187,23 @@ There is some research behind it. Parnin and DeLine ([CHI 2010](https://doi.org/
 
 ---
 
+## Proposal F: one project, two views
+
+*Keep the sidebar selection. Change what the main pane shows.*
+
+![Proposal F: the selected project with Timeline active beside Sessions](../mockups/project-timeline/proposal-f-context.svg)
+
+Selecting a project opens the existing filtered **Sessions** list. Only a selected project offers **Timeline**. All Sessions and Pinned keep their current behavior.
+
+- Timeline shows E's days, including one row per active day for a multi-day session. Expand a row to see that day's prompts and last reply. Resume is on the latest session.
+- Search, sort and date controls belong to Sessions. Switching to Timeline shows the full project history; returning to Sessions restores the query, filters and position.
+- Opening a prompt lands on that message. Back restores the project, day, expanded row, scroll position and keyboard focus.
+- Files could become a third view later. The timeline must be useful without it.
+
+**Strongest objection:** a contextual switch is easy to miss. Users may also expect a filtered list and its timeline to cover the same dates. Test whether they notice the scope change before adding more views.
+
+**Complexity: L.** One selector avoids a second project list, not the work of preserving two views' state.
+
 ## Comparison
 
 | Criterion | A. Grouped list | B. Day pages | C. Landed | D. What you asked | **E. Project page** |
@@ -212,24 +229,53 @@ A strip per day, with a bar for each run of messages, looked promising: bursts w
 
 ---
 
+### E vs F: where does review start?
+
+| Task | E — Projects tab | F — Selected project |
+|---|---|---|
+| Review the project already selected in Sessions | Switch tabs and locate the project | Switch to Timeline |
+| Decide which project to revisit | Dedicated overview ordered by last activity | Existing sidebar only |
+| Return from a transcript | Restore the originating tab and project page | Restore the originating project and mode |
+| Review a week or resume work | Same day view as F | Same day view as E |
+| Identify a burst | Partial: proximity within a day | Same limitation as E |
+| Assistant coverage and storage | Prompt filtering needed; no migration | Same as E |
+
+**Adoption hypotheses, not observed behavior.** These estimates assume users already select projects in the sidebar. The index records assistant activity, not how people navigate Sessions Chronicle.
+
+| Criterion | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|
+| Fits existing navigation habits | High | Medium | High | High | Low | High |
+| Risk of going unused | Low | Medium | Medium | Medium | High | Medium |
+
 ## Recommendation
 
-**Build E, in stages.** Each step is useful alone.
+**Prefer F for the first release.** The three questions start with a known project. E's distinct advantage is helping someone choose *which* project to revisit. Reconsider E if that becomes a recurring need or people cannot find F's switch.
 
 | Step | Content | Issue | Size |
 |---|---|---|---|
 | 1 | Remove Analytics, in its own pull request | | S |
 | 2 | Open a transcript at a given message or tool call | | S–M |
-| 3 | Projects tab, project page with Days, one line of facts | closes #92, answers #68 | L |
-| 4 | Files | closes #247 | M |
-| 5 | Search inside a project, then remove the project filter from Sessions | | M |
+| 3 | Contextual Timeline with days and one line of facts | #92, partial #68 | L |
+| 4 | Validate recurring use before expanding scope | | Two weeks of normal use |
 
-- **Why E over A:** A is cheaper and safer, but it only improves a list. E gives projects a place, and #247 a home. If only one small release is possible, choose A.
-- **Do not ship A's day headers as well.** Two lists grouped by day would blur the difference between the tabs.
-- **Step 1 can wait for step 3.** Released together, they spare users a version with a single tab.
+- **Why F over A:** A hides earlier activity for multi-day sessions. F preserves that history without changing the existing list.
+- Keep project filtering in Sessions. Evaluate project-scoped search only after observing real usage; do not schedule filter removal.
+- **Step 1 can ship with step 3**, while remaining independently revertible.
 - **Commits from C** can come later as lines under a session, where a missing one misleads nobody.
 
-Fix the two [existing problems](#existing-problems-found-on-the-way) separately. The activity counts matter most, because the page prints them.
+Fix the two [existing problems](#existing-problems-found-on-the-way) separately. Use message dates for Timeline, not `last_updated`. Keep unreliable edit counts out of the facts line.
+
+## Validation after release
+
+Ask someone unfamiliar with the view to explain what happened this week in a known project and open the relevant session without search or directions. Note whether they find Timeline and can return from the transcript without losing their place.
+
+For two weeks, record concrete examples during normal use, without telemetry:
+
+- Did the maintainer spontaneously choose Timeline over Sessions?
+- Did it help reconstruct work across multiple AI assistants?
+- Did it help resume interrupted work without opening several transcripts?
+
+Treat unprompted use on at least two separate days with a concrete example of either benefit as an initial signal, not proof of broad demand. If it is absent, distinguish lack of opportunity from difficulty discovering the view. Defer Files (#247) and additional analytics until recurring value is clear.
 
 ## Decisions
 
@@ -238,14 +284,14 @@ Settled with the maintainer:
 - **Analytics** is removed, in a separate pull request.
 - **A day starts at 06:00**, as a constant. A preference would be excessive.
 
-Still open:
+Recommended, pending maintainer approval:
 
-1. Adopt E as the direction?
-2. Reduce #68 to the line of facts and close it with step 3? I recommend yes.
-3. Remove the project filter from Sessions at step 5, or keep both? I recommend deciding after using the page.
+1. Choose F over E for #92.
+2. Limit #68 to the facts line and explicitly agree on the reduced scope before closing it.
+3. Keep the existing project filter in Sessions.
 
 ## Limits of this exploration
 
 - Nothing was prototyped in GTK. Queries were timed against the real index, but widget performance was not measured.
 - All usage figures come from one person.
-- Quoted replies and some prompts in the mockups are invented or paraphrased. In E, so are all project names but one.
+- Quoted replies and some prompts in the mockups are invented or paraphrased. In E and F, so are all project names but one.

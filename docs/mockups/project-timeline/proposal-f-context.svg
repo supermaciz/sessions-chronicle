@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="674" viewBox="0 0 1200 674" role="img" aria-labelledby="title desc">
+  <title id="title">Proposal F: Timeline within the selected project</title>
+  <desc id="desc">The project stays selected in the sidebar. A switch between Sessions and Timeline sits above the same days and sessions shown in proposal E.</desc>
+  <style>
+    text {font:14px 'Adwaita Sans', Cantarell, sans-serif; fill:#2e2e33}
+    .bold {font-weight:700} .muted {font-size:12px;fill:#696970}
+    .card {fill:white;stroke:#e2e2e6} .action {font-size:13px;font-weight:600;fill:white}
+    .arrow {fill:none;stroke:#77777d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <defs>
+    <g id="assistant" fill="#3d3d42">
+      <path fill-rule="evenodd" d="M2 1H14V15H2Z M5 4V12H11V4Z"/>
+      <path opacity=".5" d="M5 8H11V12H5Z"/>
+    </g>
+    <path id="open" class="arrow" d="M0 0l5 5-5 5"/>
+  </defs>
+  <rect width="1200" height="674" fill="#f4f4f6"/>
+  <text x="30" y="34" class="bold" style="font-size:19px">Proposal F: one project, two views</text>
+  <text x="30" y="57" class="muted">Select a project as usual, then switch to Timeline. The examples match proposal E and are illustrative.</text>
+  <rect x="32" y="85" width="1140" height="554" rx="14" opacity=".08"/>
+  <rect x="30" y="80" width="1140" height="554" rx="14" fill="#fafafb" stroke="#cfcfd4"/>
+  <path d="M44 81H265V633H44Q31 633 31 620V94Q31 81 44 81" fill="#ebebee"/>
+  <path d="M265 81V633" stroke="#d7d7dc"/>
+  <text x="52" y="113" class="bold">Sessions Chronicle</text>
+  <path d="M224 102h14m-14 5h14m-14 5h14" class="arrow"/>
+  <text x="53" y="161">All Sessions</text>
+  <text x="53" y="199">Pinned</text>
+  <text x="52" y="251" class="muted bold">Projects</text>
+  <rect x="41" y="264" width="213" height="38" rx="9" fill="#d2e3f7"/>
+  <text x="53" y="288" class="bold" style="fill:#174d91">sessions-chronicle</text>
+  <text x="53" y="328">notebook</text>
+  <text x="53" y="367">website</text>
+  <text x="717" y="113" text-anchor="middle" class="bold">sessions-chronicle</text>
+  <circle cx="1143" cy="107" r="12" fill="#e6e6e9"/>
+  <path d="M1139 103l8 8m0-8l-8 8" class="arrow"/>
+  <rect x="605" y="139" width="224" height="36" rx="10" fill="#e9e9ec"/>
+  <rect x="717" y="142" width="109" height="30" rx="8" class="card"/>
+  <text x="661" y="162" text-anchor="middle">Sessions</text>
+  <text x="772" y="162" text-anchor="middle" class="bold">Timeline</text>
+  <text x="305" y="209" class="muted">904 sessions over 230 active days · OpenCode 537, Codex 271, Claude Code 71, Kimi Code 25</text>
+  <text x="305" y="251" class="bold">Today</text>
+  <text x="1130" y="251" text-anchor="end" class="muted">1 session</text>
+  <rect x="304" y="264" width="826" height="158" rx="12" class="card"/>
+  <use href="#assistant" x="320" y="282"/>
+  <text x="350" y="295" class="bold">Next features from the GitHub reports</text>
+  <text x="350" y="314" class="muted">14:28 – 14:32 · 4 messages · 2 prompts</text>
+  <rect x="962" y="277" width="80" height="32" rx="8" fill="#3584e4"/>
+  <text x="1002" y="298" text-anchor="middle" class="action">Resume</text>
+  <rect x="1054" y="278" width="30" height="30" rx="7" fill="#e4e4e8"/>
+  <path d="M1064 295l5-5 5 5" class="arrow"/>
+  <use href="#open" x="1104" y="288"/>
+  <text x="350" y="343" class="muted">14:28</text>
+  <text x="403" y="343">Read the four GitHub reports and tell me what to build next</text>
+  <text x="350" y="370" class="muted">14:31</text>
+  <text x="403" y="370">And what is your gut feeling?</text>
+  <rect x="348" y="381" width="765" height="28" rx="7" fill="#f3f3f5"/>
+  <text x="359" y="400" class="muted bold">OpenCode</text>
+  <text x="441" y="400">“The project has reached the point where it must pick a direction.”</text>
+  <text x="305" y="463" class="bold">Yesterday</text>
+  <text x="1130" y="463" text-anchor="end" class="muted">2 sessions</text>
+  <rect x="304" y="476" width="826" height="116" rx="12" class="card"/>
+  <use href="#assistant" x="320" y="496"/>
+  <text x="350" y="501">Product assessment and reorientation</text>
+  <text x="350" y="520" class="muted">16:07 – 16:15 · 21 messages · 3 prompts</text>
+  <path d="M304 534h826" stroke="#ececef"/>
+  <use href="#assistant" x="320" y="554"/>
+  <text x="350" y="559">Commit the indexed files</text>
+  <text x="350" y="578" class="muted">15:58 – 15:59 · 6 messages · 2 prompts</text>
+  <path d="M1064 503l5 5 5-5m-10 58l5 5 5-5" class="arrow"/>
+  <use href="#open" x="1104" y="500"/>
+  <use href="#open" x="1104" y="558"/>
+</svg>
