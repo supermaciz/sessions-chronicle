@@ -18,7 +18,7 @@ See [SESSION_FORMAT_ANALYSIS.md](../SESSION_FORMAT_ANALYSIS.md) for cross-assist
 
 | Format | Path |
 |--------|------|
-| **Current (OpenCode V2)** | `~/.local/share/opencode/opencode.db` (default/latest/beta channels, SQLite WAL mode); `~/.local/share/opencode/opencode-<channel>.db` for other channels. Primary tables: `session_v2`, `session_message`, `session_part` (newer V2). |
+| **Current (OpenCode V2)** | `~/.local/share/opencode/opencode.db` (`latest`, `dev`, `beta`, `next`, and `prod` channels, SQLite WAL mode); `~/.local/share/opencode/opencode-<channel>.db` for other channels. Primary tables: `session_v2`, `session_message`, `session_part`. |
 | **SQLite V1 (≥ 2026-02-14, legacy read model under v2)** | Same database files. Tables: `session`, `message`, `part`. Last written by OpenCode v1; retained after the v2 migration. |
 | **Legacy (pre-migration)** | `~/.local/share/opencode/storage/` (JSON files, retained post-migration) |
 
@@ -171,6 +171,50 @@ Confirmed on 2026-10-14 from upstream `dev`
 > `automation.timeout` is added. Assistant messages and completed compactions
 > gain an optional `credentialID`. The reader reads none of these tables or
 > fields.
+>
+> **Format watch 2026-12-24 (tags v2.5.1 →
+> [v2.6.7](https://github.com/anomalyco/opencode/releases/tag/v2.6.7);
+> `dev` [`da459356`](https://github.com/anomalyco/opencode/commit/da459356658cc5b30365c74962bfa09eeb7ced4a);
+> npm `@opencode/cli` latest 2.6.7, legacy `opencode-ai` latest 1.19.6):**
+> v2.6.0 releases the previously `dev`-only optional `credentialID` on assistant
+> messages and completed compactions, the `blob_ref_v2` media link table, the
+> derived `session_asset` media index, and the non-session `automation.timeout`
+> column (`20261210063519_automation_timeout`).
+> For API-only V1 `/api/session` histories with no legacy `message` rows, the
+> V1→V2 migration also preserves their existing
+> `session_message` rows: upstream saves them in `migration_v1_api_message`,
+> restores them with `ON CONFLICT DO NOTHING` (rows already in the destination win
+> conflicts), and advances `event_sequence`. Sessions with legacy `message` rows
+> are still rebuilt from `message` / `part`. Its tests cover fresh, resumed, and
+> overlapping imports with inline V2 user/assistant payloads, a shape the local
+> reader already accepts. No real migrated database was sampled locally.
+>
+> v2.6.5 adds `session_v2.doorbell` (`NOT NULL DEFAULT false`) and
+> `session_v2_doorbell_idx` (`20261218030000_session_doorbell`). The migration
+> transfers `session_inbox.wake_on_restart` state to `doorbell` and clears the old
+> flags; `wake_on_restart` is now deprecated. The reader's explicit
+> `session_v2` column list is unaffected. v2.6.7 clears the non-session
+> `env_secret` table (`20261220221803_clear_env_secret`) while retaining it for
+> downgrade compatibility.
+>
+> Current `dev` has no schema, migration, message/content union, or storage-path
+> delta from v2.6.7. Its notable reader-adjacent behavior change is subagent
+> reports: completed reports are no longer rewritten to `state="running"` and no longer
+> gain a “Background work still running” appendix. The `source` / `childID` /
+> `agent` / `state` metadata keys are unchanged, and Sessions Chronicle does not
+> consume `metadata.state`.
+>
+> The same pass confirmed already-released documentation gaps: experimental
+> media-URI reads expose `MediaUser` / `MediaInfo`, and assistant `time` supports
+> optional `streamed` and `completed` timestamps alongside `firstToken`. By
+> v2.6.7, `identifier.ts` prevents the 12-bit counter from spilling into timestamp
+> bits when it fills within one millisecond. An explicit earlier timestamp is still
+> encoded as that earlier timestamp, so there is no monotonicity guarantee across
+> clock regression. Valid messages order by `seq`, unique per session, so no local
+> ordering change is expected. `AssistantContent` remains `text` / `reasoning` /
+> `tool`, tool results remain `text` / `file`, and `session_part` restoration stays
+> `ordinal` rows followed by inline content. **No parser edit or reader-generation
+> bump is justified by this pass.**
 
 ### Schema
 
@@ -206,13 +250,15 @@ CREATE TABLE session_v2 (
   model TEXT,                       -- JSON: {id, providerID, variant?}
   time_created INTEGER NOT NULL,    -- Unix ms
   time_updated INTEGER NOT NULL,
+  time_busy INTEGER,
+  time_idle INTEGER,
+  time_viewed INTEGER,
+  idle_outcome TEXT,                -- "succeeded" | "failed" | "interrupted"
   time_compacting INTEGER,
   time_archived INTEGER,
   time_suspended INTEGER,           -- execution claim timestamp (historical name)
   resume_attempts INTEGER NOT NULL DEFAULT 0,
-  time_idle INTEGER,
-  time_viewed INTEGER,
-  idle_outcome TEXT                 -- "succeeded" | "failed" | "interrupted"
+  doorbell INTEGER NOT NULL DEFAULT 0  -- durable wake flag since v2.6.5
 );
 
 -- Messages (data holds the type-specific SessionMessage payload)
@@ -223,27 +269,28 @@ CREATE TABLE session_message (
   seq INTEGER NOT NULL,             -- monotonic per session (unique with session_id)
   time_created INTEGER NOT NULL,
   time_updated INTEGER NOT NULL,
-  data TEXT NOT NULL                -- JSON payload; assistant content is embedded here
+  data TEXT NOT NULL                -- JSON payload; any inline assistant content tail
 );
 ```
 
-V2 companion tables in the same database: `session_inbox`,
-`instruction_state`, `instruction_blob`, `instruction_entry`, `project`,
-`project_directory`, `worktree`, `permission`, `session_share`, `todo`,
-`credential`, `kv`, `event`, `event_sequence`, `account`, `account_state`,
-`control_account` (`__drizzle_migrations` / `migration` track applied schema
-migrations). `session_pending` existed up to v2.1.4 and is dropped on `dev`
-after 2026-10-25 (`20261025154125_drop_session_pending`); databases created
-before that migration may still contain it.
+V2 companion tables in the same database include `session_part`,
+`session_inbox`, `instruction_state`, `instruction_blob`, `instruction_entry`,
+`project`, `project_directory`, `worktree`, `permission`, `session_share`,
+`todo`, `credential`, `kv`, `event`, `event_sequence`, `account`,
+`account_state`, and `control_account` (`__drizzle_migrations` / `migration`
+track applied schema migrations). `session_pending` existed up to v2.1.4 and
+was dropped after 2026-10-25 (`20261025154125_drop_session_pending`); older
+databases may still contain it.
 
-Since `dev` 2026-10-25 (after v2.1.4, `20261025123711_blob`), two media tables
-exist: `blob` (`hash` PK = lowercase hex SHA-256, `mime`, `bytes`, `width?`,
-`height?`, `data` BLOB, `time_created`) and `blob_ref` (`session_id` →
-`session_v2.id`, `message_id`, `hash` → `blob.hash`, `seq`). They are only
-written when the opt-in `experimental.media_blob` config flag is on: user
-`files` and tool-result `file` items then carry `uri: "media:<sha256>"`
-instead of inline data (`packages/core/src/session/stored.ts`,
-`packages/core/src/session/blob.ts`). Sessions Chronicle does not read them.
+The legacy `blob` / `blob_ref` media tables are retained for downgrade and
+read fallback. The current media catalog is `blob_v2`, with content in
+hash-named files under `<data>/blobs/`; `blob_ref_v2` links session/message
+media refs to `blob_v2.id` (`20261209191917_session_media_blobs`, released in
+v2.6.0). User `files` and tool-result `file` items can carry
+`uri: "media:<sha256>"` instead of inline data. The derived `session_asset`
+table indexes media appearances and their optional tool `call_id`; it is not
+the authoritative transcript. Sessions Chronicle reads none of these media
+tables and never fetches their attachments.
 
 > The `session_input` and `session_context_epoch` tables documented by the
 > 2026-09-06 watch pass no longer exist upstream: queued input moved to
@@ -281,8 +328,8 @@ instead of inline data (`packages/core/src/session/stored.ts`,
 
 | `type` | Key `data` fields |
 |--------|-------------------|
-| `user` | `text`, `files` (inline data, or `uri: "media:<sha256>"` refs with `experimental.media_blob`), `agents`, `skills` |
-| `assistant` | `agent`, `model`, `content[]`, `snapshot?`, `finish?`, `rawFinish?`, `native?` (v2.1+; `providerState?` before), `cost?`, `tokens?`, `error?`, `retry?` |
+| `user` | `text`, `files` (inline data or `uri: "media:<sha256>"` refs with media storage), `agents`, `skills` |
+| `assistant` | `agent`, `model`, `credentialID?`, `content[]`, `snapshot?`, `finish?`, `rawFinish?`, `native?` (v2.1+; `providerState?` before), `cost?`, `tokens?`, `error?`, `retry?` |
 | `synthetic` | `text`, `description?`, `metadata?` (used for subagent completion) |
 | `system` | `text`, `description?` |
 | `skill` | `skill`, `name`, `text` |
@@ -290,10 +337,15 @@ instead of inline data (`packages/core/src/session/stored.ts`,
 | `agent-switched` | `agent`, `previous?` |
 | `model-switched` | `model`, `previous?` |
 | `location-switched` | `location`, `projectID?`, `subpath?`, `previous?` |
-| `compaction` | `status`, `reason`, `summary`; `model?`, `native?` (provider replacement window in `native.messages`), `cost?`, `tokens?` when completed; `error` when failed. Pre-v2.1 rows also carry `recent` and `providerState` / `providerContext` (removed in v2.1.0; upstream re-exposes the kept text as `metadata.recent` on read) |
+| `compaction` | `status`, `reason`, `summary`; `model?`, `credentialID?`, `native?` (provider replacement window in `native.messages`), `cost?`, `tokens?` when completed; `error` when failed. Pre-v2.1 rows also carry `recent` and `providerState` / `providerContext` (removed in v2.1.0; upstream re-exposes the kept text as `metadata.recent` on read) |
 | `idle` | `outcome`, `error?` |
 
-Every message also carries `id`, `metadata?`, and `time.created`.
+Every message also carries `id`, `metadata?`, and `time.created`. Assistant
+`time` additionally supports optional `firstToken`, `streamed`, and `completed`
+timestamps; Sessions Chronicle continues to use the row's `time_created` for
+transcript timestamps. Experimental media-URI reads expose `MediaInfo`, which
+replaces `User` with `MediaUser` (`files` optional); this is a read-API variant,
+not a new persisted `session_message.type` value.
 
 Locally observed types in active use: `user`, `assistant`, `system`,
 `synthetic`, `compaction`.
@@ -331,7 +383,7 @@ streaming → running → completed
 | State | Fields |
 |-------|--------|
 | `streaming` | `input` (raw string) |
-| `running` | `input`, `metadata` |
+| `running` | `input`, `metadata`, optional `data` for a durable execute |
 | `completed` | `input`, `content`, optional `metadata` |
 | `error` | `input`, `error`, optional `content`, optional `metadata` |
 
@@ -419,6 +471,13 @@ deterministic child link in its metadata:
 This `metadata.source == "subagent"` message (`packages/core/src/session/subagent-completion.ts`)
 is the V2 analogue of the V1 `tool == "task"` child-session link.
 
+Current `dev` (`da459356`) no longer rewrites a completed report to
+`state="running"` or appends a “Background work still running” section when
+other work remains. Released v2.6.7 retains the earlier behavior. The metadata
+keys are unchanged, and Sessions Chronicle correlates on `source` / `childID`
+rather than `metadata.state`; no parser change is justified without a fresh
+fixture showing a linkage failure.
+
 Do not collapse this with `part.type == "subtask"` from the V1 format. `subtask`
 was a distinct V1 part schema with `prompt`, `description`, `agent`, optional
 `model`, and optional `command`; it has no direct V2 `content` equivalent.
@@ -461,13 +520,19 @@ V2 it is an `AssistantContent` tool item with `name == "skill"`.
 
 ### Useful SQLite Queries
 
+The JSON examples below inspect only inline `session_message.data.content` and
+are therefore partial for current databases. For every assistant message, read
+`session_part.data` in `ordinal` order and then append any inline `data.content`:
+upgraded rows can be inline-only, and one message can mix both representations.
+
 Open the database read-only:
 
 ```bash
 sqlite3 'file:~/.local/share/opencode/opencode.db?mode=ro'
 ```
 
-For non-default channels, replace `opencode.db` with `opencode-<channel>.db`.
+For channels other than `latest`, `dev`, `beta`, `next`, and `prod`, replace
+`opencode.db` with `opencode-<channel>.db`.
 
 Find sessions containing at least one tool with `state.status == "error"`:
 
@@ -857,8 +922,10 @@ turns.
 ## Storage Migration Timeline
 
 - **≥ 2026-02-14** — JSON file tree replaced by SQLite WAL-mode database in
-  `~/.local/share/opencode/`. Default/latest/beta channels use `opencode.db`;
-  other channels use `opencode-<channel>.db`.
+  `~/.local/share/opencode/`. The `latest`, `dev`, `beta`, `next`, and `prod`
+  channels use `opencode.db`; other channels use `opencode-<channel>.db`.
+  Upstream also honors `OPENCODE_DB` and `OPENCODE_DISABLE_CHANNEL_DB=1` /
+  `true`.
 - On first run after upgrade, OpenCode runs a one-time `JsonMigration` that
   imports JSON files into SQLite. The `storage/` directory is **not deleted**;
   legacy files remain on disk.
@@ -867,6 +934,13 @@ turns.
   `session_v2` / `session_message`. V1 `session` / `message` / `part` tables are
   retained on migrated databases but stop being written after the v2 upgrade.
   Deduplicate by session `id` when both paths return data.
+- **v2.6.0 V1 migration fix** — for API-only direct V1 `/api/session` histories
+  with no legacy `message` rows, existing `session_message` rows are preserved
+  during the V1→V2 upgrade instead of being rebuilt from `message` / `part`.
+  Sessions with legacy `message` rows are still rebuilt from those tables. Rows
+  already in the destination win `ON CONFLICT DO NOTHING` conflicts. The resulting
+  inline V2 payload shape is supported by Sessions Chronicle; no real migrated
+  database was sampled locally.
 
 ### V1 → V2 structural changes
 
@@ -973,8 +1047,9 @@ zero, and session-level rollup columns (`tokens_*`, `cost`, `model`) are ignored
   non-subagent `synthetic`) and unknown assistant content types are skipped
   with a diagnostic.
 - Tool-result `file` blocks are skipped; attachments are never fetched and
-  binary content is never rendered (this also covers `media:<sha256>` refs into
-  the opt-in `blob` table).
+  binary content is never rendered. This covers `media:<sha256>` refs into the
+  legacy `blob` / `blob_ref` and current `blob_v2` / `blob_ref_v2` stores; the
+  derived `session_asset` index is not read.
 - Compaction `recent` history (pre-v2.1 rows; `metadata.recent` / `native.messages`
   for v2.1+) and fork ancestry are not reconstructed.
 - Context has no full-text index, by design.
@@ -1004,7 +1079,9 @@ source database is never modified and a consistent snapshot is parsed.
 > reflect current (`dev`) locations.
 
 - [OpenCode GitHub Repository](https://github.com/anomalyco/opencode)
-- [OpenCode SQLite Drizzle schema (`session_v2`, `session_message`, `session_inbox`, `instruction_*`, `blob`, `blob_ref`)](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/session/sql.ts)
+- [OpenCode SQLite Drizzle schema (`session_v2`, `session_message`, `session_part`, `session_asset`, `blob_ref_v2`)](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/session/sql.ts)
+- [OpenCode blob catalog schema (`blob_v2`)](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/blob-store/sql.ts)
+- [OpenCode V1→V2 migration (`v1-migration.bun.ts`)](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/database/v1-migration.bun.ts)
 - [OpenCode pre-v2.1 row upgrade (`SessionLegacy`)](https://github.com/anomalyco/opencode/blob/dev/packages/schema/src/session-legacy.ts)
 - [OpenCode stored media refs (`SessionStored`)](https://github.com/anomalyco/opencode/blob/dev/packages/core/src/session/stored.ts)
 - [OpenCode V2 message/part types (`SessionMessage`, `AssistantContent`, `ToolState`)](https://github.com/anomalyco/opencode/blob/dev/packages/schema/src/session-message.ts)
