@@ -1,6 +1,7 @@
 # Agent skill CLI design
 
 **Date**: 2026-11-29  
+**Status**: Implemented [#233](https://github.com/supermaciz/sessions-chronicle/pull/233) (merged 2026-11-29)  
 **Issue**: [#232 — feat: agent skill to query the sessions SQLite database](https://github.com/supermaciz/sessions-chronicle/issues/232)  
 **Exploration**: [Agent skill access from the GUI](../../explorations/2026-11-28-agent-skill-access-exploration.md)
 

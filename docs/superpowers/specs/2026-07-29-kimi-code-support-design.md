@@ -2,7 +2,8 @@
 
 **Date:** 2026-07-29
 
-**Status:** Approved design for [issue #167](https://github.com/supermaciz/sessions-chronicle/issues/167)
+**Status:** Implemented by [PR #196](https://github.com/supermaciz/sessions-chronicle/pull/196) (merged 2026-07-30)  
+**Issue:** [#167](https://github.com/supermaciz/sessions-chronicle/issues/167)
 
 ## Problem
 

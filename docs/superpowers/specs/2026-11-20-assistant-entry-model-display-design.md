@@ -1,7 +1,7 @@
 # Model Attribution Display for Assistant Entries — Design
 
 **Date**: 2026-11-20  
-**Status**: Draft  
+**Status**: Implemented [#231](https://github.com/supermaciz/sessions-chronicle/pull/231) (merged 2026-11-23)  
 **Exploration**: [Display Model Attribution for Tool Calls and Subagents](../../explorations/2026-10-25-assistant-entry-model-display-exploration.md) (decision of 2026-10-27: the hybrid)  
 **Prerequisite (merged)**: [Model storage for assistant transcript entries](2026-10-20-assistant-entry-model-storage-design.md), PR #223, schema v23  
 **Mockups**: `docs/mockups/assistant-entry-model-display/` (01 for the summary section, 02 for run markers and the handoff caption)  

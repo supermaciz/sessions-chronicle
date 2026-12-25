@@ -1,8 +1,8 @@
 # GNOME search result fields — Design
 
 **Date**: 2026-12-17  
-**Status**: Approved  
-**Issue**: none yet  
+**Status**: Implemented [#242](https://github.com/supermaciz/sessions-chronicle/pull/242) (merged 2026-12-18)  
+**Issue**: none  
 **Exploration**: [Choosing what a result shows](../../explorations/2026-12-10-gnome-search-result-fields-exploration.md) (see its Decision section)  
 **Builds on**: [GNOME search provider](2026-08-03-gnome-search-provider-design.md)
 

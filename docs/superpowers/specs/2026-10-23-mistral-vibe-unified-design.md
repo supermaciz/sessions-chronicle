@@ -1,10 +1,10 @@
 # Mistral Vibe Unified Session Support
 
-- Date: 2026-10-23
-- Status: Implemented by [PR #211](https://github.com/supermaciz/sessions-chronicle/pull/211) (merged 2026-10-24); documented limitations and manual release checks remain below.
-- Scope: Full functional parity with existing Mistral Vibe sessions
-- Revision: Implementation status and deviations recorded on 2026-10-24
-- Implementation: [PR #211](https://github.com/supermaciz/sessions-chronicle/pull/211), branch `vibe-v3`; code baseline `9bf2b16`
+**Date**: 2026-10-23  
+**Status**: Implemented by [PR #211](https://github.com/supermaciz/sessions-chronicle/pull/211) (merged 2026-10-24); Mistral Vibe support removed in [PR #241](https://github.com/supermaciz/sessions-chronicle/pull/241) (merged 2026-12-17).  
+**Scope**: Full functional parity with existing Mistral Vibe sessions  
+**Revision**: Implementation status and deviations recorded on 2026-10-24  
+**Implementation**: [PR #211](https://github.com/supermaciz/sessions-chronicle/pull/211), branch `vibe-v3`; code baseline `9bf2b16`
 
 ## Intent and agreed decisions
 

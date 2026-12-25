@@ -1,6 +1,7 @@
 # OpenCode V2 support
 
-Status: implemented by [PR #210](https://github.com/supermaciz/sessions-chronicle/pull/210).
+**Date**: 2026-10-21  
+**Status**: Implemented [#210](https://github.com/supermaciz/sessions-chronicle/pull/210) (merged 2026-10-22)
 
 ## Intent and agreed scope
 

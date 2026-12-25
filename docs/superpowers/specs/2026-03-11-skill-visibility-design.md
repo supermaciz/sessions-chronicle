@@ -1,7 +1,7 @@
 # Skill Visibility — Folded Rows Design (Issue #47)
 
 **Date:** 2026-03-11  
-**Status:** Draft
+**Status:** Not planned — [issue #47](https://github.com/supermaciz/sessions-chronicle/issues/47) was closed as not planned; design not implemented
 
 Implements **Proposal A** from the
 [skill visibility exploration](2026-03-10-skill-visibility-exploration.md):

@@ -1,7 +1,7 @@
 # GNOME Shell search provider — Design
 
 **Date**: 2026-08-03  
-**Status**: Verified — ready for an implementation plan.  
+**Status**: Implemented by [PR #201](https://github.com/supermaciz/sessions-chronicle/pull/201) (merged 2026-08-05).  
 **Issue**: [#189 — feat: expose session search in GNOME Activities](https://github.com/supermaciz/sessions-chronicle/issues/189)  
 **Implements**: [`docs/explorations/2026-08-01-gnome-search-configurability-exploration.md`](../../explorations/2026-08-01-gnome-search-configurability-exploration.md) — its [Recommendation](../../explorations/2026-08-01-gnome-search-configurability-exploration.md#recommendation) section.  
 **Builds on**: [`2026-08-01-deep-link-session-design.md`](2026-08-01-deep-link-session-design.md) — the `open-session` action contract shipped in [PR #200](https://github.com/supermaciz/sessions-chronicle/pull/200).

@@ -3,7 +3,7 @@
 **Issue:** [#106 -- parser correctness audit](https://github.com/supermaciz/sessions-chronicle/issues/106)  
 **Date:** 2026-03-31  
 **Type:** Design plan  
-**Status:** Draft  
+**Status:** Implemented (commit 8f4d0c9); issue #106 closed  
 **Related:** `docs/SESSION_FORMAT_ANALYSIS.md`, `docs/session-formats/claude-code.md`, `docs/session-formats/codex.md`, `docs/session-formats/opencode.md`, `docs/session-formats/mistral-vibe.md`
 
 ## Problem
