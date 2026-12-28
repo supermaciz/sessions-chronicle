@@ -215,6 +215,20 @@ Confirmed on 2026-10-14 from upstream `dev`
 > `tool`, tool results remain `text` / `file`, and `session_part` restoration stays
 > `ordinal` rows followed by inline content. **No parser edit or reader-generation
 > bump is justified by this pass.**
+>
+> **Format watch 2026-12-28 (latest release [v2.6.7](https://github.com/anomalyco/opencode/releases/tag/v2.6.7);
+> `dev` [`fd0af88160`](https://github.com/anomalyco/opencode/commit/fd0af88160a38ac6fd87a4ebce8b752d43504b0f)):**
+> `packages/schema/src/session-message.ts`, `session_v2`, `session_message`,
+> and `session_part` have no schema delta since v2.6.7. `dev` adds additive
+> migration `20261228052453_tool_state`
+> ([`7283250405`](https://github.com/anomalyco/opencode/commit/7283250405), #76788),
+> creating `tool_blob` (`hash`, `value`) and `tool_state` (`session_id`,
+> `model`, `epoch_start`, `baseline`, `changes`) for mid-conversation tool
+> updates in place, and enables `subagent_join`
+> ([`77c8cdd0f8`](https://github.com/anomalyco/opencode/commit/77c8cdd0f8), #75744)
+> and `compaction_jobs`
+> ([`fc932c8cc1`](https://github.com/anomalyco/opencode/commit/fc932c8cc1), #75467)
+> by default. None of these affect the tables or columns read by Sessions Chronicle.
 
 ### Schema
 
