@@ -666,6 +666,17 @@ v2.1.345/v2.1.346 make `claude purge` exit with status 1 when a
 results over 50,000 characters to a file. The JSONL shape of Code Mode tool
 calls is still not captured.
 
+Added by the 2026-12-28 format-watch pass (changelog v2.1.347–v2.1.358, npm
+latest/next 2.1.358, stable 2.1.352, Agent SDK 0.3.358; direct diff of
+`sdk.d.ts` 0.3.353 → 0.3.358; no fresh local capture). No documented JSONL
+schema, file-naming, or `SDKMessage` transcript type change. Notable:
+v2.1.354 adds a `connector-downloads` folder under `~/.claude/projects` for
+files saved from connectors (non-JSONL sidecar folder, ignored by `.jsonl`
+discovery) and fixes subagent worktree cleanup and failed-save warnings in
+`~/.claude/projects`; v2.1.352 stops compaction from saving duplicate tool-call
+lists. The JSONL shape of Code Mode REPL tool calls and >50k-char background
+MCP results saved to disk (2.1.346) is still not captured locally.
+
 ### Meta Flag
 
 - `isMeta: true` → Skip for title extraction (system-generated)

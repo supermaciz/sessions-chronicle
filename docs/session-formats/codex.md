@@ -131,6 +131,28 @@ settings, audio-transcript and `guardian_mcp_handoff` fields on response items.
 The cold-rollout compression worker only changes its locking. The parser reads
 none of these fields and does not read MCP `item_completed` arguments.
 
+**Format watch 2026-12-28: stable `rust-v0.180.0`**
+([release](https://github.com/openai/codex/releases/tag/rust-v0.180.0), 2026-12-23;
+npm latest 0.180.0, alpha 0.181.0-alpha.33; `main`
+[`8eb11e410d`](https://github.com/openai/codex/commit/8eb11e410dab255ba2cb9ab4545b73e4805a3e1a)).
+`RolloutItemWire` (`codex-rs/history/src/rollout_payload.rs`) still has 13
+variants; storage paths and file naming are unchanged. The opt-in
+`rollout_image_blobs` feature
+([`f12b2a89f`](https://github.com/openai/codex/commit/f12b2a89f), #68704) is
+now present in stable `rust-v0.180.0` and remains `Stage::UnderDevelopment`
+with `default_enabled: false` in `codex-rs/features/src/lib.rs` (images stay
+inline by default). Additive/non-breaking changes: optional `kind`
+(`delegation`/`automation`) on `function_call_output`
+([`16dc7ef1e`](https://github.com/openai/codex/commit/16dc7ef1e), #68719),
+optional `SessionMeta.short_environment_ids: bool`
+([`9404aa2d9d`](https://github.com/openai/codex/commit/9404aa2d9d), #70403),
+`RolloutEventMetadata` MCP argument truncation opt-out in paginated history
+([`ee9ffff2bc`](https://github.com/openai/codex/commit/ee9ffff2bc), #70158),
+and owner-only Unix permissions (`0600`) on newly created rollout logs and
+`session_index.jsonl`
+([`f8cc658d46`](https://github.com/openai/codex/commit/f8cc658d46), #70646).
+No parser change is needed.
+
 **Desktop/import watch: 2026-10-04; documented 2026-10-11.** The focused
 check below does not refresh the protocol comparison above.
 

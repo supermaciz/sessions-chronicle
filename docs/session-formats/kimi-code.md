@@ -143,6 +143,22 @@ four `token_counting.*` records (`measured`, `rebased`, `truncated`,
 [#6087](https://github.com/MoonshotAI/kimi-code/commit/37e1da286)); the parser
 does not read them.
 
+**Format watch 2026-12-28 (2.11.1 + main `2019fa3ee8`):** npm latest
+[2.11.1](https://github.com/MoonshotAI/kimi-code/releases/tag/%40moonshot-ai%2Fkimi-code%402.11.1)
+(tag `@moonshot-ai/kimi-code@2.11.1`, `bb7aaadbc5`, 2026-12-27; after 2.11.0
+and 2.10.1), canary `2.12.0-canary.20261228020153-fb475a2`. `protocol_version`
+and `min_protocol_version` stay `'1.5'`. `wire-manifest.d.ts` is identical
+between 2.11.1 and `main` with **66** durable record types: `token_counting.*`
+is removed (already absent in 2.10.1), `auto_review.ancestry_recorded` and
+`auto_review.decision` are added, `turn.ended` gains optional
+`promptIds?: string[]`, and blocked prompts no longer write a `turn.prompt`
+record ([`34f7a9fd2`](https://github.com/MoonshotAI/kimi-code/commit/34f7a9fd2),
+#6454). On `main` (post-2.11.1), `SessionMeta` (`state.json`) adds optional
+`additionalDirs?: readonly string[]` for per-session `--add-dir` / `/add-dir`
+directories ([`338f503b2a`](https://github.com/MoonshotAI/kimi-code/commit/338f503b2a),
+#6995). All additions are optional or skipped by the parser; no 2.0 journal
+exists yet.
+
 ---
 
 ## Storage & File Naming
